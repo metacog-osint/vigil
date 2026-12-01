@@ -10,6 +10,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useDemo } from '../contexts/DemoContext'
 import { landing } from '../lib/supabase'
 import { formatDistanceToNow } from 'date-fns'
+import { glossaryUrl, trendTerm } from '../lib/plainTerms'
+import ReliabilityLabel from '../components/badges/ReliabilityLabel'
 
 // Formatting for the live snapshot. Nothing on this page is invented: every
 // figure comes from the database, and a section that cannot load shows nothing
@@ -42,7 +44,7 @@ const NAV_ITEMS = [
   { icon: '👤', label: 'Threat Actors' },
   { icon: '🔴', label: 'Incidents' },
   { icon: '⚠️', label: 'Vulnerabilities' },
-  { icon: '🔍', label: 'IOC Search' },
+  { icon: '🔍', label: 'Indicator Search' },
   { icon: '📈', label: 'Trends' },
 ]
 
@@ -67,8 +69,11 @@ function TrendBadge({ trend }) {
   const icons = { ESCALATING: '↑', STABLE: '→', DECLINING: '↓' }
 
   return (
-    <span className={`px-2 py-0.5 text-xs rounded border ${styles[trend]}`}>
-      {icons[trend]} {trend}
+    <span
+      className={`px-2 py-0.5 text-xs rounded border ${styles[trend]}`}
+      title={trendTerm(trend).hint}
+    >
+      {icons[trend]} {trendTerm(trend).label}
     </span>
   )
 }
@@ -128,7 +133,7 @@ function SearchBar({ onSearch }) {
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search actors, CVEs, IOCs, incidents..."
+        placeholder="Search groups, flaws (CVEs), indicators, victim claims..."
         className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-cyber-accent/50"
       />
       <svg
@@ -151,24 +156,33 @@ function SearchBar({ onSearch }) {
 function StatsRow({ stats, loading }) {
   const cards = [
     {
-      label: 'Threat Actors',
+      label: 'Groups tracked',
+      hint: 'Threat actors on record',
       value: compact(stats?.totalActors),
       icon: '👤',
       color: 'text-purple-400',
     },
     {
-      label: 'Incidents (30d)',
+      label: 'Victim claims (30 days)',
+      hint: 'Incidents: leak-site claims, last 30 days',
       value: compact(stats?.incidents30d),
       icon: '🔴',
       color: 'text-red-400',
     },
     {
-      label: 'KEV Vulnerabilities',
+      label: 'Exploited flaws',
+      hint: "KEV: CISA's Known Exploited Vulnerabilities",
       value: compact(stats?.kevTotal),
       icon: '⚠️',
       color: 'text-yellow-400',
     },
-    { label: 'Indicators', value: compact(stats?.iocTotal), icon: '🔍', color: 'text-blue-400' },
+    {
+      label: 'Indicators',
+      hint: 'IOCs: indicators of compromise',
+      value: compact(stats?.iocTotal),
+      icon: '🔍',
+      color: 'text-blue-400',
+    },
   ]
 
   return (
@@ -177,7 +191,7 @@ function StatsRow({ stats, loading }) {
         <div key={stat.label} className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
           <div className="flex items-center gap-2 text-gray-400 text-sm mb-1">
             <span>{stat.icon}</span>
-            <span>{stat.label}</span>
+            <span title={stat.hint}>{stat.label}</span>
           </div>
           {loading ? (
             <div className="h-8 w-20 bg-gray-700/50 rounded animate-pulse" />
@@ -190,11 +204,13 @@ function StatsRow({ stats, loading }) {
   )
 }
 
-function CardShell({ title, onExplore, children }) {
+function CardShell({ title, hint, onExplore, children }) {
   return (
     <div className="bg-gray-800/50 border border-gray-700 rounded-lg">
       <div className="p-4 border-b border-gray-700 flex items-center justify-between">
-        <h3 className="font-medium text-white">{title}</h3>
+        <h3 className="font-medium text-white" title={hint}>
+          {title}
+        </h3>
         <button onClick={onExplore} className="text-xs text-cyber-accent hover:underline">
           View All →
         </button>
@@ -223,11 +239,15 @@ function EmptyRow({ children }) {
 
 function EscalatingActors({ actors, loading, onExplore }) {
   return (
-    <CardShell title="Escalating Threat Actors" onExplore={onExplore}>
+    <CardShell
+      title="Threat actors busier than usual"
+      hint="Escalating threat actors"
+      onExplore={onExplore}
+    >
       {loading ? (
         <RowSkeleton />
       ) : actors.length === 0 ? (
-        <EmptyRow>No group is escalating right now.</EmptyRow>
+        <EmptyRow>No group is busier than usual right now.</EmptyRow>
       ) : (
         <div className="divide-y divide-gray-700">
           {actors.map((actor) => (
@@ -257,9 +277,18 @@ function EscalatingActors({ actors, loading, onExplore }) {
 
 function RecentIncidents({ incidents, loading, onExplore }) {
   return (
-    <CardShell title="Recent Leak-Site Claims" onExplore={onExplore}>
+    <CardShell title="Recent victim claims" hint="Recent leak-site claims" onExplore={onExplore}>
       <p className="px-4 py-2 border-b border-gray-700 text-xs text-gray-400">
-        Victims that groups name on their own leak sites. Claims are unverified.
+        Victims that groups name on their own websites (
+        <a
+          href={glossaryUrl('leak-site')}
+          className="text-cyan-400 underline"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          leak sites
+        </a>
+        ). Claims are unverified.
         {incidents.slice(0, 4).some((i) => WITHHELD_NAME.test(i.victim)) &&
           ' A name such as “Company #12” is the label the leak site itself posted, with no victim named.'}
       </p>
@@ -279,7 +308,8 @@ function RecentIncidents({ incidents, loading, onExplore }) {
                 <span className="font-medium text-white truncate">{incident.victim}</span>
                 <span className="text-xs text-gray-500 shrink-0">{sinceDate(incident.date)}</span>
               </div>
-              <div className="flex items-center gap-3 text-sm">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <ReliabilityLabel kind="incident" row={incident} />
                 {incident.actor && <span className="text-red-400">{incident.actor}</span>}
                 {/* Sector and country appear only when the source supplied them */}
                 {incident.sector && (
@@ -305,11 +335,15 @@ function RecentIncidents({ incidents, loading, onExplore }) {
 
 function KEVList({ kev, loading, onExplore }) {
   return (
-    <CardShell title="Known Exploited Vulnerabilities" onExplore={onExplore}>
+    <CardShell
+      title="Flaws attackers are using"
+      hint="Known Exploited Vulnerabilities (CISA KEV)"
+      onExplore={onExplore}
+    >
       {loading ? (
         <RowSkeleton />
       ) : kev.length === 0 ? (
-        <EmptyRow>No KEV entries loaded.</EmptyRow>
+        <EmptyRow>No exploited flaws loaded.</EmptyRow>
       ) : (
         <div className="divide-y divide-gray-700">
           {kev.map((vuln) => (
@@ -319,7 +353,10 @@ function KEVList({ kev, loading, onExplore }) {
               onClick={onExplore}
             >
               <div className="flex items-center justify-between mb-1 gap-2">
-                <span className="font-mono text-sm text-yellow-400">{vuln.cve}</span>
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono text-sm text-yellow-400">{vuln.cve}</span>
+                  <ReliabilityLabel kind="vulnerability" row={{ kev_date: vuln.added }} />
+                </span>
                 {vuln.ransomware && (
                   <span className="px-2 py-0.5 text-xs rounded border bg-red-900/50 text-red-400 border-red-700/50">
                     Ransomware
@@ -331,7 +368,10 @@ function KEVList({ kev, loading, onExplore }) {
                 {/* EPSS exists for some entries only; no score is invented */}
                 {vuln.epss !== null && vuln.epss !== undefined && (
                   <span className="text-orange-400 shrink-0">
-                    EPSS {(Number(vuln.epss) * 100).toFixed(1)}%
+                    <abbr title="Exploit Prediction Scoring System: FIRST's estimated chance of use in the next 30 days">
+                      EPSS
+                    </abbr>{' '}
+                    {(Number(vuln.epss) * 100).toFixed(1)}%
                   </span>
                 )}
               </div>
@@ -353,7 +393,9 @@ function QuickIOCCheck({ onExplore }) {
 
   return (
     <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
-      <h3 className="font-medium text-white mb-3">Quick IOC Check</h3>
+      <h3 className="font-medium text-white mb-3" title="Quick IOC check">
+        Quick indicator check
+      </h3>
       <form onSubmit={handleCheck}>
         <div className="flex gap-2">
           <input
@@ -372,7 +414,7 @@ function QuickIOCCheck({ onExplore }) {
         </div>
       </form>
       <p className="text-xs text-gray-500 mt-2">
-        Search indicators from ThreatFox, URLhaus, MalwareBazaar and more
+        Search indicators from ThreatFox, URLhaus, MalwareBazaar and more.
       </p>
     </div>
   )
@@ -415,33 +457,41 @@ const EMPTY_SNAPSHOT = { stats: null, escalating: [], incidents: [], kev: [] }
 const METHOD_URL = 'https://github.com/metacog-osint/vigil/blob/main/doctrine/method.md'
 
 // Plain language (ideas#264): one caveat line, then the page's terms, tap to open.
+// Each term links to its entry in The Intelligence Company's glossary.
 const TERMS = [
   [
-    'Incidents',
+    'Victim claims, incidents',
+    'victim-claim',
     'Victims that ransomware and extortion groups claim on their own leak sites. Each is a claim by a criminal, not a confirmed breach.',
   ],
   [
-    'Threat actors, APT',
+    'Groups, threat actors, APT',
+    'threat-actor',
     'The groups Vigil tracks. An APT (advanced persistent threat) is a long-running group, often state-linked, that spies or sabotages rather than extorts.',
   ],
   [
-    'Escalating',
+    'Busier than usual (escalating)',
+    'escalation',
     "A group claiming unusually many victims for itself: at least 5 on at least 3 days in the last 7, a count with under a 1 in 100 chance at the group's own 8 weeks before. Unusual, not a warning.",
   ],
   [
-    'KEV',
+    'Exploited flaws, KEV',
+    'kev',
     "CISA's Known Exploited Vulnerabilities catalog: flaws the US Cybersecurity and Infrastructure Security Agency has seen attackers use.",
   ],
   [
     'CVE-2026-76466',
+    'cve',
     'A CVE id: the public catalogue number of one software flaw (year, then number).',
   ],
   [
     'EPSS 3.7%',
+    'epss',
     "FIRST's Exploit Prediction Scoring System: its model's estimated chance that the flaw is exploited in the next 30 days. FIRST's estimate, not Vigil's.",
   ],
   [
     'Indicators, IOC',
+    'threat-indicator',
     'Indicators of compromise: addresses, domains, URLs and file hashes that feeds such as ThreatFox, URLhaus and MalwareBazaar (abuse.ch) tie to malicious activity.',
   ],
 ]
@@ -466,9 +516,18 @@ function PageTerms() {
           Terms on this page
         </summary>
         <dl className="mt-1">
-          {TERMS.map(([term, text]) => (
+          {TERMS.map(([term, glossaryId, text]) => (
             <div key={term} className="mt-2">
-              <dt className="font-semibold text-gray-200">{term}</dt>
+              <dt className="font-semibold text-gray-200">
+                <a
+                  href={glossaryUrl(glossaryId)}
+                  className="hover:text-cyan-400 hover:underline"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {term}
+                </a>
+              </dt>
               <dd className="text-gray-400">{text}</dd>
             </div>
           ))}
@@ -560,7 +619,9 @@ export default function Landing() {
             <div className="mb-6">
               <h1 className="text-2xl font-bold text-white">Threat Intelligence Dashboard</h1>
               <p className="text-gray-400 text-sm mt-1">
-                Real-time monitoring of ransomware, APTs, and emerging threats
+                Ransomware, state-linked hacking groups (
+                <abbr title="advanced persistent threats">APTs</abbr>) and new threats, updated
+                hourly
               </p>
             </div>
 

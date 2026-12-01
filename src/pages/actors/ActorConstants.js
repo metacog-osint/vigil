@@ -50,7 +50,7 @@ export function getTypeConfig(type) {
 // Filter options for column menus
 export const TYPE_FILTER_OPTIONS = [
   { value: 'ransomware', label: 'Ransomware', color: 'bg-red-400' },
-  { value: 'apt', label: 'APT', color: 'bg-purple-400' },
+  { value: 'apt', label: 'APT (state-linked)', color: 'bg-purple-400' },
   { value: 'cybercrime', label: 'Cybercrime', color: 'bg-orange-400' },
   { value: 'hacktivism', label: 'Hacktivism', color: 'bg-green-400' },
   { value: 'initial_access_broker', label: 'Initial Access Broker', color: 'bg-yellow-400' },
@@ -58,9 +58,9 @@ export const TYPE_FILTER_OPTIONS = [
 ]
 
 export const TREND_FILTER_OPTIONS = [
-  { value: 'ESCALATING', label: 'Escalating', color: 'bg-red-400' },
+  { value: 'ESCALATING', label: 'Busier than usual', color: 'bg-red-400' },
   { value: 'STABLE', label: 'Stable', color: 'bg-gray-400' },
-  { value: 'DECLINING', label: 'Declining', color: 'bg-green-400' },
+  { value: 'DECLINING', label: 'Fewer than last week', color: 'bg-green-400' },
 ]
 
 export const STATUS_FILTER_OPTIONS = [

@@ -7,14 +7,14 @@ describe('TrendBadge', () => {
     it('renders ESCALATING status correctly', () => {
       render(<TrendBadge status="ESCALATING" />)
 
-      expect(screen.getByText('Escalating')).toBeInTheDocument()
+      expect(screen.getByText('Busier than usual')).toBeInTheDocument()
       expect(screen.getByText('↑')).toBeInTheDocument()
     })
 
     it('renders DECLINING status correctly', () => {
       render(<TrendBadge status="DECLINING" />)
 
-      expect(screen.getByText('Declining')).toBeInTheDocument()
+      expect(screen.getByText('Fewer than last week')).toBeInTheDocument()
       expect(screen.getByText('↓')).toBeInTheDocument()
     })
 
@@ -38,18 +38,26 @@ describe('TrendBadge', () => {
     })
   })
 
+  describe('hover text', () => {
+    it('keeps the analyst term in the title', () => {
+      const { container } = render(<TrendBadge status="ESCALATING" />)
+
+      expect(container.firstChild.getAttribute('title')).toMatch(/^Escalating: /)
+    })
+  })
+
   describe('showLabel prop', () => {
     it('hides label when showLabel is false', () => {
       render(<TrendBadge status="ESCALATING" showLabel={false} />)
 
-      expect(screen.queryByText('Escalating')).not.toBeInTheDocument()
+      expect(screen.queryByText('Busier than usual')).not.toBeInTheDocument()
       expect(screen.getByText('↑')).toBeInTheDocument()
     })
 
     it('shows label by default', () => {
       render(<TrendBadge status="ESCALATING" />)
 
-      expect(screen.getByText('Escalating')).toBeInTheDocument()
+      expect(screen.getByText('Busier than usual')).toBeInTheDocument()
     })
   })
 
@@ -112,17 +120,17 @@ describe('TrendIndicator', () => {
     expect(screen.getByText('●')).toBeInTheDocument()
   })
 
-  it('has title attribute with status', () => {
+  it('has a title with the plain label and the analyst term', () => {
     render(<TrendIndicator status="ESCALATING" />)
 
     const indicator = screen.getByText('▲')
-    expect(indicator).toHaveAttribute('title', 'ESCALATING')
+    expect(indicator.getAttribute('title')).toMatch(/^Busier than usual\. Escalating: /)
   })
 
-  it('defaults to STABLE title for null status', () => {
+  it('defaults to the stable title for null status', () => {
     render(<TrendIndicator status={null} />)
 
     const indicator = screen.getByText('●')
-    expect(indicator).toHaveAttribute('title', 'STABLE')
+    expect(indicator.getAttribute('title')).toMatch(/^Stable\. Stable: /)
   })
 })

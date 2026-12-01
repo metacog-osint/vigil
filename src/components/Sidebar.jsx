@@ -260,8 +260,19 @@ const navigationGroups = [
     items: [
       { name: 'Dashboard', href: '/', icon: icons.dashboard, tourId: 'nav-dashboard' },
       { name: 'Activity', href: '/events', icon: icons.events, tourId: 'nav-events' },
-      { name: 'Threat Actors', href: '/actors', icon: icons.actors, tourId: 'nav-actors' },
-      { name: 'Vulnerabilities', href: '/vulnerabilities', icon: icons.vulnerabilities },
+      {
+        name: 'Threat Actors',
+        hint: 'Ransomware gangs, state-linked spies (APTs) and other hacking groups',
+        href: '/actors',
+        icon: icons.actors,
+        tourId: 'nav-actors',
+      },
+      {
+        name: 'Vulnerabilities',
+        hint: 'Software flaws attackers are using (CISA KEV)',
+        href: '/vulnerabilities',
+        icon: icons.vulnerabilities,
+      },
       { name: 'Advisories', href: '/advisories', icon: icons.advisories },
       { name: 'Vendor Research', href: '/research', icon: icons.reports },
       { name: 'Contested Claims', href: '/contested-claims', icon: icons.compare },
@@ -277,8 +288,18 @@ const navigationGroups = [
     name: 'Hunting',
     defaultExpanded: true,
     items: [
-      { name: 'IOC Search', href: '/iocs', icon: icons.search },
-      { name: 'ATT&CK Matrix', href: '/techniques', icon: icons.techniques },
+      {
+        name: 'Indicator Search',
+        hint: 'IOC search: addresses, domains, links and file hashes tied to attacks',
+        href: '/iocs',
+        icon: icons.search,
+      },
+      {
+        name: 'Attack Techniques',
+        hint: 'MITRE ATT&CK matrix: the methods attackers use (TTPs)',
+        href: '/techniques',
+        icon: icons.techniques,
+      },
       { name: 'Threat Hunts', href: '/threat-hunts', icon: icons.hunt },
       { name: 'Patterns', href: '/patterns', icon: icons.patterns },
     ],
@@ -413,7 +434,7 @@ function NavItem({ item, isCollapsed, onClose, isPinned, onTogglePin, showPinBut
       <NavLink
         to={item.href}
         onClick={onClose}
-        title={isCollapsed ? item.name : undefined}
+        title={isCollapsed ? item.name : item.hint}
         data-tour={item.tourId}
         className={({ isActive }) =>
           clsx(

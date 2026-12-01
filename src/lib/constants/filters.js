@@ -16,16 +16,16 @@ export const TIME_RANGES = [
 // Trend filter options
 export const TREND_FILTERS = [
   { key: '', label: 'All Trends' },
-  { key: 'ESCALATING', label: 'Escalating' },
+  { key: 'ESCALATING', label: 'Busier than usual' },
   { key: 'STABLE', label: 'Stable' },
-  { key: 'DECLINING', label: 'Declining' },
+  { key: 'DECLINING', label: 'Fewer than last week' },
 ]
 
 // Actor type filter options
 export const ACTOR_TYPE_FILTERS = [
   { value: '', label: 'All Types' },
   { value: 'ransomware', label: 'Ransomware' },
-  { value: 'apt', label: 'APT' },
+  { value: 'apt', label: 'APT (state-linked)' },
   { value: 'cybercrime', label: 'Cybercrime' },
   { value: 'hacktivism', label: 'Hacktivism' },
   { value: 'initial_access_broker', label: 'Initial Access Broker' },

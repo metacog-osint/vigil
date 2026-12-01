@@ -16,6 +16,7 @@ import {
 import { useDemo } from '../../contexts/DemoContext'
 import useDemoData from '../../hooks/useDemoData'
 import { FoldWindow } from '../../components/common'
+import ReliabilityLabel from '../../components/badges/ReliabilityLabel'
 
 const IOC_TYPES = [
   { key: '', label: 'All Types' },
@@ -231,7 +232,13 @@ export default function IOCSearchContent() {
                       <span className={getTypeBadge(ioc.type)}>
                         {ioc.type.replace('hash_', '').toUpperCase()}
                       </span>
-                      <span className={getConfidenceBadge(ioc.confidence)}>{ioc.confidence}</span>
+                      <span
+                        className={getConfidenceBadge(ioc.confidence)}
+                        title="The feed's own confidence in this indicator"
+                      >
+                        {ioc.confidence}
+                      </span>
+                      <ReliabilityLabel kind="ioc" row={ioc} />
                     </div>
 
                     <div className="flex-1 min-w-0">

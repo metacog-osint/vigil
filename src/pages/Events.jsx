@@ -14,6 +14,8 @@ import {
   SkeletonTable,
 } from '../components'
 import { getEventTypeConfig, EVENT_TYPES } from '../components/badges/EventTypeBadge'
+import ReliabilityLabel from '../components/badges/ReliabilityLabel'
+import { eventReliabilityKind } from '../lib/reliability'
 import {
   AreaChart,
   Area,
@@ -474,6 +476,11 @@ function TableView({
                           {event.subtitle}
                         </div>
                       )}
+                      <ReliabilityLabel
+                        kind={eventReliabilityKind(event.event_type)}
+                        row={event.raw || event}
+                        className="mt-1"
+                      />
                     </div>
                   </div>
                 </td>

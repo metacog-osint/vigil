@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BUILD_INFO, registryVersionLabel, siteVersionLabel } from '../../lib/buildInfo'
+import { GLOSSARY_URL } from '../../lib/plainTerms'
 
 export const REPO_URL = 'https://github.com/metacog-osint/vigil'
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
@@ -114,6 +115,10 @@ export default function SiteFooter({ buildInfo = BUILD_INFO }) {
         <Link to="/coverage" className={linkClass}>
           What Vigil does not cover
         </Link>
+        .{' '}
+        <a href={GLOSSARY_URL} className={linkClass} target="_blank" rel="noopener noreferrer">
+          Plain-language glossary
+        </a>
         .
       </p>
     </footer>

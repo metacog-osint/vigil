@@ -7,7 +7,7 @@ test.describe('IOC Search Page', () => {
   })
 
   test('should display the IOC page heading', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'IOC Intelligence' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Indicators', level: 1 })).toBeVisible()
   })
 
   test('should have search input', async ({ page }) => {

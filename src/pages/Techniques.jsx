@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState'
 import { AttackMatrixHeatmap } from '../components/AttackMatrixHeatmap'
 import { TechniqueActorsPanel } from '../components/panels'
 import { FoldWindow } from '../components/common'
+import { glossaryUrl, techniqueHint } from '../lib/plainTerms'
 
 const TACTICS = [
   'Reconnaissance',
@@ -137,9 +138,21 @@ export default function Techniques() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-white">MITRE ATT&CK Techniques</h1>
+        <h1 className="text-2xl font-bold text-white" title="MITRE ATT&CK techniques">
+          Attack techniques
+        </h1>
         <p className="text-gray-400 text-sm mt-1">
-          Enterprise attack techniques and tactics reference
+          How attackers work, step by step, from MITRE&apos;s ATT&amp;CK catalogue. A tactic is the
+          goal (such as getting in); a technique is how it is done (
+          <a
+            href={glossaryUrl('ttp')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-cyan-400 hover:underline"
+          >
+            <abbr title="tactics, techniques and procedures">TTPs</abbr>
+          </a>
+          ).
         </p>
       </div>
 
@@ -222,9 +235,9 @@ export default function Techniques() {
       {viewMode === 'heatmap' && (
         <div className="cyber-card p-6">
           <h3 className="text-sm text-gray-400 mb-4">
-            ATT&CK Matrix Heatmap
+            <span title="ATT&CK matrix heatmap">Techniques by tactic</span>
             <span className="text-xs text-gray-500 ml-2">
-              (color intensity = number of threat actors using technique)
+              (stronger red = more groups known to use the technique)
             </span>
           </h3>
           <AttackMatrixHeatmap
@@ -255,14 +268,16 @@ export default function Techniques() {
                   </svg>
                 }
                 title="No techniques found"
-                description="Run the MITRE ATT&CK ingestion script to populate techniques, or adjust your search criteria."
+                description="No technique matches this search or tactic. Try fewer words or another tactic."
               />
             ) : (
               <FoldWindow className="cyber-card overflow-hidden">
                 <table className="cyber-table" data-tic-fold="">
                   <thead>
                     <tr>
-                      <th>ID</th>
+                      <th>
+                        <abbr title="MITRE ATT&CK technique ID">ID</abbr>
+                      </th>
                       <th>Name</th>
                       <th>Tactics</th>
                       <th className="hidden lg:table-cell">Platforms</th>
@@ -281,7 +296,12 @@ export default function Techniques() {
                             className="cursor-pointer"
                           >
                             <td>
-                              <span className="font-mono text-cyber-accent">{parent.id}</span>
+                              <span
+                                className="font-mono text-cyber-accent"
+                                title={techniqueHint(parent.id)}
+                              >
+                                {parent.id}
+                              </span>
                             </td>
                             <td>
                               <div className="font-medium text-white">{parent.name}</div>
@@ -322,7 +342,12 @@ export default function Techniques() {
                                 className="cursor-pointer bg-gray-900/30"
                               >
                                 <td className="pl-8">
-                                  <span className="font-mono text-gray-400">{sub.id}</span>
+                                  <span
+                                    className="font-mono text-gray-400"
+                                    title={techniqueHint(sub.id)}
+                                  >
+                                    {sub.id}
+                                  </span>
                                 </td>
                                 <td>
                                   <div className="text-gray-300">{sub.name}</div>
