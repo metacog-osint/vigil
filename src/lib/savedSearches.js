@@ -11,10 +11,10 @@ export const SEARCHABLE_PAGES = {
   incidents: { label: 'Ransomware', icon: 'lock-closed' },
   ransomware: { label: 'Ransomware', icon: 'lock-closed' },
   vulnerabilities: { label: 'Vulnerabilities', icon: 'shield-exclamation' },
-  iocs: { label: 'IOC Search', icon: 'search' },
+  iocs: { label: 'Indicator Search', icon: 'search' },
   events: { label: 'Events', icon: 'clipboard-list' },
   alerts: { label: 'Alerts', icon: 'bell' },
-  techniques: { label: 'ATT&CK Matrix', icon: 'view-grid' },
+  techniques: { label: 'Attack Techniques', icon: 'view-grid' },
 }
 
 // Color options for saved searches

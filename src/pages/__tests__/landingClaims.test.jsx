@@ -40,7 +40,14 @@ describe('landing page leak-site claims', () => {
       </MemoryRouter>
     )
     await screen.findByText('Company #12')
-    expect(screen.getByText('Recent Leak-Site Claims')).toBeTruthy()
+    expect(screen.getByText('Recent victim claims')).toHaveAttribute(
+      'title',
+      'Recent leak-site claims'
+    )
+    expect(screen.getByRole('link', { name: 'leak sites' })).toHaveAttribute(
+      'href',
+      'https://theintelligence.company/glossary/#leak-site'
+    )
     expect(screen.getByText(/Claims are unverified\./).textContent).toMatch(
       /leak site itself posted/
     )
@@ -48,5 +55,9 @@ describe('landing page leak-site claims', () => {
     expect(screen.queryByText('APT')).toBeNull()
     expect(screen.getByText(/7 victim claims/)).toBeTruthy()
     expect(screen.getByText(/1 victim claim\s+this week/)).toBeTruthy()
+    // The trend reads in plain words; the analyst's term stays as hover text
+    const badges = screen.getAllByText(/Busier than usual/, { selector: 'span' })
+    expect(badges.length).toBeGreaterThan(0)
+    expect(badges[0].closest('[title]').getAttribute('title')).toMatch(/^Escalating: /)
   })
 })

@@ -495,7 +495,7 @@ export default function ThreatActors() {
             className={`cyber-card text-center cursor-pointer transition-all w-full ${trendFilter === 'ESCALATING' ? 'ring-2 ring-red-500' : ''}`}
           >
             <div className="text-2xl font-bold text-red-400">{trendSummary.escalating}</div>
-            <div className="text-sm text-gray-400">Escalating</div>
+            <div className="text-sm text-gray-400">Busier than usual</div>
           </button>
         </Tooltip>
         <Tooltip
@@ -521,7 +521,7 @@ export default function ThreatActors() {
             className={`cyber-card text-center cursor-pointer transition-all w-full ${trendFilter === 'DECLINING' ? 'ring-2 ring-green-500' : ''}`}
           >
             <div className="text-2xl font-bold text-green-400">{trendSummary.declining}</div>
-            <div className="text-sm text-gray-400">Declining</div>
+            <div className="text-sm text-gray-400">Fewer than last week</div>
           </button>
         </Tooltip>
       </div>

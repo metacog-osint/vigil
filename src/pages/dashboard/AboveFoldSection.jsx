@@ -10,6 +10,7 @@
 import { Link } from 'react-router-dom'
 import { StatCard, SmartTime } from '../../components'
 import { figure } from '../../lib/format'
+import { trendTerm } from '../../lib/plainTerms'
 
 export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors, stats }) {
   return (
@@ -18,11 +19,13 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-white">Vigil Dashboard</h1>
-          <p className="text-gray-400 text-sm mt-1">Real-time cyber threat intelligence overview</p>
+          <p className="text-gray-400 text-sm mt-1">
+            Ransomware claims, hacking groups and exploited flaws at a glance, updated hourly
+          </p>
         </div>
         {lastSync && (
           <div className="text-xs text-gray-500">
-            Last sync: <SmartTime date={lastSync.completed_at} />
+            Last updated: <SmartTime date={lastSync.completed_at} />
           </div>
         )}
       </div>
@@ -44,7 +47,9 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
                 d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
               />
             </svg>
-            <span className="font-medium text-cyber-accent">Intelligence Summary (BLUF)</span>
+            <span className="font-medium text-cyber-accent">
+              <abbr title="Intelligence summary (BLUF: bottom line up front)">Bottom line</abbr>
+            </span>
             <span className="text-xs text-gray-500 ml-auto">AI-Generated</span>
           </div>
           <p className="text-gray-300 text-sm leading-relaxed">{aiSummary}</p>
@@ -80,9 +85,12 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
               />
             </svg>
-            <span className="font-medium text-red-400">Escalating Threat Actors</span>
+            <span className="font-medium text-red-400" title={trendTerm('ESCALATING').hint}>
+              Groups busier than usual
+            </span>
             <span className="text-xs text-gray-500">
-              ({escalatingActors.length} actors with increasing activity)
+              ({escalatingActors.length} {escalatingActors.length === 1 ? 'group' : 'groups'}{' '}
+              claiming unusually many victims)
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -97,7 +105,7 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
               >
                 <span>{actor.name}</span>
                 {actor.incidents_7d > 0 && (
-                  <span className="text-xs text-red-400">({actor.incidents_7d} in 7d)</span>
+                  <span className="text-xs text-red-400">({actor.incidents_7d} in 7 days)</span>
                 )}
               </Link>
             ))}
@@ -112,7 +120,8 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
         data-tour="dashboard-stats"
       >
         <StatCard
-          label="Active Actors"
+          label="Groups tracked"
+          hint="Threat actors on record"
           value={figure(stats?.totalActors)}
           trend="neutral"
           icon={
@@ -127,7 +136,8 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
           }
         />
         <StatCard
-          label="Incidents (30d)"
+          label="Victim claims (30 days)"
+          hint="Incidents: leak-site claims, last 30 days"
           value={figure(stats?.incidents30d)}
           trend={stats?.incidents30d > 5 ? 'up' : 'neutral'}
           trendLabel={stats?.incidents30d > 5 ? 'elevated' : undefined}
@@ -143,7 +153,8 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
           }
         />
         <StatCard
-          label="Total Incidents"
+          label="Victim claims, all time"
+          hint="Total incidents"
           value={figure(stats?.incidentsTotal)}
           trend="neutral"
           icon={
@@ -158,7 +169,8 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
           }
         />
         <StatCard
-          label="Total KEVs"
+          label="Exploited flaws"
+          hint="Total KEVs: CISA's Known Exploited Vulnerabilities"
           value={figure(stats?.kevTotal)}
           trend="neutral"
           icon={
@@ -173,7 +185,8 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
           }
         />
         <StatCard
-          label="Total IOCs"
+          label="Indicators"
+          hint="Total IOCs (indicators of compromise)"
           value={figure(stats?.iocTotal)}
           trend="neutral"
           icon={

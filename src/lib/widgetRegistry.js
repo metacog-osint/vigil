@@ -64,8 +64,8 @@ export const WIDGETS = {
 
   [WIDGET_TYPES.ESCALATING]: {
     id: WIDGET_TYPES.ESCALATING,
-    name: 'Escalating Actors',
-    description: 'Threat actors with increasing activity',
+    name: 'Groups busier than usual',
+    description: 'Escalating actors: groups claiming unusually many victims this week',
     icon: 'trending-up',
     category: 'threats',
     minW: 3,

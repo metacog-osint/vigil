@@ -79,13 +79,13 @@ const QUICK_ACTIONS = {
     { label: 'My Alerts', path: '/alerts', icon: 'bell' },
   ],
   risk: [
-    { label: 'Escalating Actors', path: '/actors?trend=ESCALATING', icon: 'trending' },
+    { label: 'Groups busier than usual', path: '/actors?trend=ESCALATING', icon: 'trending' },
     { label: 'View Trends', path: '/trends', icon: 'chart' },
     { label: 'Recent Incidents', path: '/events?view=ransomware', icon: 'alert' },
   ],
   hunting: [
-    { label: 'IOC Search', path: '/iocs', icon: 'search' },
-    { label: 'ATT&CK Matrix', path: '/techniques', icon: 'grid' },
+    { label: 'Indicator Search', path: '/iocs', icon: 'search' },
+    { label: 'Attack Techniques', path: '/techniques', icon: 'grid' },
     { label: 'Threat Hunts', path: '/threat-hunts', icon: 'target' },
   ],
   assets: [
@@ -117,11 +117,11 @@ const NAV_PAGES = [
     keywords: ['cve', 'vulnerabilities', 'vulns'],
   },
   { label: 'Advisories', path: '/advisories', keywords: ['advisories', 'bulletins'] },
-  { label: 'IOC Search', path: '/iocs', keywords: ['ioc', 'indicators', 'search'] },
+  { label: 'Indicator Search', path: '/iocs', keywords: ['ioc', 'indicators', 'search'] },
   {
-    label: 'ATT&CK Matrix',
+    label: 'Attack Techniques',
     path: '/techniques',
-    keywords: ['mitre', 'attack', 'techniques', 'ttps'],
+    keywords: ['mitre', 'att&ck', 'matrix', 'attack', 'techniques', 'ttps'],
   },
   { label: 'Threat Hunts', path: '/threat-hunts', keywords: ['hunt', 'hunting'] },
   { label: 'Trends', path: '/trends', keywords: ['trends', 'analysis'] },

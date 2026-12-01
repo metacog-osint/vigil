@@ -15,6 +15,7 @@ import VendorExploitStatements, {
 import { useDemo } from '../contexts/DemoContext'
 import useDemoData from '../hooks/useDemoData'
 import { FoldWindow } from '../components/common'
+import { glossaryUrl } from '../lib/plainTerms'
 
 export default function Vulnerabilities() {
   const { isDemoMode } = useDemo()
@@ -85,11 +86,23 @@ export default function Vulnerabilities() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-white">
-          Known Exploited Vulnerabilities
+        <h1
+          className="text-xl sm:text-2xl font-bold text-white"
+          title="Known Exploited Vulnerabilities (CISA KEV)"
+        >
+          Vulnerabilities attackers are using
         </h1>
         <p className="text-gray-400 text-sm mt-1">
-          CISA KEV catalog - actively exploited vulnerabilities
+          Software flaws that CISA, the US cyber-defence agency, has seen attackers use: its{' '}
+          <a
+            href={glossaryUrl('kev')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-cyan-400 hover:underline"
+          >
+            <abbr title="Known Exploited Vulnerabilities">KEV</abbr>
+          </a>{' '}
+          catalog.
         </p>
       </div>
 
@@ -98,15 +111,20 @@ export default function Vulnerabilities() {
       {/* Filters */}
       <div className="flex flex-wrap gap-2">
         {[
-          { key: 'all', label: 'All KEVs' },
-          { key: 'critical', label: 'Critical (9.0+)' },
-          { key: 'high_epss', label: 'High EPSS (10%+)' },
-          { key: 'has_exploit', label: 'Has Exploit' },
-          { key: 'ransomware', label: 'Ransomware' },
+          { key: 'all', label: 'All', hint: 'All KEVs' },
+          { key: 'critical', label: 'Critical (9.0+)', hint: 'CVSS severity score 9.0 or more' },
+          {
+            key: 'high_epss',
+            label: 'Likely to be used (10%+)',
+            hint: 'High EPSS: 10% or more estimated chance of use in the next 30 days',
+          },
+          { key: 'has_exploit', label: 'Attack code public', hint: 'Has a public exploit' },
+          { key: 'ransomware', label: 'Used by ransomware', hint: 'Known ransomware campaign use' },
         ].map((f) => (
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
+            title={f.hint}
             className={`px-3 py-1.5 rounded text-sm ${
               filter === f.key
                 ? 'bg-cyber-accent/20 text-cyber-accent border border-cyber-accent/50'
@@ -122,31 +140,41 @@ export default function Vulnerabilities() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <div className="cyber-card">
           <div className="text-2xl font-bold text-white">{vulnList.length}</div>
-          <div className="text-sm text-gray-400">Total KEVs</div>
+          <div className="text-sm text-gray-400" title="KEV entries in this list">
+            In this list
+          </div>
         </div>
         <div className="cyber-card">
           <div className="text-2xl font-bold text-red-400">
             {vulnList.filter((v) => v.cvss_score >= 9).length}
           </div>
-          <div className="text-sm text-gray-400">Critical</div>
+          <div className="text-sm text-gray-400" title="CVSS 9.0 or more">
+            Critical
+          </div>
         </div>
         <div className="cyber-card">
           <div className="text-2xl font-bold text-purple-400">
             {vulnList.filter((v) => v.epss_score && v.epss_score >= 0.1).length}
           </div>
-          <div className="text-sm text-gray-400">High EPSS</div>
+          <div className="text-sm text-gray-400" title="High EPSS: 10% or more">
+            Likely to be used
+          </div>
         </div>
         <div className="cyber-card">
           <div className="text-2xl font-bold text-green-400">
             {vulnList.filter((v) => v.has_public_exploit || v.exploit_count > 0).length}
           </div>
-          <div className="text-sm text-gray-400">Has Exploit</div>
+          <div className="text-sm text-gray-400" title="Has a public exploit">
+            Attack code public
+          </div>
         </div>
         <div className="cyber-card">
           <div className="text-2xl font-bold text-orange-400">
             {vulnList.filter((v) => v.ransomware_campaign_use).length}
           </div>
-          <div className="text-sm text-gray-400">Ransomware</div>
+          <div className="text-sm text-gray-400" title="Known ransomware campaign use">
+            Used by ransomware
+          </div>
         </div>
         <div className="cyber-card">
           <div className="text-2xl font-bold text-yellow-400">
@@ -157,7 +185,12 @@ export default function Vulnerabilities() {
               }).length
             }
           </div>
-          <div className="text-sm text-gray-400">Past Due</div>
+          <div
+            className="text-sm text-gray-400"
+            title="Past CISA's due date for US federal agencies to fix"
+          >
+            Past fix-by date
+          </div>
         </div>
       </div>
 
@@ -176,9 +209,17 @@ export default function Vulnerabilities() {
                   <tr>
                     <th>CVE ID</th>
                     <th className="hidden md:table-cell">Vendor</th>
-                    <th>CVSS</th>
-                    <th className="hidden lg:table-cell">EPSS</th>
-                    <th className="hidden md:table-cell">KEV Added</th>
+                    <th>
+                      <abbr title="CVSS: severity score, 0 to 10">Severity</abbr>
+                    </th>
+                    <th className="hidden lg:table-cell">
+                      <abbr title="EPSS: estimated chance of use in the next 30 days">
+                        Chance of use
+                      </abbr>
+                    </th>
+                    <th className="hidden md:table-cell" title="KEV added">
+                      Added to catalog
+                    </th>
                     <th>Flags</th>
                   </tr>
                 </thead>
@@ -230,10 +271,14 @@ export default function Vulnerabilities() {
                             </span>
                           )}
                           {vuln.ransomware_campaign_use && (
-                            <span className="badge-critical">RW</span>
+                            <span className="badge-critical" title="Used in ransomware campaigns">
+                              RW
+                            </span>
                           )}
                           {vuln.kev_due_date && new Date(vuln.kev_due_date) < new Date() && (
-                            <span className="badge-high">OVERDUE</span>
+                            <span className="badge-high" title="Past CISA's fix-by date">
+                              OVERDUE
+                            </span>
                           )}
                         </div>
                       </td>
@@ -273,12 +318,19 @@ export default function Vulnerabilities() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <div className="text-gray-500 mb-1">CVSS Score</div>
+                  <div className="text-gray-500 mb-1" title="CVSS score, 0 to 10">
+                    Severity score
+                  </div>
                   <SeverityBadge score={selectedVuln.cvss_score} showLabel />
                 </div>
                 {selectedVuln.epss_score && (
                   <div>
-                    <div className="text-gray-500 mb-1">EPSS</div>
+                    <div
+                      className="text-gray-500 mb-1"
+                      title="EPSS: estimated chance of use in the next 30 days"
+                    >
+                      Chance of use (EPSS)
+                    </div>
                     <EPSSBadge
                       score={selectedVuln.epss_score}
                       percentile={selectedVuln.epss_percentile}
@@ -303,7 +355,9 @@ export default function Vulnerabilities() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <div className="text-gray-500 mb-1">KEV Added</div>
+                  <div className="text-gray-500 mb-1" title="KEV added">
+                    Added to catalog
+                  </div>
                   <div className="text-gray-300">
                     {selectedVuln.kev_date
                       ? fmtDate(selectedVuln.kev_date, { year: true })
@@ -312,7 +366,12 @@ export default function Vulnerabilities() {
                 </div>
                 {selectedVuln.kev_due_date && (
                   <div>
-                    <div className="text-gray-500 mb-1">Due Date</div>
+                    <div
+                      className="text-gray-500 mb-1"
+                      title="CISA's due date for US federal agencies"
+                    >
+                      Fix-by date
+                    </div>
                     <div
                       className={
                         new Date(selectedVuln.kev_due_date) < new Date()
@@ -459,12 +518,19 @@ export default function Vulnerabilities() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <div className="text-gray-500 mb-1">CVSS Score</div>
+                  <div className="text-gray-500 mb-1" title="CVSS score, 0 to 10">
+                    Severity score
+                  </div>
                   <SeverityBadge score={selectedVuln.cvss_score} showLabel />
                 </div>
                 {selectedVuln.epss_score && (
                   <div>
-                    <div className="text-gray-500 mb-1">EPSS</div>
+                    <div
+                      className="text-gray-500 mb-1"
+                      title="EPSS: estimated chance of use in the next 30 days"
+                    >
+                      Chance of use (EPSS)
+                    </div>
                     <EPSSBadge
                       score={selectedVuln.epss_score}
                       percentile={selectedVuln.epss_percentile}
@@ -489,7 +555,9 @@ export default function Vulnerabilities() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <div className="text-gray-500 mb-1">KEV Added</div>
+                  <div className="text-gray-500 mb-1" title="KEV added">
+                    Added to catalog
+                  </div>
                   <div className="text-gray-300">
                     {selectedVuln.kev_date
                       ? fmtDate(selectedVuln.kev_date, { year: true })
@@ -498,7 +566,12 @@ export default function Vulnerabilities() {
                 </div>
                 {selectedVuln.kev_due_date && (
                   <div>
-                    <div className="text-gray-500 mb-1">Due Date</div>
+                    <div
+                      className="text-gray-500 mb-1"
+                      title="CISA's due date for US federal agencies"
+                    >
+                      Fix-by date
+                    </div>
                     <div
                       className={
                         new Date(selectedVuln.kev_due_date) < new Date()
