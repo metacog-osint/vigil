@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { techniqueHint } from '../lib/plainTerms'
 
 // Check if MITRE techniques feature is enabled (disabled by default to prevent 404s)
 const MITRE_ENABLED = import.meta.env.VITE_ENABLE_MITRE === 'true'
@@ -272,7 +273,12 @@ export default function KillChainVisualization({
                   .map((tech) => (
                     <div key={tech.technique_id} className="bg-gray-900 rounded p-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-cyan-400 font-mono text-xs">{tech.technique_id}</span>
+                        <span
+                          className="text-cyan-400 font-mono text-xs"
+                          title={techniqueHint(tech.technique_id)}
+                        >
+                          {tech.technique_id}
+                        </span>
                       </div>
                       <div className="text-gray-300 text-sm truncate">{tech.name}</div>
                     </div>

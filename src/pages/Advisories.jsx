@@ -5,6 +5,7 @@ import { SkeletonTable } from '../components/Skeleton'
 import { SeverityBadge } from '../components/SeverityBadge'
 import { NewBadge } from '../components/NewIndicator'
 import { FoldWindow } from '../components/common'
+import ReliabilityLabel from '../components/badges/ReliabilityLabel'
 
 // Map GHSA severity to our severity levels
 function mapSeverity(ghsaSeverity) {
@@ -81,7 +82,7 @@ export default function Advisories() {
       <div>
         <h1 className="text-xl sm:text-2xl font-bold text-white">Security Advisories</h1>
         <p className="text-gray-400 text-sm mt-1">
-          GitHub Security Advisory Database - Supply chain vulnerabilities
+          Flaws in open-source packages, from GitHub&apos;s reviewed Security Advisory Database
         </p>
       </div>
 
@@ -192,6 +193,7 @@ export default function Advisories() {
                         {adv.cve_id && (
                           <div className="text-xs text-gray-600 font-mono">{adv.cve_id}</div>
                         )}
+                        <ReliabilityLabel kind="advisory" row={adv} className="mt-1" />
                       </td>
                       <td className="hidden md:table-cell">
                         {/* Go module paths run to 48 characters with no spaces; let them wrap

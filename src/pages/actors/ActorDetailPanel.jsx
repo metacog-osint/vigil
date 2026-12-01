@@ -3,6 +3,7 @@
  * Shows detailed information about a selected threat actor
  */
 import { TrendBadge, Timeline, CorrelationPanel, ActorProfilePanel } from '../../components'
+import { glossaryUrl, techniqueHint } from '../../lib/plainTerms'
 
 export function ActorDetailPanel({
   actor,
@@ -80,10 +81,25 @@ export function ActorDetailPanel({
 
       {actor.ttps?.length > 0 && (
         <div>
-          <div className="text-gray-500 mb-1">TTPs (MITRE)</div>
+          <div className="text-gray-500 mb-1">
+            Attack methods (
+            <a
+              href={glossaryUrl('ttp')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-cyan-400 hover:underline"
+            >
+              <abbr title="tactics, techniques and procedures, as MITRE ATT&CK codes">TTPs</abbr>
+            </a>
+            )
+          </div>
           <div className="flex flex-wrap gap-1">
             {actor.ttps.map((ttp) => (
-              <span key={ttp} className="text-xs font-mono text-cyber-accent">
+              <span
+                key={ttp}
+                className="text-xs font-mono text-cyber-accent"
+                title={techniqueHint(ttp)}
+              >
                 {ttp}
               </span>
             ))}

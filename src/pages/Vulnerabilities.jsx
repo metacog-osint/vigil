@@ -16,6 +16,7 @@ import { useDemo } from '../contexts/DemoContext'
 import useDemoData from '../hooks/useDemoData'
 import { FoldWindow } from '../components/common'
 import { glossaryUrl } from '../lib/plainTerms'
+import ReliabilityLabel from '../components/badges/ReliabilityLabel'
 
 export default function Vulnerabilities() {
   const { isDemoMode } = useDemo()
@@ -102,7 +103,25 @@ export default function Vulnerabilities() {
           >
             <abbr title="Known Exploited Vulnerabilities">KEV</abbr>
           </a>{' '}
-          catalog.
+          catalog. Severity is the flaw&apos;s{' '}
+          <a
+            href={glossaryUrl('cvss')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-cyan-400 hover:underline"
+          >
+            <abbr title="Common Vulnerability Scoring System">CVSS</abbr>
+          </a>{' '}
+          score (0 to 10); chance of use is FIRST&apos;s{' '}
+          <a
+            href={glossaryUrl('epss')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-cyan-400 hover:underline"
+          >
+            <abbr title="Exploit Prediction Scoring System">EPSS</abbr>
+          </a>{' '}
+          estimate for the next 30 days.
         </p>
       </div>
 
@@ -238,6 +257,7 @@ export default function Vulnerabilities() {
                         <div className="text-xs text-gray-500 truncate max-w-[10rem] xl:max-w-xs">
                           {vuln.description?.slice(0, 60)}...
                         </div>
+                        <ReliabilityLabel kind="vulnerability" row={vuln} className="mt-1" />
                       </td>
                       <td className="hidden md:table-cell text-sm text-gray-400">
                         {vuln.affected_vendors?.[0] || 'Unknown'}
@@ -311,6 +331,7 @@ export default function Vulnerabilities() {
             </div>
 
             <div className="space-y-4 text-sm">
+              <ReliabilityLabel kind="vulnerability" row={selectedVuln} />
               <div>
                 <div className="text-gray-500 mb-1">Description</div>
                 <div className="text-gray-300 text-xs">{selectedVuln.description}</div>
@@ -511,6 +532,7 @@ export default function Vulnerabilities() {
             </div>
 
             <div className="cyber-card space-y-4 text-sm">
+              <ReliabilityLabel kind="vulnerability" row={selectedVuln} />
               <div>
                 <div className="text-gray-500 mb-1">Description</div>
                 <div className="text-gray-300 text-xs">{selectedVuln.description}</div>

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { clsx } from 'clsx'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { correlations } from '../../lib/supabase'
+import { techniqueHint } from '../../lib/plainTerms'
 
 function LoadingState() {
   return (
@@ -57,7 +58,12 @@ function TechniqueItem({ technique }) {
     >
       <div className="flex items-center justify-between">
         <div>
-          <span className="text-xs text-cyber-accent font-mono">{technique.technique_id}</span>
+          <span
+            className="text-xs text-cyber-accent font-mono"
+            title={techniqueHint(technique.technique_id)}
+          >
+            {technique.technique_id}
+          </span>
           <div className="text-sm text-white">{technique.technique_name || technique.name}</div>
         </div>
         {technique.tactic && (

@@ -51,6 +51,7 @@ describe('landing page leak-site claims', () => {
     expect(screen.getByText(/Claims are unverified\./).textContent).toMatch(
       /leak site itself posted/
     )
+    expect(screen.getByText('Unverified claim (posted by the group)')).toBeTruthy()
     expect(screen.getByText('Type unconfirmed')).toBeTruthy()
     expect(screen.queryByText('APT')).toBeNull()
     expect(screen.getByText(/7 victim claims/)).toBeTruthy()

@@ -6,7 +6,7 @@ import { EmptyState } from '../components/EmptyState'
 import { AttackMatrixHeatmap } from '../components/AttackMatrixHeatmap'
 import { TechniqueActorsPanel } from '../components/panels'
 import { FoldWindow } from '../components/common'
-import { glossaryUrl } from '../lib/plainTerms'
+import { glossaryUrl, techniqueHint } from '../lib/plainTerms'
 
 const TACTICS = [
   'Reconnaissance',
@@ -275,7 +275,9 @@ export default function Techniques() {
                 <table className="cyber-table" data-tic-fold="">
                   <thead>
                     <tr>
-                      <th>ID</th>
+                      <th>
+                        <abbr title="MITRE ATT&CK technique ID">ID</abbr>
+                      </th>
                       <th>Name</th>
                       <th>Tactics</th>
                       <th className="hidden lg:table-cell">Platforms</th>
@@ -294,7 +296,12 @@ export default function Techniques() {
                             className="cursor-pointer"
                           >
                             <td>
-                              <span className="font-mono text-cyber-accent">{parent.id}</span>
+                              <span
+                                className="font-mono text-cyber-accent"
+                                title={techniqueHint(parent.id)}
+                              >
+                                {parent.id}
+                              </span>
                             </td>
                             <td>
                               <div className="font-medium text-white">{parent.name}</div>
@@ -335,7 +342,12 @@ export default function Techniques() {
                                 className="cursor-pointer bg-gray-900/30"
                               >
                                 <td className="pl-8">
-                                  <span className="font-mono text-gray-400">{sub.id}</span>
+                                  <span
+                                    className="font-mono text-gray-400"
+                                    title={techniqueHint(sub.id)}
+                                  >
+                                    {sub.id}
+                                  </span>
                                 </td>
                                 <td>
                                   <div className="text-gray-300">{sub.name}</div>

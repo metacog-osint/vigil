@@ -11,6 +11,7 @@ import { useDemo } from '../contexts/DemoContext'
 import { landing } from '../lib/supabase'
 import { formatDistanceToNow } from 'date-fns'
 import { glossaryUrl, trendTerm } from '../lib/plainTerms'
+import ReliabilityLabel from '../components/badges/ReliabilityLabel'
 
 // Formatting for the live snapshot. Nothing on this page is invented: every
 // figure comes from the database, and a section that cannot load shows nothing
@@ -307,7 +308,8 @@ function RecentIncidents({ incidents, loading, onExplore }) {
                 <span className="font-medium text-white truncate">{incident.victim}</span>
                 <span className="text-xs text-gray-500 shrink-0">{sinceDate(incident.date)}</span>
               </div>
-              <div className="flex items-center gap-3 text-sm">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <ReliabilityLabel kind="incident" row={incident} />
                 {incident.actor && <span className="text-red-400">{incident.actor}</span>}
                 {/* Sector and country appear only when the source supplied them */}
                 {incident.sector && (
@@ -351,7 +353,10 @@ function KEVList({ kev, loading, onExplore }) {
               onClick={onExplore}
             >
               <div className="flex items-center justify-between mb-1 gap-2">
-                <span className="font-mono text-sm text-yellow-400">{vuln.cve}</span>
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono text-sm text-yellow-400">{vuln.cve}</span>
+                  <ReliabilityLabel kind="vulnerability" row={{ kev_date: vuln.added }} />
+                </span>
                 {vuln.ransomware && (
                   <span className="px-2 py-0.5 text-xs rounded border bg-red-900/50 text-red-400 border-red-700/50">
                     Ransomware

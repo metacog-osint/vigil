@@ -38,3 +38,8 @@ export const TREND_TERMS = {
 export function trendTerm(status) {
   return TREND_TERMS[status] || TREND_TERMS.STABLE
 }
+
+/** Hover text for an ATT&CK technique code such as T1059 or T1059.001. */
+export function techniqueHint(id) {
+  return `MITRE ATT&CK technique ${id}: one documented way attackers work (a TTP)`
+}
