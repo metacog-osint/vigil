@@ -213,7 +213,7 @@ export function ActorOverviewView({
               />
             </svg>
             <span title="Escalating actors">
-              Groups busier than usual ({trendCounts.ESCALATING.length})
+              Threat actors busier than usual ({trendCounts.ESCALATING.length})
             </span>
           </h3>
           <div className="flex flex-wrap gap-2">

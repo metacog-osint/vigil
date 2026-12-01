@@ -79,7 +79,7 @@ const QUICK_ACTIONS = {
     { label: 'My Alerts', path: '/alerts', icon: 'bell' },
   ],
   risk: [
-    { label: 'Groups busier than usual', path: '/actors?trend=ESCALATING', icon: 'trending' },
+    { label: 'Actors busier than usual', path: '/actors?trend=ESCALATING', icon: 'trending' },
     { label: 'View Trends', path: '/trends', icon: 'chart' },
     { label: 'Recent Incidents', path: '/events?view=ransomware', icon: 'alert' },
   ],

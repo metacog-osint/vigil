@@ -239,7 +239,7 @@ function EmptyRow({ children }) {
 function EscalatingActors({ actors, loading, onExplore }) {
   return (
     <CardShell
-      title="Groups busier than usual"
+      title="Threat actors busier than usual"
       hint="Escalating threat actors"
       onExplore={onExplore}
     >

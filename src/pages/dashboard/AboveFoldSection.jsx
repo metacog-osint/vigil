@@ -86,7 +86,7 @@ export default function AboveFoldSection({ lastSync, aiSummary, escalatingActors
               />
             </svg>
             <span className="font-medium text-red-400" title={trendTerm('ESCALATING').hint}>
-              Groups busier than usual
+              Threat actors busier than usual
             </span>
             <span className="text-xs text-gray-500">
               ({escalatingActors.length} {escalatingActors.length === 1 ? 'group' : 'groups'}{' '}

@@ -102,7 +102,7 @@ export function ChangeSummaryCard({ data, loading }) {
                 clipRule="evenodd"
               />
             </svg>
-            <span title="Escalating actors">Groups busier than usual</span>
+            <span title="Escalating actors">Threat actors busier than usual</span>
           </div>
           <div className="space-y-1">
             {escalatingActors.slice(0, 5).map((actor) => (

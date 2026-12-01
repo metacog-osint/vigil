@@ -64,7 +64,7 @@ export const WIDGETS = {
 
   [WIDGET_TYPES.ESCALATING]: {
     id: WIDGET_TYPES.ESCALATING,
-    name: 'Groups busier than usual',
+    name: 'Threat actors busier than usual',
     description: 'Escalating actors: groups claiming unusually many victims this week',
     icon: 'trending-up',
     category: 'threats',
