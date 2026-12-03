@@ -13,6 +13,7 @@ import {
   HEALTH_FEEDS,
   windowStarts,
 } from './_lib/doctrineFeed.js'
+import { buildFtmEntities, ftmLines, loadFtmRows } from './_lib/ftmFeed.js'
 import { buildStixBundle, loadStixRows, parseDays, STIX_DAYS } from './_lib/stixFeed.js'
 
 export const config = { runtime: 'edge' }
@@ -70,6 +71,34 @@ export default async function handler(request) {
       })
     } catch (err) {
       console.error('feed: STIX build failed', err)
+      return json(503, { error: 'Feed temporarily unavailable' })
+    }
+  }
+
+  if (params.get('format') === 'ftm') {
+    const days = parseDays(params.get('days'))
+    if (days === null) {
+      return json(400, { error: `days must be one of ${STIX_DAYS.join(', ')}` })
+    }
+    try {
+      const rows = await loadFtmRows((path, opts) => rest(base, key, path, opts), days, now)
+      const { entities, claims, leftOut } = await buildFtmEntities(rows)
+      // The file holds only entities, so what it covers is stated in headers.
+      return new Response(ftmLines(entities), {
+        status: 200,
+        headers: {
+          ...CORS,
+          'Content-Type': 'application/x-ndjson; charset=utf-8',
+          'Content-Disposition': `attachment; filename="vigil-claims-${days}d.ftm.json"`,
+          'Access-Control-Expose-Headers': 'X-Vigil-Claims, X-Vigil-Claims-Total, X-Vigil-Left-Out',
+          'X-Vigil-Claims': String(claims),
+          'X-Vigil-Claims-Total': String(rows.total ?? 'unavailable'),
+          'X-Vigil-Left-Out': String(leftOut),
+          'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=3600',
+        },
+      })
+    } catch (err) {
+      console.error('feed: FtM build failed', err)
       return json(503, { error: 'Feed temporarily unavailable' })
     }
   }
