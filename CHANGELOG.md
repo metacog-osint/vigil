@@ -42,6 +42,8 @@ Numbers in brackets are this repository's pull requests; three-digit numbers aft
 - Feed: breach notices a registry posts late are listed (#61); CISA's ICS advisories (#58); breach notices are counted
   by filing date, and each state notice is labelled with its own state (#56).
 - CIRCL sightings, a separate reported-exploited signal from an allow-list of CIRCL's sources (#26).
+- A FollowTheMoney export of ransomware groups and the organizations named in their claims, at
+  `/api/feed?format=ftm`.
 - A public STIX 2.1 feed at `/api/feed?format=stix` (#20).
 - Feed contract 2.1: stable subjects, event times, last change and signal (#30). A surge item states when the surge
   was first flagged (migration 196, #33).
