@@ -39,11 +39,11 @@ export default function Sources() {
         <h1 className="text-2xl font-semibold text-white">Sources and licences</h1>
         <p>
           Vigil&apos;s{' '}
-          <a href={REPO_URL} className="text-cyan-400 hover:underline">
+          <a href={REPO_URL} className="text-cyan-400 underline">
             source code
           </a>{' '}
           is open source under the{' '}
-          <a href={LICENSE_URL} className="text-cyan-400 hover:underline">
+          <a href={LICENSE_URL} className="text-cyan-400 underline">
             GNU Affero General Public License v3.0
           </a>
           . That licence covers the code only. The data comes from the sources below, each on its
@@ -116,7 +116,7 @@ export default function Sources() {
             group.sources.map((s) => (
               <li key={s.name}>
                 {group.label}:{' '}
-                <a href={s.url} className="text-cyan-400 hover:underline">
+                <a href={s.url} className="text-cyan-400 underline">
                   {s.name}
                 </a>{' '}
                 ({s.licence}).
@@ -125,17 +125,14 @@ export default function Sources() {
           )}
           <li>
             Source: Ransomware.live (
-            <a href="https://www.ransomware.live/" className="text-cyan-400 hover:underline">
+            <a href="https://www.ransomware.live/" className="text-cyan-400 underline">
               ransomware.live
             </a>
             ), used under its non-commercial terms.
           </li>
           <li>
             Ransom payments: the Ransomwhere dataset,{' '}
-            <a
-              href="https://doi.org/10.5281/zenodo.6512122"
-              className="text-cyan-400 hover:underline"
-            >
+            <a href="https://doi.org/10.5281/zenodo.6512122" className="text-cyan-400 underline">
               doi:10.5281/zenodo.6512122
             </a>
             . A snapshot: payments after its publication date are not in it.
@@ -143,7 +140,7 @@ export default function Sources() {
           <li>
             ATT&amp;CK®: © 2026 The MITRE Corporation. This work is reproduced and distributed with
             the permission of The MITRE Corporation. (
-            <a href={ATTACK_TERMS} className="text-cyan-400 hover:underline">
+            <a href={ATTACK_TERMS} className="text-cyan-400 underline">
               Terms of use
             </a>
             )

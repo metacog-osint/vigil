@@ -17,7 +17,7 @@ export default function Terms() {
       </header>
 
       {/* Content */}
-      <main className="max-w-4xl mx-auto px-6 py-12">
+      <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-6 py-12">
         <h1 className="text-3xl font-bold text-white mb-2">Terms of Service</h1>
         <p className="text-gray-400 mb-8">Last updated: January 19, 2026</p>
 

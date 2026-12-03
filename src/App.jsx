@@ -149,16 +149,33 @@ function PublicLayout() {
           <Route path="/register" element={<Navigate to="/auth?mode=register" replace />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/sources" element={<Sources />} />
-          <Route path="/coverage" element={<Coverage />} />
+          <Route
+            path="/sources"
+            element={
+              <main id="main-content" tabIndex={-1}>
+                <Sources />
+              </main>
+            }
+          />
+          <Route
+            path="/coverage"
+            element={
+              <main id="main-content" tabIndex={-1}>
+                <Coverage />
+              </main>
+            }
+          />
           {/* A signed-in section goes to landing; any other address says so (ideas#300) */}
           <Route path="*" element={<PublicFallback />} />
         </Routes>
       </Suspense>
-      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-800 bg-gray-950 px-4 py-2 text-xs text-gray-400">
+      <section
+        aria-label="Collection time and time settings"
+        className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-800 bg-gray-950 px-4 py-2 text-xs text-gray-400"
+      >
         <LastCollected />
         <TimeSettingsButton />
-      </div>
+      </section>
       {/* Data credits the sources' licences require, on every page */}
       <SiteFooter />
     </ErrorBoundary>

@@ -541,6 +541,7 @@ export default function ThreatActors() {
           value={sectorFilter}
           onChange={(e) => setSectorFilter(e.target.value)}
           className={`cyber-input ${sectorFilter ? 'ring-2 ring-cyan-500 border-cyan-500' : ''}`}
+          aria-label="Filter by target sector"
           title="Filter by target sector"
         >
           <option value="">All Sectors</option>

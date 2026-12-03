@@ -115,7 +115,7 @@ export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
           onClick={onSearchClick}
           data-tour="search-button"
           className="hidden md:flex items-center gap-2 px-3 py-2 text-sm text-gray-300 bg-gray-800/70 border border-gray-700 rounded-lg hover:border-cyan-500/50 hover:bg-gray-800 hover:text-white transition-all group"
-          aria-label="Open search (Ctrl+K)"
+          title="Open search (Ctrl+K)"
         >
           <svg
             className="w-4 h-4 text-gray-500 group-hover:text-cyan-400 transition-colors"
