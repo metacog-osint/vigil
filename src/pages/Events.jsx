@@ -247,6 +247,7 @@ export default function Events() {
 
         {/* Severity filter */}
         <select
+          aria-label="Severity"
           value={severity}
           onChange={(e) => setSeverity(e.target.value)}
           className={`cyber-input text-sm ${severity ? 'ring-2 ring-cyan-500 border-cyan-500' : ''}`}
