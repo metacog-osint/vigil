@@ -35,7 +35,7 @@ function PersonalizationPrompt() {
           </svg>
         </div>
         <div className="flex-1">
-          <h3 className="text-white font-medium mb-1">Personalize Your Threat Feed</h3>
+          <h2 className="text-white font-medium mb-1">Personalize Your Threat Feed</h2>
           <p className="text-sm text-gray-400 mb-3">
             Tell us about your industry and tech stack to get alerts tailored to your organization.
             Get notified about Cisco zero-days, healthcare ransomware, or whatever matters to you.

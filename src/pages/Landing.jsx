@@ -75,7 +75,10 @@ function TrendBadge({ trend }) {
 
 function Sidebar({ onNavClick }) {
   return (
-    <div className="hidden lg:flex w-56 shrink-0 bg-gray-900 border-r border-gray-800 flex-col">
+    <aside
+      aria-label="Vigil sections"
+      className="hidden lg:flex w-56 shrink-0 bg-gray-900 border-r border-gray-800 flex-col"
+    >
       {/* Logo */}
       <div className="p-4 border-b border-gray-800">
         <div className="text-xl font-bold text-cyber-accent">VIGIL</div>
@@ -110,7 +113,7 @@ function Sidebar({ onNavClick }) {
         </Link>
         <p className="text-xs text-gray-500 text-center mt-2">Full access. No credit card.</p>
       </div>
-    </div>
+    </aside>
   )
 }
 
@@ -380,7 +383,7 @@ function QuickIOCCheck({ onExplore }) {
 
 function TopBanner() {
   return (
-    <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-b border-gray-700">
+    <header className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-b border-gray-700">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <span className="text-sm text-gray-300">
@@ -406,7 +409,7 @@ function TopBanner() {
           </Link>
         </div>
       </div>
-    </div>
+    </header>
   )
 }
 
@@ -554,7 +557,7 @@ export default function Landing() {
         <Sidebar onNavClick={handleNavClick} />
 
         {/* Main Content */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 overflow-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 p-4 sm:p-6 overflow-auto">
           <div className="max-w-6xl mx-auto">
             {/* Page Header */}
             <div className="mb-6">

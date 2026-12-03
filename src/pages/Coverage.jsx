@@ -271,7 +271,7 @@ export default function Coverage() {
           A ransomware claim is a claim, never a confirmed breach. The cadence beside each source is
           how often its job is due in the feed registry this site was built with; a job can run
           later than due. Each source&apos;s licence is on the{' '}
-          <Link to="/sources" className="text-cyan-400 hover:underline">
+          <Link to="/sources" className="text-cyan-400 underline">
             Sources
           </Link>{' '}
           page.
