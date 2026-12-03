@@ -88,6 +88,9 @@ commit;
 --
 --   select source_id, licence, commercial_use from source_licences where source_id like 'threatcluster%';
 --
---   -- fills made since the licence changed that still carry the old label:
+--   -- Rows touched since the licence changed that still carry the old label. This is an
+--   -- upper bound, not a count of fills: updated_at moves on any later update to a row,
+--   -- so older fills are counted too. Identify rows to relabel by id, taken from the
+--   -- daily fill runs' updated_at and checked against sync_log's filled counts.
 --   select count(*), min(updated_at), max(updated_at) from incidents
 --   where victim_country_source = 'threatcluster' and updated_at >= '2026-11-22 12:27:00+00';
