@@ -141,15 +141,6 @@ function PublicLayout() {
 
   return (
     <ErrorBoundary name="PublicLayout" title="Application Error">
-      {/* Skip link (ideas#300). Public pages each render their own <main>,
-          so this focuses the first one rather than a fixed id. */}
-      <a
-        href="#main-content"
-        onClick={skipToMain}
-        className="vigil-skip-link sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-cyber-accent focus:text-white focus:rounded-lg focus:outline-none"
-      >
-        Skip to main content
-      </a>
       <Suspense fallback={<AuthLoader />}>
         <Routes>
           <Route path="/" element={<Landing />} />
@@ -249,14 +240,6 @@ function ProtectedApp() {
             />
 
             <DemoWatermark />
-
-            {/* Skip to main content link for accessibility */}
-            <a
-              href="#main-content"
-              className="vigil-skip-link sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-cyber-accent focus:text-white focus:rounded-lg focus:outline-none"
-            >
-              Skip to main content
-            </a>
 
             <div className="flex flex-1">
               {/* Sidebar */}
@@ -458,6 +441,14 @@ function AppContent() {
 }
 
 function App() {
+  // The skip link lives in index.html, outside React. Public pages each render
+  // their own <main> without a fixed id, so focus the first one (ideas#300).
+  useEffect(() => {
+    const link = document.querySelector('a.vigil-skip-link')
+    link?.addEventListener('click', skipToMain)
+    return () => link?.removeEventListener('click', skipToMain)
+  }, [])
+
   return (
     <DemoProvider>
       <AppContent />
