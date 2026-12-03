@@ -194,7 +194,7 @@ function CardShell({ title, onExplore, children }) {
   return (
     <div className="bg-gray-800/50 border border-gray-700 rounded-lg">
       <div className="p-4 border-b border-gray-700 flex items-center justify-between">
-        <h3 className="font-medium text-white">{title}</h3>
+        <h2 className="font-medium text-white">{title}</h2>
         <button onClick={onExplore} className="text-xs text-cyber-accent hover:underline">
           View All →
         </button>
@@ -353,7 +353,7 @@ function QuickIOCCheck({ onExplore }) {
 
   return (
     <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
-      <h3 className="font-medium text-white mb-3">Quick IOC Check</h3>
+      <h2 className="font-medium text-white mb-3">Quick IOC Check</h2>
       <form onSubmit={handleCheck}>
         <div className="flex gap-2">
           <input
