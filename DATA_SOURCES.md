@@ -245,8 +245,8 @@ plus its place among reports the same filer sent the same day (49 such groups;
 the largest is Alvaria, Inc., 13 reports on 26 May 2023). Counts are taken as current
 on every run, because OCR revises them, and a report moving to the archive keeps
 its row. A new report filed in the last 90 days that names a claimed victim goes
-to the review queue with HHS's fields on the card. Not on `/api/feed` until about
-a week of clean daily runs.
+to the review queue with HHS's fields on the card. On `/api/feed` since 4 December
+2026, listed by the same filing-date and late-posting windows as the state notices.
 
 Licence: a list the Secretary publishes by statute, a work of the US government
 (17 U.S.C. 105); no terms on the portal and no robots.txt (404), checked 19 Nov
