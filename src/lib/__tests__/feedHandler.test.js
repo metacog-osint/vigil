@@ -43,7 +43,7 @@ const TABLES = {
       filed_date: '2019-05-01',
       first_seen: '2026-10-29T03:16:00+00:00',
     },
-    // Filed in the window, but HHS OCR stays out of the feed.
+    // An HHS OCR report filed in the window is listed like any other.
     {
       ...NOTICE,
       id: 'hhs',
@@ -158,9 +158,9 @@ describe('GET /api/feed: breach notices', () => {
     expect(items['late-12'].data_as_of).toBe('2026-10-18T00:00:00Z')
   })
 
-  it('keeps a first-read backfill, HHS OCR and notices first seen before the window out', async () => {
+  it('keeps a first-read backfill and notices first seen before the window out', async () => {
     const { items } = await load()
-    expect(Object.keys(items).sort()).toEqual(['in-window', 'late-12'])
+    expect(Object.keys(items).sort()).toEqual(['hhs', 'in-window', 'late-12'])
     // A notice filed in the window carries no extra dates.
     expect(items['in-window'].title).toBe(
       'Example Corp reported a data breach to the California attorney general'
@@ -170,7 +170,7 @@ describe('GET /api/feed: breach notices', () => {
   it('keeps both summary counts and says how many of the older notices it lists', async () => {
     const { summary } = await load()
     expect(summary).toContain(
-      '; 1 breach notice filed since 23 Oct; 2 older breach notices first seen since 23 Oct, filed before it (1 filed since 24 Aug listed in this feed)'
+      '; 2 breach notices filed since 23 Oct; 2 older breach notices first seen since 23 Oct, filed before it (1 filed since 24 Aug listed in this feed)'
     )
   })
 })
