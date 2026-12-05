@@ -26,8 +26,11 @@ export const SECTOR_MAP = {
 }
 
 export const CONTRACT = 'tic-feed/2'
-export const CONTRACT_REV = '2.1'
-export const KIT_VERSION = '0.6.12'
+export const CONTRACT_REV = '2.2'
+// Revision 2.2 requires the header's health block. When feed_health cannot be read there is no block, and the
+// feed states 2.1 rather than claim 2.2 without one (see healthBlock: an empty block would say nothing was read).
+export const CONTRACT_REV_WITHOUT_HEALTH = '2.1'
+export const KIT_VERSION = '0.6.24'
 export const SITE = 'https://vigil.theintelligence.company'
 export const METHOD = 'vigil-feed-1.0'
 export const EPSS_ALERT = 0.5
@@ -284,7 +287,8 @@ const onceAt = (id, at, precision = null) => ({
 /**
  * The seven complete UTC days a surge counts, from the last day. Day precision: event_end is that day's start and
  * covers the whole day. When the group's surge was first flagged is stored from migration 196 on (surge_flagged_at);
- * a surge flagged before then, or with no stamp, states no last_change rather than a guess.
+ * a surge flagged before then, or with no stamp, states last_change 'none' with no time rather than a guess (the
+ * kit's word for an item already there when the record began; contract revision 2.2 requires last_change).
  */
 const surgeWindow = (end) => ({
   event_start: dayStart(new Date(Date.parse(dayStart(end)) - 6 * DAY_MS).toISOString()),
@@ -602,7 +606,7 @@ export function buildFeed(
         ...surgeWindow(a.surge_window_end),
         ...(a.surge_flagged_at
           ? { last_change: 'new', last_change_at: utc(a.surge_flagged_at) }
-          : {}),
+          : { last_change: 'none' }),
         signal: {
           name: 'victims_claimed_7d',
           value: Number(a.surge_claims_7d),
@@ -966,7 +970,7 @@ export function buildFeed(
   return {
     type: 'FeatureCollection',
     contract: CONTRACT,
-    contract_rev: CONTRACT_REV,
+    contract_rev: health ? CONTRACT_REV : CONTRACT_REV_WITHOUT_HEALTH,
     kit: KIT_VERSION,
     program: 'vigil',
     generated_at: published,
