@@ -1,4 +1,6 @@
--- 203: RansomLook's discovery time, as RansomLook gives it and as UTC
+-- 207: RansomLook's discovery time, as RansomLook gives it and as UTC
+--
+-- STATUS: APPLIED 7 Dec 2026 (filed first as 203; 203 was taken by 203_snapshots).
 --
 -- WHAT IS WRONG
 --
