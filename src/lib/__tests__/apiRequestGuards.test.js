@@ -14,7 +14,8 @@ describe('CORS origins', () => {
       'https://vigil.theintelligence.company',
       'https://vigil-hchb15sc3-metacog-7922s-projects.vercel.app',
       'https://vigil-git-fix-a-metacog-7922s-projects.vercel.app',
-    ]) expect(getCorsHeaders(o)['Access-Control-Allow-Origin']).toBe(o)
+    ])
+      expect(getCorsHeaders(o)['Access-Control-Allow-Origin']).toBe(o)
   })
   it('does not echo other vercel.app origins', () => {
     for (const o of [
@@ -22,7 +23,10 @@ describe('CORS origins', () => {
       'https://vigil-x-someone-elses-projects.vercel.app',
       'https://vigil-a-metacog-7922s-projects.vercel.app.evil.test',
       'https://evil.test/?.vercel.app',
-    ]) expect(getCorsHeaders(o)['Access-Control-Allow-Origin']).toBe('https://vigil.theintelligence.company')
+    ])
+      expect(getCorsHeaders(o)['Access-Control-Allow-Origin']).toBe(
+        'https://vigil.theintelligence.company'
+      )
   })
 })
 
