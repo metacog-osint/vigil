@@ -49,7 +49,6 @@ const DEFAULT_CONFIG = {
   ALLOWED_TAGS,
   ALLOWED_ATTR,
   ALLOW_DATA_ATTR: false,
-  USE_PROFILES: { html: true },
 }
 
 /**

@@ -12,6 +12,7 @@
  */
 
 import { countryPoint } from '../../doctrine/kit/js/tic-doctrine.js'
+import { plainText, withPlainText } from './untrustedText.js'
 
 /** Vigil sector name -> CISA sector id. Must equal doctrine/ncf_map.json sector_map (a test checks). */
 export const SECTOR_MAP = {
@@ -556,6 +557,12 @@ export function buildFeed(
   },
   now = new Date()
 ) {
+  // Group and victim names come from leak sites: plain text only, capped (untrustedText.js).
+  actors = actors.map((a) => withPlainText(a, ['name']))
+  claims = claims.map((c) => withPlainText(c, ['victim_name']))
+  actorNames = Object.fromEntries(
+    Object.entries(actorNames || {}).map(([id, n]) => [id, plainText(n)])
+  )
   const published = utc(now)
   const asOf = computedAsOf(health, claims, published)
   const epssCutoff = new Date(now.getTime() - EPSS_CURRENT_DAYS * 86400000)

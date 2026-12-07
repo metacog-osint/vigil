@@ -28,6 +28,9 @@ env:
   SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
 
+permissions:
+  contents: read
+
 jobs:
   send-digests:
     runs-on: ubuntu-latest
