@@ -98,13 +98,19 @@ The Landing page (`src/pages/Landing.jsx`) is shown to unauthenticated visitors 
 
 ## Admin Authentication
 
-System-level admin access is managed via environment variables.
+A system admin is a user whose `app_metadata.role` is `admin`. `app_metadata`
+is written only on the server and is carried in the signed access token, so
+users cannot set it themselves and no admin address is in the public bundle.
 
-**Configuration:**
-```bash
-# .env (local) or Vercel Environment Variables (production)
-VITE_ADMIN_EMAILS=admin1@example.com,admin2@example.com
+**Configuration (SQL editor or service role):**
+```sql
+update auth.users
+   set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'
+ where email = '<admin address>';
 ```
+
+The user signs out and in again (or the token refreshes) before the claim
+appears. The check only decides what the browser shows; RLS protects the data.
 
 **Admin Check Utility (`src/lib/adminAuth.js`):**
 
@@ -189,14 +195,7 @@ src/
 
 ## Environment Variables
 
-```bash
-# Required for admin features
-VITE_ADMIN_EMAILS=email1@example.com,email2@example.com
-```
-
-**Important:** Remember to set `VITE_ADMIN_EMAILS` in both:
-1. Local `.env` file (for development)
-2. Vercel Environment Variables (for production)
+Admin access needs no environment variable: see "Admin Authentication" above.
 
 ## Sign Out
 
