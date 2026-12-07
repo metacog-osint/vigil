@@ -1028,3 +1028,23 @@ describe('CISA ICS advisories', () => {
     )
   })
 })
+
+describe('leak-site text is plain text', () => {
+  it('strips markup from claim titles and actor names, and caps them', () => {
+    const r = rows()
+    r.claims[0] = {
+      ...r.claims[0],
+      victim_name: `Example<br>Dental <script>x</script>${'y'.repeat(400)}`,
+    }
+    r.actorNames['a-akira'] = 'Ak<i>ira</i>'
+    r.actors[0] = { ...r.actors[0], name: 'Ak<i>ira</i>' }
+    const fc = buildFeed(r, NOW)
+    for (const f of fc.features) {
+      expect(f.properties.title).not.toMatch(/[<>]/)
+      for (const a of f.properties.actors || []) {
+        expect(a.name).not.toMatch(/[<>]/)
+        expect(a.name.length).toBeLessThanOrEqual(200)
+      }
+    }
+  })
+})

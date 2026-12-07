@@ -41,6 +41,9 @@ on:
 env:
   NODE_VERSION: '20'
 
+permissions:
+  contents: read
+
 jobs:
   # ============================================
   # ALIENVAULT OTX (Daily - community threat intel)

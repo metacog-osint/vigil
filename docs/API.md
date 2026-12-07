@@ -8,6 +8,8 @@
 
 ## Public feed (no key)
 
+**Leak-site text is untrusted.** Group and victim names come from the criminal groups' own leak sites. Both feeds carry them as plain text, with markup and control characters removed and each name capped at 200 characters, but they are still written by the groups: escape them before rendering.
+
 `GET https://vigil.theintelligence.company/api/feed` returns Vigil's current picture as GeoJSON in The
 Intelligence Company's feed contract v2 (`tic-feed/2`, described in `doctrine/kit/docs/feed-contract-v2.md`):
 groups whose claims are unusual for them (VG-IND-1, migration 179); leak-site claims dated from two days before the current UTC date (three calendar dates, today's
