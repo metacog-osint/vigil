@@ -88,14 +88,12 @@ export async function validateApiKey(authHeader) {
 
   const tier = subscription?.status === 'active' ? subscription.tier : 'free'
 
-  // Update last used timestamp
+  // Update last used timestamp, then count the request in its own call
   await supabase
     .from('api_keys')
-    .update({
-      last_used_at: new Date().toISOString(),
-      request_count: supabase.rpc('increment', { row_id: apiKey.id })
-    })
+    .update({ last_used_at: new Date().toISOString() })
     .eq('id', apiKey.id)
+  await supabase.rpc('increment', { row_id: apiKey.id })
 
   const result = {
     userId: apiKey.user_id,
