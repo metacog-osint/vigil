@@ -6,6 +6,15 @@
 import { inferSector } from '../lib/victimSector.js'
 
 const RANSOMLOOK_API = 'https://www.ransomlook.io/api/recent'
+const SOURCE_TIMEOUT_MS = 30_000
+
+// Leak-site titles are written by the groups. Longer ones are cut, so one post
+// cannot fill a request or a page.
+export const MAX_TITLE_LENGTH = 300
+
+// One group posting the same victim again within this many days is one claim.
+export const REPOST_WINDOW_DAYS = 30
+const DAY_MS = 86_400_000
 
 export async function ingestRansomlook(supabase) {
   console.log('Starting Ransomlook ingestion...')
@@ -19,6 +28,7 @@ export async function ingestRansomlook(supabase) {
     // Fetch recent ransomware posts
     const response = await fetch(RANSOMLOOK_API, {
       headers: { 'User-Agent': 'Vigil-ThreatIntel/1.0' },
+      signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
     })
 
     if (!response.ok) {
@@ -26,29 +36,27 @@ export async function ingestRansomlook(supabase) {
     }
 
     const posts = await response.json()
+    if (!Array.isArray(posts)) throw new Error('RansomLook returned something other than a list of posts')
     console.log(`Fetched ${posts.length} ransomware posts`)
 
     // Get or create threat actors
-    const actorNames = [...new Set(posts.map((p) => p.group_name).filter(Boolean))]
+    const actorNames = [
+      ...new Set(posts.map((p) => p?.group_name).filter((n) => typeof n === 'string' && n.trim())),
+    ]
     const actorMap = await ensureActors(supabase, actorNames)
     console.log(`Actor map has ${Object.keys(actorMap).length} actors`)
 
     // Build candidate records, dropping repeats within this response
-    const seen = new Set()
-    const records = []
-    for (const post of posts) {
-      const record = toIncident(post, actorMap)
-      const key = incidentKey(record)
-      if (seen.has(key)) continue
-      seen.add(key)
-      records.push(record)
-    }
+    const records = dropRepeats(
+      posts.filter((p) => p && typeof p === 'object').map((post) => toIncident(post, actorMap))
+    )
 
-    // Skip incidents already stored (from any source), matched on actor + victim + date.
-    // The feed returns the same recent posts every hour, so without this check
-    // each run re-inserted them.
-    const existingKeys = await fetchExistingKeys(supabase, records)
-    const newRecords = records.filter((r) => !existingKeys.has(incidentKey(r)))
+    // Skip incidents already stored (from any source): the same group and the same
+    // victim (victimKey) within REPOST_WINDOW_DAYS. The feed returns the same recent
+    // posts every hour, and groups re-post victims, so without this each re-post
+    // counted as a new claim.
+    const existing = await fetchExisting(supabase, records)
+    const newRecords = records.filter((r) => !isRepeat(r, existing))
     skipped = records.length - newRecords.length
 
     const batchSize = 250 // see cisa-kev.js on batch size and subrequests
@@ -80,6 +88,7 @@ export async function ingestRansomlook(supabase) {
     added,
     skipped,
     failed,
+    partial: failed > 0 && added > 0,
     lastError: lastError ? lastError.message : null,
   }
 }
@@ -96,6 +105,7 @@ export function parisToUtc(local) {
   const m = LOCAL_TIME.exec(local || '')
   if (!m) return null
   const [y, mo, d, h, mi, se] = m.slice(1).map((x) => Number(x || 0))
+  if (!isRealDate(y, mo, d) || h > 23 || mi > 59 || se > 59) return null
   const asUtc = Date.UTC(y, mo - 1, d, h, mi, se)
   // Paris's offset at that instant, found by formatting it there; twice, so a time near
   // a clock change takes the offset in force at the result, not at the first guess.
@@ -116,27 +126,60 @@ export function parisToUtc(local) {
   return new Date(t).toISOString()
 }
 
+/** True when y-mo-d is a day on the calendar (no 30 February, no month 13). */
+function isRealDate(y, mo, d) {
+  const t = new Date(Date.UTC(y, mo - 1, d))
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d
+}
+
+/**
+ * RansomLook's calendar day ("2026-01-16 21:44:10.064656" -> "2026-01-16"), or null
+ * when it is not a real date, is before 2000 or more than two days ahead. One bad
+ * date used to fail the whole batch of 250 rows it was sent in.
+ */
+export function discoveredDay(discovered, now = Date.now()) {
+  if (typeof discovered !== 'string') return null
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T]|$)/.exec(discovered)
+  if (!m) return null
+  const [y, mo, d] = m.slice(1).map(Number)
+  if (y < 2000 || !isRealDate(y, mo, d)) return null
+  if (Date.UTC(y, mo - 1, d) > now + 2 * DAY_MS) return null
+  return `${m[1]}-${m[2]}-${m[3]}`
+}
+
+/** The post's title as text: spaces collapsed, cut at MAX_TITLE_LENGTH, or null. */
+export function cleanTitle(title) {
+  if (typeof title !== 'string') return null
+  const text = title.replace(/\s+/g, ' ').trim()
+  return text ? text.slice(0, MAX_TITLE_LENGTH) : null
+}
+
+/**
+ * Same rule as the database's victim_key() (migration 129): lower case, letters and
+ * digits only, so "TOWILL 🇺🇸" and "Towill" match. A name with no Latin letters or
+ * digits keeps its lower-cased text, so two such names never match by accident.
+ */
+export function victimKey(name) {
+  const lower = String(name || '').toLowerCase()
+  return lower.replace(/[^a-z0-9]/g, '') || lower.replace(/\s+/g, ' ').trim()
+}
+
 export function toIncident(post, actorMap) {
-  // Parse discovered date - format is "2026-01-16 21:44:10.064656"
-  let incidentDate = null
-  if (post.discovered) {
-    const datePart = post.discovered.split(' ')[0]
-    if (datePart && /^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
-      incidentDate = datePart
-    }
-  }
+  const incidentDate = discoveredDay(post.discovered)
+  const discovered = typeof post.discovered === 'string' ? post.discovered : null
+  const title = cleanTitle(post.post_title)
 
   return {
-    victim_name: post.post_title || 'Unknown victim',
+    victim_name: title || 'Unknown victim',
     actor_id: actorMap[post.group_name] || null,
     source: 'ransomlook',
     incident_date: incidentDate,
     discovered_date: incidentDate || new Date().toISOString().split('T')[0],
     // RansomLook's own time as given, and as UTC (migration 203). discovered_date stays
     // RansomLook's calendar day: it is this feed's de-duplication key.
-    discovered_local: post.discovered || null,
-    discovered_at: parisToUtc(post.discovered),
-    victim_sector: inferSector(post.post_title),
+    discovered_local: discovered,
+    discovered_at: incidentDate ? parisToUtc(discovered) : null,
+    victim_sector: inferSector(title || ''),
     status: 'claimed',
     // The whole post as RansomLook returned it (retention rule, 18 Nov 2026): the
     // description used to be cut at 1,000 characters and any other field dropped.
@@ -152,8 +195,38 @@ export function toIncident(post, actorMap) {
   }
 }
 
-function incidentKey(record) {
-  return `${record.actor_id || ''}|${record.victim_name.toLowerCase()}|${record.discovered_date}`
+function claimKey(record) {
+  return `${record.actor_id || ''}|${victimKey(record.victim_name)}`
+}
+
+function daysApart(a, b) {
+  return Math.abs(Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / DAY_MS
+}
+
+/** Index of stored or kept claims: claim key -> the days it was seen. */
+function addSeen(index, record) {
+  const key = claimKey(record)
+  if (!index.has(key)) index.set(key, [])
+  index.get(key).push(record.discovered_date)
+}
+
+/** True when the same group already has this victim within REPOST_WINDOW_DAYS. */
+export function isRepeat(record, index) {
+  const days = index.get(claimKey(record))
+  return !!days && days.some((d) => daysApart(d, record.discovered_date) <= REPOST_WINDOW_DAYS)
+}
+
+/** Drops posts that repeat an earlier one in the same response (oldest kept). */
+export function dropRepeats(records) {
+  const kept = []
+  const index = new Map()
+  const ordered = [...records].sort((a, b) => a.discovered_date.localeCompare(b.discovered_date))
+  for (const record of ordered) {
+    if (isRepeat(record, index)) continue
+    addSeen(index, record)
+    kept.push(record)
+  }
+  return kept
 }
 
 // Quote values for a PostgREST in.() filter
@@ -162,27 +235,42 @@ function inList(values) {
   return encodeURIComponent(`(${quoted.join(',')})`)
 }
 
-async function fetchExistingKeys(supabase, records) {
-  const keys = new Set()
-  if (records.length === 0) return keys
+/**
+ * Stored claims that could repeat these records: for groups, every claim by the same
+ * group from REPOST_WINDOW_DAYS before the oldest record on (looked up by group, so
+ * a spelling or case difference in the name still matches); for posts with no group,
+ * the same victim name.
+ */
+export async function fetchExisting(supabase, records) {
+  const index = new Map()
+  if (records.length === 0) return index
 
-  const minDate = records.map((r) => r.discovered_date).sort()[0]
-  const names = [...new Set(records.map((r) => r.victim_name))]
+  const oldest = records.map((r) => r.discovered_date).sort()[0]
+  const since = new Date(Date.parse(`${oldest}T00:00:00Z`) - REPOST_WINDOW_DAYS * DAY_MS)
+    .toISOString()
+    .slice(0, 10)
+  const cols = 'actor_id,victim_name,discovered_date'
 
-  // Chunk names to keep URLs a reasonable length
-  for (let i = 0; i < names.length; i += 40) {
-    const chunk = names.slice(i, i + 40)
+  const actorIds = [...new Set(records.map((r) => r.actor_id).filter(Boolean))]
+  for (let i = 0; i < actorIds.length; i += 10) {
+    const chunk = actorIds.slice(i, i + 10)
     const { data, error } = await supabase
       .from('incidents')
-      .select(
-        'actor_id,victim_name,discovered_date',
-        `victim_name=in.${inList(chunk)}&discovered_date=gte.${minDate}`
-      )
+      .select(cols, `actor_id=in.${inList(chunk)}&discovered_date=gte.${since}`)
     if (error) throw new Error(`Dedup lookup failed: ${error.message}`)
-    for (const row of data) keys.add(incidentKey(row))
+    for (const row of data) if (row.victim_name && row.discovered_date) addSeen(index, row)
   }
 
-  return keys
+  const names = [...new Set(records.filter((r) => !r.actor_id).map((r) => r.victim_name))]
+  for (let i = 0; i < names.length; i += 20) {
+    const { data, error } = await supabase
+      .from('incidents')
+      .select(cols, `actor_id=is.null&victim_name=in.${inList(names.slice(i, i + 20))}&discovered_date=gte.${since}`)
+    if (error) throw new Error(`Dedup lookup failed: ${error.message}`)
+    for (const row of data) if (row.victim_name && row.discovered_date) addSeen(index, row)
+  }
+
+  return index
 }
 
 async function ensureActors(supabase, actorNames) {
