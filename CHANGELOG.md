@@ -8,6 +8,9 @@ All notable changes to Vigil are documented in this file.
 
 ### Added
 
+- Compare has a Snapshots view: take a frozen snapshot of a sector, actor or actor watchlist, compare two of them
+  (added, removed, changed; a figure that was not computed is never shown as zero), and ask for an AI-written summary
+  in which a sentence with a number or name that is not in the diff is struck through.
 - Watch packs: a file format that bundles alert rules, watchlists and a sector filter, with three stock packs in
   `catalog/packs/` (Healthcare, Space and satellite operators, Upper Midwest critical infrastructure) and an "Import a
   watch pack" dialog in the alert rule settings. The dialog shows what a pack will create before anything is written;
@@ -17,6 +20,9 @@ All notable changes to Vigil are documented in this file.
 ### Fixed
 
 - The Watchlists page lists, creates and deletes the signed-in user's own watchlists.
+- The public landing page calls its incident list leak-site claims and says they are unverified, counts "victim
+  claims", explains numbered "Company #" labels, and shows "Type unconfirmed" where a claimant's record carries a
+  state-actor type.
 
 ---
 
@@ -36,6 +42,8 @@ Numbers in brackets are this repository's pull requests; three-digit numbers aft
 - Feed: breach notices a registry posts late are listed (#61); CISA's ICS advisories (#58); breach notices are counted
   by filing date, and each state notice is labelled with its own state (#56).
 - CIRCL sightings, a separate reported-exploited signal from an allow-list of CIRCL's sources (#26).
+- A FollowTheMoney export of ransomware groups and the organizations named in their claims, at
+  `/api/feed?format=ftm`.
 - A public STIX 2.1 feed at `/api/feed?format=stix` (#20).
 - Feed contract 2.1: stable subjects, event times, last change and signal (#30). A surge item states when the surge
   was first flagged (migration 196, #33).

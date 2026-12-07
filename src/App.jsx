@@ -78,6 +78,9 @@ import { ToastProvider } from './contexts/ToastContext'
 import { FocusModeProvider } from './hooks/useFocusMode'
 import { DemoProvider, useDemo } from './contexts/DemoContext'
 import { DemoBanner } from './components/demo'
+import DemoWatermark from './components/demo/DemoWatermark'
+import LastCollected from './components/common/LastCollected'
+import TimeSettingsButton from './components/common/TimeSettingsButton'
 import { isAppSection } from './lib/appSections'
 
 // Loading fallback for lazy routes
@@ -104,6 +107,14 @@ function AuthLoader() {
   )
 }
 
+const PUBLIC_TITLES = {
+  '/': 'Vigil: threat intelligence',
+  '/auth': 'Sign in | Vigil',
+  '/terms': 'Terms | Vigil',
+  '/privacy': 'Privacy | Vigil',
+  '/sources': 'Sources | Vigil',
+}
+
 function PublicFallback() {
   const { pathname } = useLocation()
   return isAppSection(pathname) ? <Navigate to="/" replace /> : <NotFound />
@@ -119,17 +130,17 @@ function skipToMain(event) {
 
 // Public routes wrapper (no sidebar/header)
 function PublicLayout() {
+  const { pathname, search } = useLocation()
+
+  // Other addresses are left alone: the Not found page sets its own title.
+  useEffect(() => {
+    const registering = pathname === '/auth' && search.includes('mode=register')
+    const title = registering ? 'Create account | Vigil' : PUBLIC_TITLES[pathname]
+    if (title) document.title = title
+  }, [pathname, search])
+
   return (
     <ErrorBoundary name="PublicLayout" title="Application Error">
-      {/* Skip link (ideas#300). Public pages each render their own <main>,
-          so this focuses the first one rather than a fixed id. */}
-      <a
-        href="#main-content"
-        onClick={skipToMain}
-        className="vigil-skip-link sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-cyber-accent focus:text-white focus:rounded-lg focus:outline-none"
-      >
-        Skip to main content
-      </a>
       <Suspense fallback={<AuthLoader />}>
         <Routes>
           <Route path="/" element={<Landing />} />
@@ -138,12 +149,33 @@ function PublicLayout() {
           <Route path="/register" element={<Navigate to="/auth?mode=register" replace />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/sources" element={<Sources />} />
-          <Route path="/coverage" element={<Coverage />} />
+          <Route
+            path="/sources"
+            element={
+              <main id="main-content" tabIndex={-1}>
+                <Sources />
+              </main>
+            }
+          />
+          <Route
+            path="/coverage"
+            element={
+              <main id="main-content" tabIndex={-1}>
+                <Coverage />
+              </main>
+            }
+          />
           {/* A signed-in section goes to landing; any other address says so (ideas#300) */}
           <Route path="*" element={<PublicFallback />} />
         </Routes>
       </Suspense>
+      <section
+        aria-label="Collection time and time settings"
+        className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-800 bg-gray-950 px-4 py-2 text-xs text-gray-400"
+      >
+        <LastCollected />
+        <TimeSettingsButton />
+      </section>
       {/* Data credits the sources' licences require, on every page */}
       <SiteFooter />
     </ErrorBoundary>
@@ -224,13 +256,7 @@ function ProtectedApp() {
               className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'}`}
             />
 
-            {/* Skip to main content link for accessibility */}
-            <a
-              href="#main-content"
-              className="vigil-skip-link sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-cyber-accent focus:text-white focus:rounded-lg focus:outline-none"
-            >
-              Skip to main content
-            </a>
+            <DemoWatermark />
 
             <div className="flex flex-1">
               {/* Sidebar */}
@@ -432,6 +458,14 @@ function AppContent() {
 }
 
 function App() {
+  // The skip link lives in index.html, outside React. Public pages each render
+  // their own <main> without a fixed id, so focus the first one (ideas#300).
+  useEffect(() => {
+    const link = document.querySelector('a.vigil-skip-link')
+    link?.addEventListener('click', skipToMain)
+    return () => link?.removeEventListener('click', skipToMain)
+  }, [])
+
   return (
     <DemoProvider>
       <AppContent />

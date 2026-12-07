@@ -34,7 +34,7 @@
 --
 -- The dataset states no licence (license and licenseId are null in its
 -- metadata, checked 16 Nov 2026). It is a state agency's public record of
--- facts. Tom approved storing and showing the cause, credited to the Attorney
+-- facts. Storing and showing the cause was approved, credited to the Attorney
 -- General, on 16 Nov 2026. Registered as not cleared for commercial use.
 --
 -- GRANTS
@@ -53,8 +53,8 @@ values
    'https://data.wa.gov/d/sb4j-ca4h',
    false, true, '2026-11-16',
    'Only databreachcause and cyberattacktype are taken, onto Vigil''s own wa-ag notice rows. '
-   'No licence is stated in the dataset metadata; Tom approved storing and showing the cause, '
-   'credited to the Washington Attorney General, on 16 Nov 2026.')
+   'No licence is stated in the dataset metadata; the cause is stored and shown as a US state '
+   'government public record, credited to the Washington Attorney General (decided 16 Nov 2026).')
 on conflict (source_id) do nothing;
 
 alter table public.victim_disclosures

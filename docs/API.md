@@ -70,6 +70,23 @@ cached for 15 minutes. Built by `api/_lib/stixFeed.js`; tested in `src/lib/__tes
 - **Ids are stable.** The same CVE, claim, group or organization name keeps its STIX id between builds.
 - This is a static bundle, not a TAXII server. The tables from migration 046 are not used.
 
+## FollowTheMoney export (no key)
+
+`GET https://vigil.theintelligence.company/api/feed?format=ftm` returns
+[FollowTheMoney](https://followthemoney.tech/docs/) entities, one JSON entity per line, for loading into Aleph or
+OpenSanctions tooling. `days` is `7` (default), `30` or `90`. At most 1,000 claims, newest first. Built by
+`api/_lib/ftmFeed.js`; tested in `src/lib/__tests__/ftmFeed.test.js` against an extract of FollowTheMoney 4.11.3.
+
+| Entity | What it is |
+| --- | --- |
+| `Organization`, topic `crime.cyber` | A ransomware group |
+| `LegalEntity` | An organization named in a group's claim. Unconfirmed, and carries no topic |
+| `Event` | One unverified leak-site claim, with both of the above as `involved` |
+
+The sources and licence rules are those of the STIX feed. Each entity names its source in `publisher` and its licence
+in `notes` or `description`. The `X-Vigil-Claims`, `X-Vigil-Claims-Total` and `X-Vigil-Left-Out` headers say what the
+file covers.
+
 ## Daily summary (no key)
 
 `GET https://vigil.theintelligence.company/api/summary` returns one sentence about the latest complete day, for

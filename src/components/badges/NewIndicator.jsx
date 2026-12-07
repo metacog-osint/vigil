@@ -30,7 +30,6 @@ export function NewBadge({
       className={clsx(
         'inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded font-medium',
         'bg-green-500/20 border border-green-500/50 text-green-400',
-        'animate-pulse',
         className
       )}
     >

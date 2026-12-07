@@ -1,5 +1,6 @@
-import { fmtTime } from '../lib/time'
 import TimeSettingsButton from './common/TimeSettingsButton'
+import LastCollected from './common/LastCollected'
+import { useDemo } from '../contexts/DemoContext'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase/client'
@@ -11,6 +12,7 @@ import QuickIOCInput from './common/QuickIOCInput'
 export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
   const [showUserMenu, setShowUserMenu] = useState(false)
   const navigate = useNavigate()
+  const { isDemoMode } = useDemo()
 
   const handleSignOut = async () => {
     try {
@@ -59,21 +61,23 @@ export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
           </svg>
         </button>
 
-        {/* Live indicator */}
-        <div className="flex items-center gap-2 text-sm">
-          <span
-            className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-500 live-indicator' : 'bg-yellow-500'}`}
-          ></span>
-          {/* On phones the dot alone shows the state; screen readers still hear the word */}
-          <span className="sr-only sm:not-sr-only text-gray-400">
-            {isOnline ? 'Live' : 'Offline'}
-          </span>
-        </div>
+        {/* Sample data is never stamped Live or given a collection time */}
+        {!isDemoMode && (
+          <>
+            <div className="flex items-center gap-2 text-sm">
+              <span
+                className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-500 live-indicator' : 'bg-yellow-500'}`}
+              ></span>
+              {/* On phones the dot alone shows the state; screen readers still hear the word */}
+              <span className="sr-only sm:not-sr-only text-gray-400">
+                {isOnline ? 'Live' : 'Offline'}
+              </span>
+            </div>
 
-        {/* Last updated. From md: below that it is squeezed onto three or four lines */}
-        <div className="hidden md:block text-xs text-gray-500">
-          Last sync: {fmtTime(new Date())}
-        </div>
+            {/* From md: below that it is squeezed onto three or four lines */}
+            <LastCollected className="hidden md:block text-xs text-gray-500" />
+          </>
+        )}
       </div>
 
       {/* Right side. Everything here has to fit beside the left side at 360 px
@@ -111,7 +115,7 @@ export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
           onClick={onSearchClick}
           data-tour="search-button"
           className="hidden md:flex items-center gap-2 px-3 py-2 text-sm text-gray-300 bg-gray-800/70 border border-gray-700 rounded-lg hover:border-cyan-500/50 hover:bg-gray-800 hover:text-white transition-all group"
-          aria-label="Open search (Ctrl+K)"
+          title="Open search (Ctrl+K)"
         >
           <svg
             className="w-4 h-4 text-gray-500 group-hover:text-cyan-400 transition-colors"
@@ -127,7 +131,9 @@ export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
             />
           </svg>
-          <span className="text-gray-500 group-hover:text-gray-300">Search</span>
+          <span className="text-gray-500 group-hover:text-gray-300">
+            Search<span className="sr-only"> everything</span>
+          </span>
           <kbd
             className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-xs text-gray-500 bg-gray-900/50 border border-gray-700 rounded group-hover:border-cyan-500/30 group-hover:text-cyan-400 transition-colors"
             aria-hidden="true"

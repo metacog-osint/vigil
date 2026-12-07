@@ -26,8 +26,11 @@ export const SECTOR_MAP = {
 }
 
 export const CONTRACT = 'tic-feed/2'
-export const CONTRACT_REV = '2.1'
-export const KIT_VERSION = '0.6.12'
+export const CONTRACT_REV = '2.2'
+// Revision 2.2 requires the header's health block. When feed_health cannot be read there is no block, and the
+// feed states 2.1 rather than claim 2.2 without one (see healthBlock: an empty block would say nothing was read).
+export const CONTRACT_REV_WITHOUT_HEALTH = '2.1'
+export const KIT_VERSION = '0.6.24'
 export const SITE = 'https://vigil.theintelligence.company'
 export const METHOD = 'vigil-feed-1.0'
 export const EPSS_ALERT = 0.5
@@ -75,7 +78,7 @@ const SRC = {
     descriptor: 'Official US government listing of vulnerabilities exploited in the wild.',
   },
   // CISA's ADP SSVC assessment (migrations 176, 177). CISA too, so the same independence group as
-  // KEV: the two never count as corroborating each other. Proposed A2 (Tom to confirm): the
+  // KEV: the two never count as corroborating each other. Proposed A2 (to be confirmed): the
   // most reliable source there is, but "active" is CISA's assessment of reliable public
   // evidence, not the catalog's confirmed listing.
   adp: {
@@ -124,6 +127,19 @@ const SRC = {
     independence_group: 'victim-filings',
     source_type: 'official filing',
     descriptor: "Breach notices filed by the victim with the state's attorney general.",
+  },
+  // HIPAA breach reports of 500 or more people, published by the Secretary of HHS (192).
+  hhs: {
+    id: 'hhs-ocr',
+    publisher: 'US Department of Health and Human Services, Office for Civil Rights',
+    title: 'Breach Portal',
+    url: 'https://ocrportal.hhs.gov/ocr/breach/breach_report.jsf',
+    licence: 'US public domain',
+    grade: 'A2',
+    independence_group: 'victim-filings',
+    source_type: 'official filing',
+    descriptor:
+      'Breaches of health information affecting 500 or more people, reported to HHS by the covered entity or its business associate.',
   },
   sec: {
     id: 'sec-edgar',
@@ -271,7 +287,8 @@ const onceAt = (id, at, precision = null) => ({
 /**
  * The seven complete UTC days a surge counts, from the last day. Day precision: event_end is that day's start and
  * covers the whole day. When the group's surge was first flagged is stored from migration 196 on (surge_flagged_at);
- * a surge flagged before then, or with no stamp, states no last_change rather than a guess.
+ * a surge flagged before then, or with no stamp, states last_change 'none' with no time rather than a guess (the
+ * kit's word for an item already there when the record began; contract revision 2.2 requires last_change).
  */
 const surgeWindow = (end) => ({
   event_start: dayStart(new Date(Date.parse(dayStart(end)) - 6 * DAY_MS).toISOString()),
@@ -392,6 +409,7 @@ export const HEALTH_LANES = {
   'cisa-vulnrichment': ['cisa-vulnrichment'],
   'cisa-ics': ['cisa-ics'],
   'sec-edgar': ['sec-edgar'],
+  'hhs-ocr': ['hhs-ocr-breaches'],
   // Victim country. It has no items of its own, so this lane is how a collapse reaches COP (197).
   threatcluster: ['threatcluster'],
   ...Object.fromEntries(Object.keys(STATE_AG).map((id) => [id, ['state-breach-notices']])),
@@ -588,7 +606,7 @@ export function buildFeed(
         ...surgeWindow(a.surge_window_end),
         ...(a.surge_flagged_at
           ? { last_change: 'new', last_change_at: utc(a.surge_flagged_at) }
-          : {}),
+          : { last_change: 'none' }),
         signal: {
           name: 'victims_claimed_7d',
           value: Number(a.surge_claims_7d),
@@ -803,9 +821,12 @@ export function buildFeed(
   for (const d of [...disclosures, ...lateDisclosures]) {
     const late = lateIds.has(d.id) && d.filed_date
     const sec = d.source === 'sec-edgar'
+    const hhs = d.source === 'hhs-ocr'
     const to = sec
       ? 'the SEC (Form 8-K Item 1.05)'
-      : `the ${REGULATOR[d.source] || 'state'} attorney general`
+      : hhs
+        ? "HHS's Office for Civil Rights"
+        : `the ${REGULATOR[d.source] || 'state'} attorney general`
     const people =
       d.persons_affected != null
         ? `; ${Number(d.persons_affected).toLocaleString('en-US')} people affected${d.persons_affected_scope === 'state_residents' ? ' in that state' : ''}`
@@ -834,7 +855,11 @@ export function buildFeed(
         precision_class: 'none',
         sources: withSources(
           published,
-          sec ? { ...SRC.sec, url: d.filing_url || SRC.sec.url } : stateAgSource(d)
+          sec
+            ? { ...SRC.sec, url: d.filing_url || SRC.sec.url }
+            : hhs
+              ? { ...SRC.hhs, url: d.filing_url || SRC.hhs.url }
+              : stateAgSource(d)
         ),
         measures: {
           persons_affected: d.persons_affected ?? null,
@@ -937,6 +962,7 @@ export function buildFeed(
       SRC.adp,
       SRC.ics,
       SRC.stateAg,
+      SRC.hhs,
       SRC.sec
     ),
     visual: { type: 'page', url: SITE },
@@ -944,11 +970,11 @@ export function buildFeed(
   return {
     type: 'FeatureCollection',
     contract: CONTRACT,
-    contract_rev: CONTRACT_REV,
+    contract_rev: health ? CONTRACT_REV : CONTRACT_REV_WITHOUT_HEALTH,
     kit: KIT_VERSION,
     program: 'vigil',
     generated_at: published,
-    licence: `Vigil terms of use (${SITE}); claims from RansomLook (CC BY 4.0); CISA and SEC data US public domain; CISA Vulnrichment CC0-1.0`,
+    licence: `Vigil terms of use (${SITE}); claims from RansomLook (CC BY 4.0); CISA, SEC and HHS data US public domain; CISA Vulnrichment CC0-1.0`,
     attribution:
       'Vigil, The Intelligence Company. Leak-site claims: RansomLook (CC BY 4.0). KEV: CISA. ADP assessments: CISA Vulnrichment (CC0). EPSS: FIRST.',
     language_key: LANGUAGE_KEY,
