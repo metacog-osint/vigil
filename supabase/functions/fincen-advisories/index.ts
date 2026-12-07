@@ -53,6 +53,7 @@ import {
   parseArchive,
   dedupe,
 } from '../_shared/fincen.ts'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -62,6 +63,8 @@ function json(body: unknown, status = 200) {
 }
 
 Deno.serve(async (req: Request) => {
+  const refused = refuseUnlessServiceRole(req)
+  if (refused) return refused
   const started = Date.now()
 
   // ?full=1 walks the whole archive. Everything else reads the register and the
