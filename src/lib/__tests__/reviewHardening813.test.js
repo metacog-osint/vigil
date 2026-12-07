@@ -3,10 +3,14 @@
  * Hardening checks: the site's CSP, read-only workflow tokens, leak-site text in AI prompts, and
  * the sanitizer's tag list (sanitizeTags.test.js).
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { plainText } from '../../../api/_lib/untrustedText.js'
+
+// The handler's auth module builds a Supabase client; the prompt builders don't need it.
+vi.mock('../../../api/_lib/supabase-auth.js', () => ({ verifyRequest: vi.fn() }))
+
 import {
   leakText,
   buildBLUFPrompt,
@@ -39,7 +43,7 @@ describe('Content-Security-Policy', () => {
   })
   it('index.html has no inline script', () => {
     const html = readFileSync(join(ROOT, 'index.html'), 'utf8')
-    for (const tag of html.match(/<script\b[^>]*>/g) || []) expect(tag).toMatch(/\ssrc=/)
+    for (const tag of html.match(/<script\b[^>]*>/gi) || []) expect(tag).toMatch(/\ssrc=/)
   })
 })
 
