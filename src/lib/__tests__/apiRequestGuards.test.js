@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Request guards on the server side: which origins get credentialed CORS, which /api/feed parameters
- * are accepted, and that unknown /api paths are not answered with the page.
+ * are accepted, and that unknown /api paths are not rewritten to the page.
  */
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -43,9 +43,12 @@ describe('/api/feed parameters', () => {
 describe('rewrites', () => {
   it('sends only non-API paths to the page', () => {
     const cfg = JSON.parse(readFileSync(new URL('../../../vercel.json', import.meta.url), 'utf8'))
-    const spa = cfg.rewrites.find((r) => r.destination === '/index.html')
-    const re = new RegExp('^' + spa.source + '$')
-    expect(re.test('/dashboard')).toBe(true)
-    expect(re.test('/api/nope')).toBe(false)
+    const pages = cfg.rewrites
+      .filter((r) => r.destination === '/index.html')
+      .map((r) => new RegExp('^' + r.source + '$'))
+    const toPage = (path) => pages.some((re) => re.test(path))
+    expect(toPage('/dashboard')).toBe(true)
+    expect(toPage('/api/nope')).toBe(false)
+    expect(toPage('/api')).toBe(false)
   })
 })
