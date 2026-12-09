@@ -2,10 +2,15 @@
  * Incidents API Endpoint
  * GET /api/v1/incidents - List incidents with filtering
  * GET /api/v1/incidents?id=<uuid> - Get single incident
+ *
+ * Claims and group names come only from the *_commercial views (api/_lib/commercialViews.js):
+ * a claim no cleared source reported is not served, and a field a restricted source supplied
+ * is withheld.
  */
 
 import { validateApiKey, hasScope, logRequest, errorResponse, jsonResponse, supabase, checkRateLimit, getRateLimitHeaders, getRotationWarningHeaders } from '../_lib/auth.js'
 import { getCorsHeaders, handleCorsPreflightRequest } from '../_lib/cors.js'
+import { INCIDENT_VIEW, INCIDENT_COLUMNS, actorNamesFor, shapeIncident } from '../_lib/commercialViews.js'
 import {
   validateSortField,
   validateSortOrder,
@@ -69,18 +74,17 @@ export default async function handler(request) {
         return errorResponse('Invalid incident ID format', 400, getCorsHeaders(origin))
       }
 
-      const { data, error } = await supabase
-        .from('incidents')
-        .select(`
-          *,
-          threat_actor:threat_actors(id, name, aliases)
-        `)
-        .eq('id', incidentId)
-        .single()
+      const { data: row, error } = await supabase
+        .from(INCIDENT_VIEW)
+        .select(INCIDENT_COLUMNS)
+        .eq('incident_id', incidentId)
+        .maybeSingle()
 
-      if (error || !data) {
+      if (error || !row) {
         return errorResponse('Incident not found', 404, getCorsHeaders(origin))
       }
+
+      const data = shapeIncident(row, await actorNamesFor(supabase, [row]))
 
       const response = jsonResponse({ data }, 200, {
         ...getCorsHeaders(origin),
@@ -92,11 +96,8 @@ export default async function handler(request) {
 
     // List incidents
     let query = supabase
-      .from('incidents')
-      .select(`
-        *,
-        threat_actor:threat_actors(id, name, aliases)
-      `, { count: 'exact' })
+      .from(INCIDENT_VIEW)
+      .select(INCIDENT_COLUMNS, { count: 'exact' })
 
     // Validated filters
     const actorId = params.get('actor_id')
@@ -153,12 +154,15 @@ export default async function handler(request) {
       .order(sortBy, { ascending: sortOrder === 'asc' })
       .range(offset, offset + limit - 1)
 
-    const { data, error, count } = await query
+    const { data: rows, error, count } = await query
 
     if (error) {
       console.error('Database error:', error)
       return errorResponse('Failed to fetch incidents', 500, getCorsHeaders(origin))
     }
+
+    const actorNames = await actorNamesFor(supabase, rows)
+    const data = rows.map((row) => shapeIncident(row, actorNames))
 
     const response = jsonResponse({
       data,
