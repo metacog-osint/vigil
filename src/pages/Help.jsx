@@ -743,7 +743,7 @@ export default function Help() {
             </div>
           </a>
           <a
-            href="https://github.com/anthropics/claude-code/issues"
+            href="https://github.com/metacog-osint/vigil/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 p-4 bg-gray-800/50 rounded-lg hover:bg-gray-800 transition-colors"
