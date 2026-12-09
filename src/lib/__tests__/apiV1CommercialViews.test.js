@@ -51,7 +51,15 @@ const TABLES = {
     },
   ],
   threat_actors_commercial: [{ actor_id: ACTOR_A, name: 'Example Group', listed_by: 'claims' }],
-  iocs: [{ id: 'ioc-1', type: 'domain', value: 'example.invalid', actor_id: ACTOR_A, created_at: '2026-12-01T00:00:00Z' }],
+  iocs: [
+    {
+      id: 'ioc-1',
+      type: 'domain',
+      value: 'example.invalid',
+      actor_id: ACTOR_A,
+      created_at: '2026-12-01T00:00:00Z',
+    },
+  ],
   vulnerabilities: [],
 }
 
@@ -63,8 +71,14 @@ function builder(table) {
   let single = false
   const q = {
     select: () => q,
-    eq: (col, val) => { rows = rows.filter((r) => r[col] === val); return q },
-    in: (col, vals) => { rows = rows.filter((r) => vals.includes(r[col])); return q },
+    eq: (col, val) => {
+      rows = rows.filter((r) => r[col] === val)
+      return q
+    },
+    in: (col, vals) => {
+      rows = rows.filter((r) => vals.includes(r[col]))
+      return q
+    },
     ilike: () => q,
     gte: () => q,
     lte: () => q,
@@ -73,8 +87,14 @@ function builder(table) {
     order: () => q,
     range: () => q,
     limit: () => q,
-    single: () => { single = true; return q },
-    maybeSingle: () => { single = true; return q },
+    single: () => {
+      single = true
+      return q
+    },
+    maybeSingle: () => {
+      single = true
+      return q
+    },
     then: (resolve, reject) =>
       Promise.resolve(
         single
@@ -87,9 +107,17 @@ function builder(table) {
 
 vi.mock('../../../api/_lib/auth.js', () => {
   const json = (body, status = 200, headers = {}) =>
-    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } })
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json', ...headers },
+    })
   return {
-    supabase: { from: (table) => { reads.push(table); return builder(table) } },
+    supabase: {
+      from: (table) => {
+        reads.push(table)
+        return builder(table)
+      },
+    },
     validateApiKey: async () => ({
       keyId: 'key-1',
       userId: 'user-1',
@@ -102,7 +130,8 @@ vi.mock('../../../api/_lib/auth.js', () => {
     checkRateLimit: async () => ({ allowed: true, remaining: 59, resetIn: 60 }),
     getRateLimitHeaders: () => ({}),
     getRotationWarningHeaders: () => ({}),
-    errorResponse: (message, status = 400, headers = {}) => json({ error: message }, status, headers),
+    errorResponse: (message, status = 400, headers = {}) =>
+      json({ error: message }, status, headers),
     jsonResponse: json,
   }
 })
@@ -176,7 +205,11 @@ describe('GET /api/v1/actors', () => {
   it('looks one group up by id in the view, and answers 404 for one it leaves out', async () => {
     const found = await actors(get(`/api/v1/actors?id=${ACTOR_A}`))
     expect(found.status).toBe(200)
-    expect((await found.json()).data).toEqual({ id: ACTOR_A, name: 'Example Group', listed_by: 'claims' })
+    expect((await found.json()).data).toEqual({
+      id: ACTOR_A,
+      name: 'Example Group',
+      listed_by: 'claims',
+    })
 
     const missing = await actors(get(`/api/v1/actors?id=${ACTOR_B}`))
     expect(missing.status).toBe(404)
@@ -194,7 +227,7 @@ describe('GET /api/v1/actors', () => {
 })
 
 describe('GET /api/v1/iocs', () => {
-  it('names an indicator\'s group from threat_actors_commercial', async () => {
+  it("names an indicator's group from threat_actors_commercial", async () => {
     const res = await iocs(get('/api/v1/iocs'))
     expect(res.status).toBe(200)
     const body = await res.json()
@@ -205,11 +238,14 @@ describe('GET /api/v1/iocs', () => {
 })
 
 describe('GET /api/v1/export', () => {
-  it.each(['incidents', 'actors', 'iocs'])('exports %s without reading a restricted table', async (type) => {
-    const res = await exportData(get(`/api/v1/export?type=${type}&format=json`))
-    expect(res.status).toBe(200)
-    expectNoRestrictedRead()
-  })
+  it.each(['incidents', 'actors', 'iocs'])(
+    'exports %s without reading a restricted table',
+    async (type) => {
+      const res = await exportData(get(`/api/v1/export?type=${type}&format=json`))
+      expect(res.status).toBe(200)
+      expectNoRestrictedRead()
+    }
+  )
 
   it('exports claims in the API shape, for each format', async () => {
     const json = await (await exportData(get('/api/v1/export?type=incidents&format=json'))).json()
@@ -236,9 +272,12 @@ describe('GET /api/v1/export', () => {
 })
 
 describe('api/v1 source', () => {
-  it.each(['incidents.js', 'actors.js', 'iocs.js', 'export.js'])('%s names no restricted table', (file) => {
-    const source = readFileSync(new URL(`../../../api/v1/${file}`, import.meta.url), 'utf8')
-    expect(source).not.toMatch(/\.from\(\s*['"`](incidents|threat_actors)['"`]\s*\)/)
-    expect(source).not.toMatch(/threat_actors\s*[!(]/)
-  })
+  it.each(['incidents.js', 'actors.js', 'iocs.js', 'export.js'])(
+    '%s names no restricted table',
+    (file) => {
+      const source = readFileSync(new URL(`../../../api/v1/${file}`, import.meta.url), 'utf8')
+      expect(source).not.toMatch(/\.from\(\s*['"`](incidents|threat_actors)['"`]\s*\)/)
+      expect(source).not.toMatch(/threat_actors\s*[!(]/)
+    }
+  )
 })
