@@ -3,9 +3,21 @@
  * GET /api/v1/export/:format - Export data in SIEM-compatible formats
  *
  * Formats: splunk, elastic, sentinel, stix, csv
+ *
+ * Incidents and actors come only from the *_commercial views (api/_lib/commercialViews.js).
  */
 
 import { validateApiKey, hasScope, logRequest, errorResponse, supabase } from '../_lib/auth.js'
+import {
+  INCIDENT_VIEW,
+  INCIDENT_COLUMNS,
+  ACTOR_VIEW,
+  ACTOR_COLUMNS,
+  actorNamesFor,
+  attachActorNames,
+  shapeIncident,
+  shapeActor,
+} from '../_lib/commercialViews.js'
 
 export const config = {
   runtime: 'edge'
@@ -153,13 +165,15 @@ function formatSTIX(data, dataType) {
   }
 
   if (dataType === 'actors') {
+    // The actors view carries no timestamps; STIX requires both, so they default to the export time.
+    const exportedAt = new Date().toISOString()
     data.forEach(actor => {
       bundle.objects.push({
         type: 'threat-actor',
         spec_version: '2.1',
         id: `threat-actor--${actor.id}`,
-        created: actor.created_at,
-        modified: actor.updated_at || actor.created_at,
+        created: actor.created_at || exportedAt,
+        modified: actor.updated_at || actor.created_at || exportedAt,
         name: actor.name,
         description: actor.description,
         aliases: actor.aliases,
@@ -286,14 +300,14 @@ export default async function handler(request) {
       case 'iocs':
         query = supabase
           .from('iocs')
-          .select('*, threat_actor:threat_actors!iocs_actor_id_fkey(id, name)')
+          .select('*')
           .gte('created_at', cutoffDate.toISOString())
           .limit(limit)
         break
       case 'incidents':
         query = supabase
-          .from('incidents')
-          .select('*, threat_actor:threat_actors(id, name)')
+          .from(INCIDENT_VIEW)
+          .select(INCIDENT_COLUMNS)
           .gte('discovered_date', cutoffDate.toISOString())
           .limit(limit)
         break
@@ -306,16 +320,27 @@ export default async function handler(request) {
         break
       case 'actors':
         query = supabase
-          .from('threat_actors')
-          .select('*')
+          .from(ACTOR_VIEW)
+          .select(ACTOR_COLUMNS)
           .limit(limit)
         break
     }
 
-    const { data, error } = await query
+    const { data: rows, error } = await query
 
     if (error) {
       return errorResponse(error.message, 500)
+    }
+
+    // Claims and groups come from the *_commercial views; give them the API's field names.
+    let data = rows
+    if (dataType === 'incidents') {
+      const actorNames = await actorNamesFor(supabase, rows)
+      data = rows.map((row) => shapeIncident(row, actorNames))
+    } else if (dataType === 'actors') {
+      data = rows.map(shapeActor)
+    } else if (dataType === 'iocs') {
+      data = await attachActorNames(supabase, rows)
     }
 
     // Format data
