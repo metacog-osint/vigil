@@ -86,7 +86,7 @@ const headers = getCorsHeaders(request.headers.get('origin'))
 Allowed origins:
 - `https://vigil.theintelligence.company`
 - `https://www.vigil.theintelligence.company`
-- `*.vercel.app` (preview deployments)
+- Vigil's own preview deployments (`vigil-*-metacog-7922s-projects.vercel.app`)
 - `http://localhost:5173` (development only)
 
 ## Security Headers

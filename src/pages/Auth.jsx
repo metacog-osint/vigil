@@ -604,24 +604,24 @@ function AuthLayout({ children }) {
       </header>
 
       {/* Main content */}
-      <main className="flex-1 flex items-center justify-center px-6 py-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 flex items-center justify-center px-6 py-12"
+      >
         <div className="w-full max-w-md">
           {/* Logo */}
-          <div className="text-center mb-8">
+          <h1 className="text-center mb-8">
             <Link to="/" className="inline-block">
               <span className="text-3xl font-bold text-cyber-accent">VIGIL</span>
             </Link>
-          </div>
+          </h1>
 
           {/* Auth card */}
           <div className="bg-gray-900 border border-gray-800 rounded-xl p-8">{children}</div>
+          <p className="mt-8 text-center text-sm text-gray-500">© 2026 The Intelligence Company</p>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="p-6 text-center text-sm text-gray-500">
-        © 2026 The Intelligence Company
-      </footer>
     </div>
   )
 }

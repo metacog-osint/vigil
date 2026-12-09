@@ -8,6 +8,8 @@
 
 ## Public feed (no key)
 
+**Leak-site text is untrusted.** Group and victim names come from the criminal groups' own leak sites. Both feeds carry them as plain text, with markup and control characters removed and each name capped at 200 characters, but they are still written by the groups: escape them before rendering.
+
 `GET https://vigil.theintelligence.company/api/feed` returns Vigil's current picture as GeoJSON in The
 Intelligence Company's feed contract v2 (`tic-feed/2`, described in `doctrine/kit/docs/feed-contract-v2.md`):
 groups whose claims are unusual for them (VG-IND-1, migration 179); leak-site claims dated from two days before the current UTC date (three calendar dates, today's
@@ -69,6 +71,23 @@ cached for 15 minutes. Built by `api/_lib/stixFeed.js`; tested in `src/lib/__tes
   it says "Not in CISA's KEV catalog".
 - **Ids are stable.** The same CVE, claim, group or organization name keeps its STIX id between builds.
 - This is a static bundle, not a TAXII server. The tables from migration 046 are not used.
+
+## FollowTheMoney export (no key)
+
+`GET https://vigil.theintelligence.company/api/feed?format=ftm` returns
+[FollowTheMoney](https://followthemoney.tech/docs/) entities, one JSON entity per line, for loading into Aleph or
+OpenSanctions tooling. `days` is `7` (default), `30` or `90`. At most 1,000 claims, newest first. Built by
+`api/_lib/ftmFeed.js`; tested in `src/lib/__tests__/ftmFeed.test.js` against an extract of FollowTheMoney 4.11.3.
+
+| Entity | What it is |
+| --- | --- |
+| `Organization`, topic `crime.cyber` | A ransomware group |
+| `LegalEntity` | An organization named in a group's claim. Unconfirmed, and carries no topic |
+| `Event` | One unverified leak-site claim, with both of the above as `involved` |
+
+The sources and licence rules are those of the STIX feed. Each entity names its source in `publisher` and its licence
+in `notes` or `description`. The `X-Vigil-Claims`, `X-Vigil-Claims-Total` and `X-Vigil-Left-Out` headers say what the
+file covers.
 
 ## Daily summary (no key)
 

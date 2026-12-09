@@ -49,7 +49,6 @@ const DEFAULT_CONFIG = {
   ALLOWED_TAGS,
   ALLOWED_ATTR,
   ALLOW_DATA_ATTR: false,
-  USE_PROFILES: { html: true },
 }
 
 /**
@@ -80,7 +79,7 @@ export function sanitizeMarkdown(html) {
 
   return DOMPurify.sanitize(html, {
     ...DEFAULT_CONFIG,
-    // Add target="_blank" with rel="noopener" for security
+    // Keeps a link's target attribute; rel="noopener" is not added here
     ADD_ATTR: ['target'],
     FORBID_TAGS: ['style', 'script', 'iframe', 'form', 'input', 'button'],
   })

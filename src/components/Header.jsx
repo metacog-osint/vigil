@@ -115,7 +115,7 @@ export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
           onClick={onSearchClick}
           data-tour="search-button"
           className="hidden md:flex items-center gap-2 px-3 py-2 text-sm text-gray-300 bg-gray-800/70 border border-gray-700 rounded-lg hover:border-cyan-500/50 hover:bg-gray-800 hover:text-white transition-all group"
-          aria-label="Open search (Ctrl+K)"
+          title="Open search (Ctrl+K)"
         >
           <svg
             className="w-4 h-4 text-gray-500 group-hover:text-cyan-400 transition-colors"
@@ -131,7 +131,9 @@ export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
             />
           </svg>
-          <span className="text-gray-500 group-hover:text-gray-300">Search</span>
+          <span className="text-gray-500 group-hover:text-gray-300">
+            Search<span className="sr-only"> everything</span>
+          </span>
           <kbd
             className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-xs text-gray-500 bg-gray-900/50 border border-gray-700 rounded group-hover:border-cyan-500/30 group-hover:text-cyan-400 transition-colors"
             aria-hidden="true"

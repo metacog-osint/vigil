@@ -663,10 +663,11 @@ function formatMarkdown(md) {
       '<pre class="bg-gray-900 p-4 rounded-lg overflow-x-auto mb-4"><code class="text-sm font-mono text-gray-300">$2</code></pre>'
     )
     .replace(/^- (.*$)/gim, '<li class="text-gray-300 ml-4">$1</li>')
-    .replace(/(<li>.*<\/li>\n?)+/g, '<ul class="list-disc mb-4">$&</ul>')
-    .replace(/^\d+\. (.*$)/gim, '<li class="text-gray-300 ml-4">$1</li>')
+    .replace(/(<li [^>]*>.*<\/li>\n?)+/g, '<ul class="list-disc mb-4">$&</ul>')
+    .replace(/^\d+\. (.*$)/gim, '<li class="ml-4 text-gray-300">$1</li>')
+    .replace(/(<li class="ml-4 [^>]*>.*<\/li>\n?)+/g, '<ol class="list-decimal mb-4">$&</ol>')
     .replace(/\n\n/g, '</p><p class="text-gray-400 mb-4">')
-    .replace(/^(?!<[huptl])/gim, '<p class="text-gray-400 mb-4">')
+    .replace(/^(?!<[huptlo/])/gim, '<p class="text-gray-400 mb-4">')
 }
 
 export default function Help() {

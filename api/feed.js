@@ -13,6 +13,7 @@ import {
   HEALTH_FEEDS,
   windowStarts,
 } from './_lib/doctrineFeed.js'
+import { buildFtmEntities, ftmLines, loadFtmRows } from './_lib/ftmFeed.js'
 import { buildStixBundle, loadStixRows, parseDays, STIX_DAYS } from './_lib/stixFeed.js'
 
 export const config = { runtime: 'edge' }
@@ -42,6 +43,8 @@ async function rest(base, key, path, { count = false } = {}) {
   return count ? { rows, count: countFromRange(res.headers.get('content-range')) } : rows
 }
 
+export const FEED_PARAMS = ['format', 'days']
+
 export default async function handler(request) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
   if (request.method !== 'GET') return json(405, { error: 'Method not allowed' })
@@ -52,6 +55,9 @@ export default async function handler(request) {
 
   const now = new Date()
   const params = new URL(request.url).searchParams
+  // Every other parameter would make a fresh, uncached copy, so the feed refuses them.
+  const extra = [...params.keys()].filter((k) => !FEED_PARAMS.includes(k))
+  if (extra.length) return json(400, { error: `unknown parameter: ${extra[0]}. Allowed: ${FEED_PARAMS.join(', ')}` })
   if (params.get('format') === 'stix') {
     const days = parseDays(params.get('days'))
     if (days === null) {
@@ -70,6 +76,34 @@ export default async function handler(request) {
       })
     } catch (err) {
       console.error('feed: STIX build failed', err)
+      return json(503, { error: 'Feed temporarily unavailable' })
+    }
+  }
+
+  if (params.get('format') === 'ftm') {
+    const days = parseDays(params.get('days'))
+    if (days === null) {
+      return json(400, { error: `days must be one of ${STIX_DAYS.join(', ')}` })
+    }
+    try {
+      const rows = await loadFtmRows((path, opts) => rest(base, key, path, opts), days, now)
+      const { entities, claims, leftOut } = await buildFtmEntities(rows)
+      // The file holds only entities, so what it covers is stated in headers.
+      return new Response(ftmLines(entities), {
+        status: 200,
+        headers: {
+          ...CORS,
+          'Content-Type': 'application/x-ndjson; charset=utf-8',
+          'Content-Disposition': `attachment; filename="vigil-claims-${days}d.ftm.json"`,
+          'Access-Control-Expose-Headers': 'X-Vigil-Claims, X-Vigil-Claims-Total, X-Vigil-Left-Out',
+          'X-Vigil-Claims': String(claims),
+          'X-Vigil-Claims-Total': String(rows.total ?? 'unavailable'),
+          'X-Vigil-Left-Out': String(leftOut),
+          'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=3600',
+        },
+      })
+    } catch (err) {
+      console.error('feed: FtM build failed', err)
       return json(503, { error: 'Feed temporarily unavailable' })
     }
   }
@@ -132,11 +166,9 @@ export default async function handler(request) {
       rest(
         base,
         key,
-        // HHS OCR (192) stays out until about a week of clean daily runs, as 191's sources did, and
-        // so its backfill of 8,092 reports first seen on one day is never served as new.
         // By filing date, not first_seen: a registry's first read brings years of old notices in
         // one day, and the 19 Nov 2026 backfill made 37 new notices read as 8,730.
-        `victim_disclosures?select=id,company_name,source,form,filed_date,first_seen,persons_affected,persons_affected_scope,filing_url,match_status&filed_date=gte.${since.disclosures}&source=neq.hhs-ocr&order=filed_date.desc,first_seen.desc&limit=200`,
+        `victim_disclosures?select=id,company_name,source,form,filed_date,first_seen,persons_affected,persons_affected_scope,filing_url,match_status&filed_date=gte.${since.disclosures}&order=filed_date.desc,first_seen.desc&limit=200`,
         { count: true }
       ),
       // Notices first seen in the window but filed before it: a backfill, or a registry posting
@@ -145,7 +177,7 @@ export default async function handler(request) {
       rest(
         base,
         key,
-        `victim_disclosures?select=id&first_seen=gte.${since.disclosures}T00:00:00Z&filed_date=lt.${since.disclosures}&source=neq.hhs-ocr&limit=1`,
+        `victim_disclosures?select=id&first_seen=gte.${since.disclosures}T00:00:00Z&filed_date=lt.${since.disclosures}&limit=1`,
         { count: true }
       ).catch((err) => {
         console.error('feed: earlier-filed disclosure count failed', err)
@@ -158,7 +190,7 @@ export default async function handler(request) {
       rest(
         base,
         key,
-        `victim_disclosures?select=id,company_name,source,form,filed_date,first_seen,persons_affected,persons_affected_scope,filing_url,match_status&first_seen=gte.${since.disclosures}T00:00:00Z&and=(filed_date.gte.${since.disclosuresLate},filed_date.lt.${since.disclosures})&source=neq.hhs-ocr&order=first_seen.desc,filed_date.desc&limit=100`,
+        `victim_disclosures?select=id,company_name,source,form,filed_date,first_seen,persons_affected,persons_affected_scope,filing_url,match_status&first_seen=gte.${since.disclosures}T00:00:00Z&and=(filed_date.gte.${since.disclosuresLate},filed_date.lt.${since.disclosures})&order=first_seen.desc,filed_date.desc&limit=100`,
         { count: true }
       ).catch((err) => {
         console.error('feed: late-posted disclosure read failed', err)

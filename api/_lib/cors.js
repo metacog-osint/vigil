@@ -13,6 +13,10 @@ const ALLOWED_ORIGINS = [
   process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
 ].filter(Boolean)
 
+// Vigil's own Vercel preview deployments: vigil-<hash>-<scope>.vercel.app and
+// vigil-git-<branch>-<scope>.vercel.app under this project's scope only.
+export const PREVIEW_ORIGIN = /^https:\/\/vigil-[a-z0-9-]+-metacog-7922s-projects\.vercel\.app$/
+
 /**
  * Get CORS headers for a given origin
  * @param {string} origin - Request origin
@@ -22,8 +26,7 @@ export function getCorsHeaders(origin) {
   // Check if origin is allowed
   const isAllowed = ALLOWED_ORIGINS.some(allowed => {
     if (allowed === origin) return true
-    // Allow Vercel preview URLs
-    if (origin?.includes('.vercel.app')) return true
+    if (typeof origin === 'string' && PREVIEW_ORIGIN.test(origin)) return true
     return false
   })
 
