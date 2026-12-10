@@ -17,6 +17,7 @@ import {
   type RawSighting,
   type SightingRow,
 } from '../_shared/circlSightings.ts'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const API = 'https://vulnerability.circl.lu/api/sighting/'
 const UA = 'TIC-Vigil/1.0 (+https://vigil.theintelligence.company)'
@@ -50,7 +51,9 @@ async function readPage(from: string, to: string, page: number) {
   return body.data as RawSighting[]
 }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const refused = refuseUnlessServiceRole(req)
+  if (refused) return refused
   const started = Date.now()
   const url = Deno.env.get('SUPABASE_URL')
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')

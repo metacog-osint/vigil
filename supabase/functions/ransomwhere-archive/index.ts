@@ -37,6 +37,7 @@
  */
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const CONCEPT_RECORD = 'https://zenodo.org/api/records/6512122'
 const SOURCE = 'ransomwhere-archive'
@@ -140,6 +141,8 @@ export function aggregate(entries: Entry[]): Family[] {
 }
 
 Deno.serve(async (request) => {
+  const refused = refuseUnlessServiceRole(request)
+  if (refused) return refused
   const started = Date.now()
 
   const url = Deno.env.get('SUPABASE_URL')

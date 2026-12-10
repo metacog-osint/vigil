@@ -17,6 +17,7 @@
  */
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const DATASET =
   'https://data.wa.gov/resource/sb4j-ca4h.json' +
@@ -62,7 +63,9 @@ export function toRows(data: DatasetRow[]): CauseRow[] {
   return rows
 }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const refused = refuseUnlessServiceRole(req)
+  if (refused) return refused
   const started = Date.now()
 
   const url = Deno.env.get('SUPABASE_URL')
