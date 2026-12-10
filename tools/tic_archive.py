@@ -119,6 +119,19 @@ class GhStore:
     def __init__(self, repo: str = REPO, runner=None):
         self.repo = repo
         self.run = runner or self._run
+        self._private = False
+
+    def check_private(self) -> None:
+        """Raise ArchiveError unless GitHub reports the target repo as private. Asked once, before the first write:
+        release assets in a public repo can be downloaded by anyone, and the licences behind these lanes bar public
+        redistribution. TIC_ARCHIVE_REPO can point the tool anywhere, so the target is checked, not assumed."""
+        if self._private:
+            return
+        vis = self.run(["api", f"repos/{self.repo}", "--jq", ".visibility"]).strip()
+        if vis != "private":
+            raise ArchiveError(f"{self.repo} is not a private repository (GitHub reports visibility "
+                               f"{vis or 'unknown'!r}); nothing is written to it")
+        self._private = True
 
     @staticmethod
     def _run(args: list[str]) -> str:
@@ -144,6 +157,7 @@ class GhStore:
         return found
 
     def create(self, tag: str) -> None:
+        self.check_private()
         try:
             self.run(["release", "create", tag, "-R", self.repo, "--title", tag, "--latest=false", "--notes",
                       "TIC private archive (tools/tic_archive.py). Licence-restricted: never redistribute."])
@@ -153,6 +167,7 @@ class GhStore:
                 raise
 
     def upload(self, tag: str, paths: list[Path]) -> None:
+        self.check_private()
         self.run(["release", "upload", tag, "-R", self.repo, *[str(p) for p in paths]])
 
     def download(self, tag: str, name: str, dest_dir: Path) -> Path:
@@ -547,23 +562,35 @@ class Archive:
                 doc = self.latest(work)
                 if doc is None:
                     raise ArchiveError(f"no snapshots for {self.prefix}*")
-            opened: dict[tuple[str, str], tarfile.TarFile] = {}
-            try:
-                for f in doc["files"]:
-                    key = (f["release"], f["asset"])
-                    if key not in opened:
-                        opened[key] = tarfile.open(self.store.download(f["release"], f["asset"], work), "r:gz")
-                    out = (dest / f["path"]).resolve()
-                    if dest.resolve() not in out.parents:
-                        raise ArchiveError(f"refusing a path outside {dest}")
-                    data = opened[key].extractfile(f["member"]).read()
-                    if hashlib.sha256(data).hexdigest() != f["sha256"]:
-                        raise ArchiveError(f"sha256 mismatch for a member of {f['asset']}")
-                    out.parent.mkdir(parents=True, exist_ok=True)
-                    out.write_bytes(data)
-            finally:
-                for t in opened.values():
-                    t.close()
+            # Group the files by tar and member, then read each tar once, front to back. Reading members in path
+            # order seeks backwards in the gzip stream, which inflates it again from the start each time.
+            root = dest.resolve()
+            wanted: dict[tuple[str, str], dict[str, list[tuple[Path, str]]]] = {}
+            for f in doc["files"]:
+                out = (dest / f["path"]).resolve()
+                if root not in out.parents:
+                    raise ArchiveError(f"refusing a path outside {dest}")
+                members = wanted.setdefault((f["release"], f["asset"]), {})
+                members.setdefault(f["member"], []).append((out, f["sha256"]))
+            for (release, asset), members in wanted.items():
+                left = dict(members)
+                with tarfile.open(self.store.download(release, asset, work), "r|gz") as tf:
+                    for ti in tf:
+                        outs = left.pop(ti.name, None)
+                        if outs is None:
+                            continue
+                        r = tf.extractfile(ti)
+                        data = r.read() if r else b""
+                        digest = hashlib.sha256(data).hexdigest()
+                        for out, sha in outs:
+                            if digest != sha:
+                                raise ArchiveError(f"sha256 mismatch for a member of {asset}")
+                            out.parent.mkdir(parents=True, exist_ok=True)
+                            out.write_bytes(data)
+                        if not left:
+                            break
+                if left:
+                    raise ArchiveError(f"{len(left)} member(s) missing from {asset}")
         log(f"restored snapshot {doc['stamp']} of {self.prefix}*: {len(doc['files'])} files")
         return doc
 
