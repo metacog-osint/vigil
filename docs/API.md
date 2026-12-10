@@ -18,6 +18,7 @@ from seven days before (not reports of exploitation); and victim breach disclosu
 plus those Vigil first saw in that window that were filed up to 60 days before it (a registry posting a notice
 late; the item's title gives both dates), plus a summary item. It needs no key, is cached for 15 minutes, and reads claims
 and group names only from the `*_commercial` views, so nothing a restricted source supplied is re-served.
+`GET /api/feed?format=atom` and `?format=jsonfeed` serve the same items as an Atom 1.0 or JSON Feed 1.1 feed (up to 100 entries, newest first); add `&view=anomalies` for items rated anomaly or warning only. One entry per item and status (tier, response stage), so a new item and a move in level are entries and an edit is not. Built by `api/_lib/atomFeed.js`, a port of the kit's feed builder.
 Built by `api/_lib/doctrineFeed.js`; `src/lib/__tests__/doctrineFeed.test.js` runs the kit's linter over it.
 The summary names each window by its first date ("since 29 Oct"), and its figures are the database's counts
 (`Prefer: count=exact`), not the number of items listed, which the queries cap at 50 groups, 300 claims, 100 KEV
