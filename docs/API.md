@@ -8,6 +8,8 @@
 
 ## Public feed (no key)
 
+**Leak-site text is untrusted.** Group and victim names come from the criminal groups' own leak sites. Both feeds carry them as plain text, with markup and control characters removed and each name capped at 200 characters, but they are still written by the groups: escape them before rendering.
+
 `GET https://vigil.theintelligence.company/api/feed` returns Vigil's current picture as GeoJSON in The
 Intelligence Company's feed contract v2 (`tic-feed/2`, described in `doctrine/kit/docs/feed-contract-v2.md`):
 groups whose claims are unusual for them (VG-IND-1, migration 179); leak-site claims dated from two days before the current UTC date (three calendar dates, today's
@@ -16,6 +18,7 @@ from seven days before (not reports of exploitation); and victim breach disclosu
 plus those Vigil first saw in that window that were filed up to 60 days before it (a registry posting a notice
 late; the item's title gives both dates), plus a summary item. It needs no key, is cached for 15 minutes, and reads claims
 and group names only from the `*_commercial` views, so nothing a restricted source supplied is re-served.
+`GET /api/feed?format=atom` and `?format=jsonfeed` serve the same items as an Atom 1.0 or JSON Feed 1.1 feed (up to 100 entries, newest first); add `&view=anomalies` for items rated anomaly or warning only. One entry per item and status (tier, response stage), so a new item and a move in level are entries and an edit is not. Built by `api/_lib/atomFeed.js`, a port of the kit's feed builder.
 Built by `api/_lib/doctrineFeed.js`; `src/lib/__tests__/doctrineFeed.test.js` runs the kit's linter over it.
 The summary names each window by its first date ("since 29 Oct"), and its figures are the database's counts
 (`Prefer: count=exact`), not the number of items listed, which the queries cap at 50 groups, 300 claims, 100 KEV
@@ -182,14 +185,15 @@ GET /actors
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `search` | string | Search by name or alias |
-| `trend_status` | string | Filter by trend: `ESCALATING`, `STABLE`, `DECLINING` |
-| `sector` | string | Filter by target sector |
-| `country` | string | Filter by attributed country |
+| `search` | string | Search by name |
 | `page` | integer | Page number (default: 1) |
 | `limit` | integer | Results per page (default: 50, max: 100) |
-| `sort_by` | string | Sort field (default: `last_seen`) |
+| `sort_by` | string | Sort field: `name` |
 | `sort_order` | string | `asc` or `desc` (default: `desc`) |
+
+Actors are read from the `threat_actors_commercial` view: the groups that a source cleared for
+commercial use lists, or reports a claim by. `listed_by` is `source` or `claims` accordingly. The
+`trend_status`, `sector` and `country` filters are not available here and return 400.
 
 **Response:**
 
@@ -199,15 +203,7 @@ GET /actors
     {
       "id": "uuid",
       "name": "LockBit",
-      "aliases": ["LockBit 3.0", "LockBit Black"],
-      "actor_type": "ransomware",
-      "trend_status": "ESCALATING",
-      "incident_velocity": 2.5,
-      "target_sectors": ["healthcare", "finance"],
-      "attributed_countries": ["RU"],
-      "first_seen": "2019-09-01",
-      "last_seen": "2024-01-15",
-      "ttps": ["T1486", "T1490"]
+      "listed_by": "source"
     }
   ],
   "pagination": {
@@ -254,9 +250,20 @@ GET /incidents
 | `search` | string | Search by victim name |
 | `sector` | string | Filter by victim sector |
 | `actor_id` | uuid | Filter by threat actor |
-| `days` | integer | Filter to last N days |
+| `country` | string | Filter by victim country |
+| `status` | string | Filter by status |
+| `date_from`, `date_to` | date | Filter by `discovered_date` |
 | `page` | integer | Page number (default: 1) |
 | `limit` | integer | Results per page (default: 50, max: 100) |
+| `sort_by` | string | `discovered_date` (default), `victim_name`, `incident_date` or `claim_date` |
+| `sort_order` | string | `asc` or `desc` (default: `desc`) |
+
+Incidents are read from the `incidents_commercial` view, as the public feeds are. A claim appears
+only when at least one source that reported it is cleared for commercial use in `source_licences`,
+and `sources` lists those sources only. `victim_country` is null, with `victim_country_withheld`
+true, when the country came from a source that is not cleared. `victim_sector`, `victim_website`,
+`status` and `source_url` are null, with `detail_withheld` true, unless every source of the claim
+is cleared. `threat_actor` is null for a group the actors view leaves out.
 
 **Response:**
 
@@ -265,17 +272,24 @@ GET /incidents
   "data": [
     {
       "id": "uuid",
-      "victim_name": "Acme Corp",
-      "victim_sector": "manufacturing",
-      "victim_country": "US",
       "actor_id": "uuid",
+      "victim_name": "Acme Corp",
+      "incident_date": "2026-01-14",
+      "discovered_date": "2026-01-15",
+      "claim_date": "2026-01-15",
+      "sources": ["ransomlook"],
+      "victim_country": "US",
+      "victim_country_source": "ransomlook",
+      "victim_country_withheld": false,
+      "victim_sector": "manufacturing",
+      "victim_website": null,
+      "status": "claimed",
+      "source_url": null,
+      "detail_withheld": false,
       "threat_actor": {
         "id": "uuid",
         "name": "LockBit"
-      },
-      "discovered_date": "2024-01-15",
-      "status": "confirmed",
-      "source": "ransomware.live"
+      }
     }
   ],
   "pagination": { ... }

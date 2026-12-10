@@ -19,6 +19,11 @@ All notable changes to Vigil are documented in this file.
 
 ### Fixed
 
+- An address that is not a page answers with a 404 status and the Not found page. Before, every address answered 200
+  with the app, a missing built file under `/assets/` included. `vercel.json` now rewrites only the routes in
+  `src/lib/appSections.js` to the app, and the build writes `dist/404.html` for everything else.
+- Signing in lands on the dashboard. `/dashboard`, the address sign-in and the sign-up and OAuth links return to, was
+  not a route and showed Not found.
 - The Watchlists page lists, creates and deletes the signed-in user's own watchlists.
 - The public landing page calls its incident list leak-site claims and says they are unverified, counts "victim
   claims", explains numbered "Company #" labels, and shows "Type unconfirmed" where a claimant's record carries a

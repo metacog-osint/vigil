@@ -351,6 +351,8 @@ function ProtectedApp() {
                         <Route path="/auth" element={<Navigate to="/" replace />} />
                         <Route path="/login" element={<Navigate to="/" replace />} />
                         <Route path="/register" element={<Navigate to="/" replace />} />
+                        {/* Sign-in, and the links in sign-up and OAuth mail, land here */}
+                        <Route path="/dashboard" element={<Navigate to="/" replace />} />
                         {/*
                             Without this, an unmatched path signed in matched no
                             route and <main> rendered nothing at all: sidebar and

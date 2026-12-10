@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { loadBuildInfo } from './scripts/lib/buildInfo.mjs'
+import { notFoundPage } from './scripts/lib/notFoundPage.mjs'
 
 export default defineConfig(async ({ mode }) => {
-  const plugins = [react()]
+  // notFoundPage writes dist/404.html, served for an address that is not a route
+  const plugins = [react(), notFoundPage()]
 
   // Note: To use bundle analyzer, run: npm run build:analyze
   // This requires rollup-plugin-visualizer to be installed

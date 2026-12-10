@@ -292,3 +292,22 @@ describe('loadStixRows', () => {
     await expect(loadStixRows(reader('source_licences'), 7, NOW)).rejects.toThrow('boom')
   })
 })
+
+describe('leak-site text is plain text', () => {
+  it('strips markup and caps group and victim names', async () => {
+    const b = await build({
+      claims: [
+        { ...CLAIM, victim_name: `Example<br>Org <img src=x onerror=alert(1)>${'x'.repeat(400)}` },
+      ],
+      actors: [{ ...GROUP, name: '<b>examplegroup</b>' }],
+    })
+    const names = ofType(b, 'identity').map((o) => o.name)
+    const victim = names.find((n) => n.startsWith('Example'))
+    expect(victim).toBeTruthy()
+    expect(victim).not.toMatch(/[<>]/)
+    expect(victim.length).toBeLessThanOrEqual(200)
+    const group = [...ofType(b, 'intrusion-set'), ...ofType(b, 'threat-actor')].map((o) => o.name)
+    for (const n of group) expect(n).not.toMatch(/[<>]/)
+    for (const n of ofType(b, 'note')) expect(n.abstract).not.toMatch(/[<>]/)
+  })
+})

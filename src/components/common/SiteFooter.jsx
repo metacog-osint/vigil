@@ -87,6 +87,25 @@ export default function SiteFooter({ buildInfo = BUILD_INFO }) {
         .
       </p>
       <p>
+        Subscribe:{' '}
+        <a href="/api/feed?format=atom" className={linkClass}>
+          new items and level changes (Atom)
+        </a>
+        ,{' '}
+        <a href="/api/feed?format=jsonfeed" className={linkClass}>
+          JSON Feed
+        </a>
+        ;{' '}
+        <a href="/api/feed?format=atom&view=anomalies" className={linkClass}>
+          anomalies only (Atom)
+        </a>
+        ,{' '}
+        <a href="/api/feed?format=jsonfeed&view=anomalies" className={linkClass}>
+          JSON Feed
+        </a>
+        . An anomaly is unusual against Vigil&apos;s own baseline; it is not a warning.
+      </p>
+      <p>
         {DATA_CREDITS.map((group) => (
           <span key={group.label}>
             {group.label}:{' '}
