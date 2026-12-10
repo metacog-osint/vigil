@@ -70,6 +70,28 @@ describe('re-posted victims', () => {
     ])
   })
 
+  it('keeps masked titles that differ only in the number of stars', () => {
+    const kept = dropRepeats([
+      rec('g1', 'mam*******', '2026-08-05'),
+      rec('g1', 'mam********', '2026-08-05'),
+      rec('g2', 'H*', '2026-06-23'),
+      rec('g2', 'H**', '2026-06-23'),
+    ])
+    expect(kept).toHaveLength(4)
+  })
+
+  it('still merges a masked title that is posted again unchanged', () => {
+    expect(dropRepeats([rec('g1', 'mam*******', '2026-08-05'), rec('g1', 'MAM*******', '2026-08-06')])).toHaveLength(1)
+  })
+
+  it('never treats two untitled posts as a repeat', () => {
+    expect(dropRepeats([rec('g1', 'Unknown victim', '2026-08-05'), rec('g1', 'Unknown victim', '2026-08-06')])).toHaveLength(2)
+  })
+
+  it('still merges an ordinary re-post with different punctuation', () => {
+    expect(dropRepeats([rec('g1', 'JB Hunt', '2026-08-05'), rec('g1', 'J.B Hunt', '2026-08-06')])).toHaveLength(1)
+  })
+
   it('treats a stored claim with different case or spacing as the same claim', async () => {
     const calls = []
     const supabase = {

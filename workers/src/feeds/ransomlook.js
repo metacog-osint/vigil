@@ -195,8 +195,29 @@ export function toIncident(post, actorMap) {
   }
 }
 
+const PLACEHOLDER_KEY = 'unknownvictim'
+
+/**
+ * The text a claim is matched on. A masked title (it has a "*") or one whose letters
+ * and digits come to fewer than 4 characters is matched on its own text, lower case
+ * with spaces collapsed: stripping it would turn "mam*******" and "mam********", or
+ * "H*" and "H**", into one key although they are different victims.
+ */
+function matchText(name) {
+  const key = victimKey(name)
+  if (String(name || '').includes('*') || key.length < 4) {
+    return String(name || '').toLowerCase().replace(/\s+/g, ' ').trim()
+  }
+  return key
+}
+
 function claimKey(record) {
-  return `${record.actor_id || ''}|${victimKey(record.victim_name)}`
+  return `${record.actor_id || ''}|${matchText(record.victim_name)}`
+}
+
+/** "Unknown victim" stands for a post with no title: two of them are never one claim. */
+function isPlaceholder(record) {
+  return victimKey(record.victim_name) === PLACEHOLDER_KEY
 }
 
 function daysApart(a, b) {
@@ -212,6 +233,7 @@ function addSeen(index, record) {
 
 /** True when the same group already has this victim within REPOST_WINDOW_DAYS. */
 export function isRepeat(record, index) {
+  if (isPlaceholder(record)) return false
   const days = index.get(claimKey(record))
   return !!days && days.some((d) => daysApart(d, record.discovered_date) <= REPOST_WINDOW_DAYS)
 }
