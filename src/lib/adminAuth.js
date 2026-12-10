@@ -1,13 +1,13 @@
 /**
  * Admin Authentication Utility
  * Provides system-level admin checks for platform administration
+ *
+ * A system admin is a user whose app_metadata.role is "admin". app_metadata is
+ * set only on the server (the Supabase dashboard, SQL or the service role) and
+ * travels in the signed access token, so a user cannot grant it to themselves
+ * and no admin address is shipped in the public bundle. This check only decides
+ * what the browser shows; the data behind admin pages is protected by RLS.
  */
-
-// Get admin emails from environment variable (comma-separated)
-const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
-  .split(',')
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean)
 
 /**
  * Check if a user is a system admin
@@ -15,21 +15,16 @@ const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
  * @returns {boolean}
  */
 export function isSystemAdmin(user) {
-  if (!user?.email) return false
-  return ADMIN_EMAILS.includes(user.email.toLowerCase())
+  return user?.app_metadata?.role === 'admin'
 }
 
 /**
  * Hook-friendly admin check
  * @param {Object} user - User object from useAuth()
- * @returns {{ isAdmin: boolean, adminEmails: string[] }}
+ * @returns {{ isAdmin: boolean }}
  */
 export function checkAdminStatus(user) {
-  return {
-    isAdmin: isSystemAdmin(user),
-    // Only show admin emails in development
-    adminEmails: import.meta.env.DEV ? ADMIN_EMAILS : [],
-  }
+  return { isAdmin: isSystemAdmin(user) }
 }
 
 /**
