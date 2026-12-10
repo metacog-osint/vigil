@@ -167,6 +167,19 @@ describe('GET /api/feed: breach notices', () => {
     )
   })
 
+  it('serves the same items as Atom and as JSON Feed, and refuses a view it does not have', async () => {
+    const atom = await handler(new Request('https://vigil.example/api/feed?format=atom'))
+    expect(atom.status).toBe(200)
+    expect(atom.headers.get('Content-Type')).toContain('application/atom+xml')
+    expect(await atom.text()).toContain('Late Posting LLC reported a data breach')
+    const jf = await handler(new Request('https://vigil.example/api/feed?format=jsonfeed&view=anomalies'))
+    expect(jf.status).toBe(200)
+    expect(jf.headers.get('Content-Type')).toContain('application/feed+json')
+    expect((await jf.json()).version).toBe('https://jsonfeed.org/version/1.1')
+    const bad = await handler(new Request('https://vigil.example/api/feed?view=anomalies'))
+    expect(bad.status).toBe(400)
+  })
+
   it('keeps both summary counts and says how many of the older notices it lists', async () => {
     const { summary } = await load()
     expect(summary).toContain(

@@ -14,6 +14,7 @@ import {
   windowStarts,
 } from './_lib/doctrineFeed.js'
 import { buildFtmEntities, ftmLines, loadFtmRows } from './_lib/ftmFeed.js'
+import { toAtom, toJsonFeed, VIEWS } from './_lib/atomFeed.js'
 import { buildStixBundle, loadStixRows, parseDays, STIX_DAYS } from './_lib/stixFeed.js'
 
 export const config = { runtime: 'edge' }
@@ -43,7 +44,7 @@ async function rest(base, key, path, { count = false } = {}) {
   return count ? { rows, count: countFromRange(res.headers.get('content-range')) } : rows
 }
 
-export const FEED_PARAMS = ['format', 'days']
+export const FEED_PARAMS = ['format', 'days', 'view']
 
 export default async function handler(request) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
@@ -58,6 +59,12 @@ export default async function handler(request) {
   // Every other parameter would make a fresh, uncached copy, so the feed refuses them.
   const extra = [...params.keys()].filter((k) => !FEED_PARAMS.includes(k))
   if (extra.length) return json(400, { error: `unknown parameter: ${extra[0]}. Allowed: ${FEED_PARAMS.join(', ')}` })
+  const format = params.get('format')
+  const view = params.get('view')
+  const syndicated = format === 'atom' || format === 'jsonfeed'
+  if (view !== null && !(syndicated && VIEWS.includes(view))) {
+    return json(400, { error: `view applies to format=atom or jsonfeed and must be one of ${VIEWS.join(', ')}` })
+  }
   if (params.get('format') === 'stix') {
     const days = parseDays(params.get('days'))
     if (days === null) {
@@ -294,6 +301,17 @@ export default async function handler(request) {
       { actors, claims, actorNames, kev, adp, ics, disclosures, lateDisclosures, counts, health },
       now
     )
+    if (syndicated) {
+      const atom = format === 'atom'
+      return new Response(atom ? toAtom(feed, view) : JSON.stringify(toJsonFeed(feed, view)), {
+        status: 200,
+        headers: {
+          ...CORS,
+          'Content-Type': atom ? 'application/atom+xml; charset=utf-8' : 'application/feed+json; charset=utf-8',
+          'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=3600',
+        },
+      })
+    }
     return new Response(JSON.stringify(feed), {
       status: 200,
       headers: {
