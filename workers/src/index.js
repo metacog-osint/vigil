@@ -18,6 +18,23 @@ import { installFetchMeter, withSubrequestBudget } from './lib/subrequests.js'
 // Why these numbers: see lib/limits.js. The schedule capacity test reads them too.
 import { SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from './lib/limits.js'
 
+/**
+ * Compares two strings in time that does not depend on where they differ: both are
+ * hashed first, so the lengths match, and the digests are compared byte by byte.
+ */
+export async function sameSecret(given, expected) {
+  const enc = new TextEncoder()
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(String(given))),
+    crypto.subtle.digest('SHA-256', enc.encode(String(expected))),
+  ])
+  const x = new Uint8Array(a)
+  const y = new Uint8Array(b)
+  let diff = 0
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i]
+  return diff === 0
+}
+
 export default {
   // Cron trigger handler
   async scheduled(event, env, ctx) {
@@ -145,7 +162,7 @@ async function handleRequest(request, env, budget) {
     // Everything below triggers ingestion with the service-role key, so it
     // requires the ADMIN_TOKEN secret (set with: npx wrangler secret put ADMIN_TOKEN)
     const authHeader = request.headers.get('Authorization') || ''
-    if (!env.ADMIN_TOKEN || authHeader !== `Bearer ${env.ADMIN_TOKEN}`) {
+    if (!env.ADMIN_TOKEN || !(await sameSecret(authHeader, `Bearer ${env.ADMIN_TOKEN}`))) {
       return jsonResponse({ error: 'Unauthorized' }, 401)
     }
 

@@ -200,6 +200,9 @@ export async function runJob(job, { feedDb, logDb, env, budget, trigger }) {
   if (status === 'success' && failed > 0 && (added ?? 0) + updated === 0) {
     status = 'error'
     errorMessage = `fetched ${failed} records and wrote none of them`
+  } else if (status === 'success' && failed > 0) {
+    // Some written, some not: still a run that wrote data, but it says what it lost.
+    errorMessage = `partial: ${failed} records failed${result?.lastError ? ` (${String(result.lastError).slice(0, 300)})` : ''}`
   }
 
   await logDb.insert({
