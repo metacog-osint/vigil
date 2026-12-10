@@ -95,7 +95,7 @@ export function entries(feed, view = null) {
 const meta = (view) => ({
   title: view ? 'Vigil: anomalies' : 'Vigil: new items and level changes',
   subtitle: view
-    ? 'Vigil items rated anomaly or warning: unusual against Vigil\'s own baseline, not a prediction.'
+    ? "Vigil items rated anomaly or warning: unusual against Vigil's own baseline, not a prediction."
     : 'Each new item Vigil publishes, and each change in its level, from its public feed.',
   author: 'Vigil, The Intelligence Company',
   path: view ? `${ATOM_PATH}&view=${view}` : ATOM_PATH,
@@ -106,7 +106,10 @@ export function toAtom(feed, view = null) {
   const es = entries(feed, view)
   const m = meta(view)
   const fallback = toDate(feed?.generated_at) || new Date()
-  const updated = es.reduce((a, e) => (e.updated > a ? e.updated : a), es.length ? es[0].updated : fallback)
+  const updated = es.reduce(
+    (a, e) => (e.updated > a ? e.updated : a),
+    es.length ? es[0].updated : fallback
+  )
   const host = new URL(SITE).hostname
   const out = [
     '<?xml version="1.0" encoding="utf-8"?>',

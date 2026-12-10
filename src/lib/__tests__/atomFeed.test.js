@@ -23,7 +23,11 @@ const FEED = {
   features: [
     item('vigil:claim:a', { published_at: '2026-12-09T00:00:00Z' }),
     item('vigil:actor:b', { tier: 'anomaly', last_change_at: '2026-12-10T06:00:00Z' }),
-    item('vigil:kev:c', { tier: 'warning', response_stage: 'act', last_change_at: '2026-12-10T08:00:00Z' }),
+    item('vigil:kev:c', {
+      tier: 'warning',
+      response_stage: 'act',
+      last_change_at: '2026-12-10T08:00:00Z',
+    }),
     item('no-time', { published_at: null }),
   ],
 }
@@ -49,7 +53,7 @@ describe('Atom and JSON Feed from the feed', () => {
     expect(entries(FEED, 'anomalies')).toHaveLength(2)
   })
 
-  it('escapes markup and states the tier in the item\'s own words', () => {
+  it("escapes markup and states the tier in the item's own words", () => {
     const xml = toAtom(FEED)
     expect(xml).toContain('<feed xmlns="http://www.w3.org/2005/Atom">')
     expect(xml).toContain('A summary with &lt;b&gt;markup&lt;/b&gt; &amp; an ampersand.')
@@ -62,7 +66,9 @@ describe('Atom and JSON Feed from the feed', () => {
   it('JSON Feed 1.1 has the same entries and its own feed_url', () => {
     const j = toJsonFeed(FEED, 'anomalies')
     expect(j.version).toBe('https://jsonfeed.org/version/1.1')
-    expect(j.feed_url).toBe('https://vigil.theintelligence.company/api/feed?format=jsonfeed&view=anomalies')
+    expect(j.feed_url).toBe(
+      'https://vigil.theintelligence.company/api/feed?format=jsonfeed&view=anomalies'
+    )
     expect(j.items).toHaveLength(2)
     expect(j.items[0].date_published).toBe('2026-12-10T08:00:00Z')
   })

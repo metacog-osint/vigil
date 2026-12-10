@@ -172,7 +172,9 @@ describe('GET /api/feed: breach notices', () => {
     expect(atom.status).toBe(200)
     expect(atom.headers.get('Content-Type')).toContain('application/atom+xml')
     expect(await atom.text()).toContain('Late Posting LLC reported a data breach')
-    const jf = await handler(new Request('https://vigil.example/api/feed?format=jsonfeed&view=anomalies'))
+    const jf = await handler(
+      new Request('https://vigil.example/api/feed?format=jsonfeed&view=anomalies')
+    )
     expect(jf.status).toBe(200)
     expect(jf.headers.get('Content-Type')).toContain('application/feed+json')
     expect((await jf.json()).version).toBe('https://jsonfeed.org/version/1.1')
