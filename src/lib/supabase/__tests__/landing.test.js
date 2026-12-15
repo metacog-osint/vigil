@@ -28,6 +28,9 @@ vi.mock('../client', () => {
   return { supabase: { from: vi.fn((table) => makeQuery(table)) } }
 })
 
+const listClaims = vi.fn()
+vi.mock('../publicClaims', () => ({ publicClaims: { list: (...args) => listClaims(...args) } }))
+
 const getOverview = vi.fn()
 vi.mock('../dashboard', () => ({ dashboard: { getOverview: () => getOverview() } }))
 
@@ -37,6 +40,8 @@ describe('landing module', () => {
   beforeEach(() => {
     for (const key of Object.keys(results)) delete results[key]
     getOverview.mockReset()
+    listClaims.mockReset()
+    listClaims.mockResolvedValue({ data: [], count: 0, error: null })
     getOverview.mockResolvedValue({
       totalActors: 4510,
       incidents30d: 974,
@@ -52,22 +57,26 @@ describe('landing module', () => {
     expect(snapshot.stats.iocTotal).toBe(568510)
   })
 
-  it('flattens the incident actor for display', async () => {
-    results.incidents = {
+  it("shows RansomLook's latest claims, as the open Claims page reads them", async () => {
+    listClaims.mockResolvedValue({
       data: [
         {
           id: 'i1',
-          victim_name: 'Quy Nhon University',
-          victim_sector: 'education',
-          victim_country: null,
-          discovered_date: '2026-09-19',
-          threat_actor: { name: 'vexy' },
+          actorId: 'a1',
+          actor: 'vexy',
+          victim: 'Quy Nhon University',
+          sector: 'education',
+          country: null,
+          date: '2026-09-19',
         },
       ],
+      count: 1,
       error: null,
-    }
+    })
 
     const { incidents } = await landing.getSnapshot()
+
+    expect(listClaims).toHaveBeenCalledWith({ days: 7, limit: 5 })
 
     expect(incidents[0]).toMatchObject({
       victim: 'Quy Nhon University',
@@ -101,7 +110,7 @@ describe('landing module', () => {
 
   it('returns an empty section rather than inventing rows when a query fails', async () => {
     results.threat_actors = { data: null, error: { message: 'boom' } }
-    results.incidents = new Error('network')
+    listClaims.mockRejectedValue(new Error('network'))
 
     const snapshot = await landing.getSnapshot()
 

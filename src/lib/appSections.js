@@ -51,6 +51,20 @@ export const APP_SECTIONS = new Set([
 ])
 
 /**
+ * Sections that open without an account. Each is also a signed-in section,
+ * where it shows the full page.
+ */
+export const OPEN_SECTIONS = new Set([
+  'actors',
+  'events',
+  'incidents',
+  'iocs',
+  'ransomware',
+  'trends',
+  'vulnerabilities',
+])
+
+/**
  * The first path segment of every public route in App.jsx, other than the
  * landing page at "/". A test checks this list against App.jsx too.
  */
@@ -62,6 +76,7 @@ export const PUBLIC_SECTIONS = new Set([
   'register',
   'sources',
   'terms',
+  ...OPEN_SECTIONS,
 ])
 
 /**
@@ -78,7 +93,7 @@ export const EXACT_SECTIONS = new Set(['assets'])
  * holds vercel.json to these strings, so a new route cannot be left out.
  */
 export function routeRewriteSources() {
-  const sections = [...PUBLIC_SECTIONS, ...APP_SECTIONS].sort()
+  const sections = [...new Set([...PUBLIC_SECTIONS, ...APP_SECTIONS])].sort()
   const open = sections.filter((s) => !EXACT_SECTIONS.has(s))
   const exact = sections.filter((s) => EXACT_SECTIONS.has(s))
   return [`/(${exact.join('|')})(/)?`, `/(${open.join('|')})(/.*)?`]
@@ -86,5 +101,6 @@ export function routeRewriteSources() {
 
 /** True when a logged-out visitor on this path should go to the landing page. */
 export function isAppSection(pathname) {
-  return APP_SECTIONS.has((pathname || '').split('/')[1] || '')
+  const section = (pathname || '').split('/')[1] || ''
+  return APP_SECTIONS.has(section) && !OPEN_SECTIONS.has(section)
 }

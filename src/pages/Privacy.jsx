@@ -6,16 +6,7 @@ import { Link } from 'react-router-dom'
 
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-gray-950">
-      {/* Header */}
-      <header className="border-b border-gray-800">
-        <div className="max-w-4xl mx-auto px-6 py-6">
-          <Link to="/" className="text-2xl font-bold text-cyber-accent">
-            VIGIL
-          </Link>
-        </div>
-      </header>
-
+    <div>
       {/* Content */}
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-6 py-12">
         <h1 className="text-3xl font-bold text-white mb-2">Privacy Policy</h1>

@@ -9,6 +9,7 @@
 
 import { supabase } from './client'
 import { dashboard } from './dashboard'
+import { publicClaims } from './publicClaims'
 
 /** Best-effort: a failed section returns empty instead of taking the page down. */
 async function rows(query) {
@@ -38,15 +39,9 @@ export const landing = {
           .limit(5)
       ),
 
-      rows(
-        supabase
-          .from('incidents')
-          .select(
-            'id, victim_name, victim_sector, victim_country, discovered_date, threat_actor:threat_actors(name)'
-          )
-          .order('discovered_date', { ascending: false })
-          .limit(5)
-      ),
+      // RansomLook's claims only, as on the open Claims page: Ransomware.live's
+      // terms do not allow its rows to be served again.
+      rows(publicClaims.list({ days: 7, limit: 5 })),
 
       // KEV entries carry a description but no product column, so the label is
       // taken from the description's opening clause rather than invented.
@@ -67,11 +62,11 @@ export const landing = {
       escalating,
       incidents: incidents.map((i) => ({
         id: i.id,
-        victim: i.victim_name,
-        actor: i.threat_actor?.name || null,
-        sector: i.victim_sector,
-        country: i.victim_country,
-        date: i.discovered_date,
+        victim: i.victim,
+        actor: i.actor,
+        sector: i.sector,
+        country: i.country,
+        date: i.date,
       })),
       kev: kev.map((v) => ({
         cve: v.cve_id,

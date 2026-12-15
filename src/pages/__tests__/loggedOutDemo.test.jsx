@@ -2,13 +2,29 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { DemoProvider, useDemo } from '../../contexts/DemoContext'
-import Landing from '../Landing'
+import Home from '../open/Home'
 import Header from '../../components/Header'
 import DemoWatermark from '../../components/demo/DemoWatermark'
 
 vi.mock('../../lib/supabase', () => ({
-  landing: {
-    getSnapshot: vi.fn(async () => ({ stats: null, escalating: [], incidents: [], kev: [] })),
+  publicHome: {
+    summary: vi.fn(async () => ({ day: '2026-12-13', claims: 28, groups: 13, top: null })),
+    surgeGroups: vi.fn(async () => [
+      {
+        id: 'g1',
+        name: 'pear',
+        claims7d: 9,
+        days7d: 3,
+        usualWeek: 3.1,
+        newGroup: false,
+        flaggedAt: null,
+      },
+    ]),
+    kevSince: vi.fn(async () => []),
+  },
+  publicClaims: {
+    datesAndGroups: vi.fn(async () => []),
+    list: vi.fn(async () => ({ data: [], error: null })),
   },
 }))
 vi.mock('../../lib/supabase/client', () => ({ supabase: { auth: { signOut: vi.fn() } } }))
@@ -37,8 +53,9 @@ function landing() {
       <DemoProvider>
         <DemoState />
         <Routes>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={<Home />} />
           <Route path="/auth" element={<div>sign-in page</div>} />
+          <Route path="/actors" element={<div>groups page</div>} />
         </Routes>
       </DemoProvider>
     </MemoryRouter>
@@ -48,16 +65,16 @@ function landing() {
 describe('logged-out visitors and sample data', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('a nav item opens sign-in and does not enter the demo', async () => {
+  it('a nav item opens its open section and does not enter the demo', async () => {
     landing()
-    fireEvent.click(screen.getByRole('button', { name: /Threat Actors/ }))
-    await screen.findByText('sign-in page')
+    fireEvent.click(await screen.findByRole('link', { name: 'All groups' }))
+    await screen.findByText('groups page')
     expect(screen.getByTestId('demo').textContent).toBe('false')
   })
 
   it('the labelled button is what enters the demo', () => {
     landing()
-    fireEvent.click(screen.getByRole('button', { name: 'Explore a demo with sample data' }))
+    fireEvent.click(screen.getByRole('button', { name: 'explore a demo with sample data' }))
     expect(screen.getByTestId('demo').textContent).toBe('true')
   })
 

@@ -127,6 +127,21 @@ export const iocs = {
       .limit(limit)
   },
 
+  /**
+   * The indicators seen most recently, for the page open without an account.
+   * Ordered on the indexed last_seen_at and without the actor embed (no feed
+   * sets iocs.actor_id): getRecent's query runs past the 3 s limit anonymous
+   * requests have, and fails.
+   */
+  async getRecentlySeen(limit = 50) {
+    return supabase
+      .from('iocs')
+      .select('*')
+      .not('last_seen_at', 'is', null)
+      .order('last_seen_at', { ascending: false })
+      .limit(limit)
+  },
+
   async quickLookup(value) {
     const type = detectIOCType(value)
 

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { clsx } from 'clsx'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { correlations } from '../../lib/supabase'
+import { defangOnion } from '../../lib/defang'
 
 function LoadingState() {
   return (
@@ -135,8 +136,8 @@ function IOCItem({ ioc }) {
           </span>
         )}
       </div>
-      <div className="text-sm text-white font-mono mt-1 truncate" title={ioc.value}>
-        {ioc.value}
+      <div className="text-sm text-white font-mono mt-1 truncate" title={defangOnion(ioc.value)}>
+        {defangOnion(ioc.value)}
       </div>
       {ioc.malware_family && (
         <div className="text-xs text-gray-500 mt-1" title={ioc.rationale || undefined}>
@@ -325,21 +326,23 @@ function IOCAnalytics({ iocs, onExport }) {
         </div>
       )}
 
-      {/* Export Button */}
-      <button
-        onClick={onExport}
-        className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-cyber-accent/20 text-cyber-accent rounded hover:bg-cyber-accent/30 transition-colors text-sm"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-          />
-        </svg>
-        Export {totalIOCs} IOCs
-      </button>
+      {/* Export Button: signed in only */}
+      {onExport && (
+        <button
+          onClick={onExport}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-cyber-accent/20 text-cyber-accent rounded hover:bg-cyber-accent/30 transition-colors text-sm"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+            />
+          </svg>
+          Export {totalIOCs} IOCs
+        </button>
+      )}
     </div>
   )
 }
@@ -386,7 +389,7 @@ function handleExportIOCs(iocs, actorName) {
   document.body.removeChild(link)
 }
 
-export function CorrelationPanel({ actorId, actorName }) {
+export function CorrelationPanel({ actorId, actorName, publicView = false }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -398,7 +401,7 @@ export function CorrelationPanel({ actorId, actorName }) {
       setLoading(true)
       setError(null)
       try {
-        const result = await correlations.getActorCorrelations(actorId)
+        const result = await correlations.getActorCorrelations(actorId, { publicView })
         setData(result)
       } catch (err) {
         console.error('Error loading correlations:', err)
@@ -409,7 +412,7 @@ export function CorrelationPanel({ actorId, actorName }) {
     }
 
     loadCorrelations()
-  }, [actorId])
+  }, [actorId, publicView])
 
   if (loading) {
     return (
@@ -442,7 +445,8 @@ export function CorrelationPanel({ actorId, actorName }) {
   if (totalCorrelations === 0) {
     return (
       <div className="text-sm text-gray-500 text-center py-4">
-        No known TTPs, CVEs, or IOCs associated with {actorName || 'this actor'}
+        {publicView ? 'No known CVEs or IOCs' : 'No known TTPs, CVEs, or IOCs'} associated with{' '}
+        {actorName || 'this actor'}
       </div>
     )
   }
@@ -452,27 +456,29 @@ export function CorrelationPanel({ actorId, actorName }) {
       <h3 className="text-sm text-gray-400">Attack Profile</h3>
 
       {/* TTPs */}
-      <CorrelationSection
-        title="Techniques (TTPs)"
-        icon="🎯"
-        count={techniques.length}
-        defaultOpen={techniques.length > 0}
-      >
-        {techniques.length > 0 ? (
-          <div className="space-y-2">
-            {techniques.slice(0, 10).map((t, i) => (
-              <TechniqueItem key={t.technique_id || i} technique={t} />
-            ))}
-            {techniques.length > 10 && (
-              <div className="text-xs text-gray-500 text-center py-2">
-                +{techniques.length - 10} more techniques
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="text-xs text-gray-500">No known techniques</div>
-        )}
-      </CorrelationSection>
+      {!publicView && (
+        <CorrelationSection
+          title="Techniques (TTPs)"
+          icon="🎯"
+          count={techniques.length}
+          defaultOpen={techniques.length > 0}
+        >
+          {techniques.length > 0 ? (
+            <div className="space-y-2">
+              {techniques.slice(0, 10).map((t, i) => (
+                <TechniqueItem key={t.technique_id || i} technique={t} />
+              ))}
+              {techniques.length > 10 && (
+                <div className="text-xs text-gray-500 text-center py-2">
+                  +{techniques.length - 10} more techniques
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-xs text-gray-500">No known techniques</div>
+          )}
+        </CorrelationSection>
+      )}
 
       {/* Vulnerabilities */}
       <CorrelationSection
@@ -528,7 +534,10 @@ export function CorrelationPanel({ actorId, actorName }) {
         >
           <div className="space-y-4">
             {/* IOC Analytics */}
-            <IOCAnalytics iocs={iocs} onExport={() => handleExportIOCs(iocs, actorName)} />
+            <IOCAnalytics
+              iocs={iocs}
+              onExport={publicView ? null : () => handleExportIOCs(iocs, actorName)}
+            />
 
             {/* IOC List */}
             <div className="border-t border-gray-700 pt-3">
@@ -549,11 +558,18 @@ export function CorrelationPanel({ actorId, actorName }) {
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-4 gap-2 pt-2 border-t border-gray-700">
-        <div className="text-center">
-          <div className="text-lg font-bold text-white">{techniques.length}</div>
-          <div className="text-xs text-gray-500">TTPs</div>
-        </div>
+      <div
+        className={clsx(
+          'grid gap-2 pt-2 border-t border-gray-700',
+          publicView ? 'grid-cols-3' : 'grid-cols-4'
+        )}
+      >
+        {!publicView && (
+          <div className="text-center">
+            <div className="text-lg font-bold text-white">{techniques.length}</div>
+            <div className="text-xs text-gray-500">TTPs</div>
+          </div>
+        )}
         <div className="text-center">
           <div className="text-lg font-bold text-white">{vulnerabilities.length}</div>
           <div className="text-xs text-gray-500">CVEs</div>

@@ -15,10 +15,10 @@ import { supabase } from '../../lib/supabase'
 
 // Color palette for actors
 const ACTOR_COLORS = [
-  '#00ff88', // cyber accent
-  '#ff6b35', // warning
-  '#00b4d8', // info
-  '#ff3366', // critical
+  'var(--accent)',
+  'var(--warn)',
+  'var(--info)',
+  'var(--crit)',
   '#a855f7', // purple
   '#eab308', // yellow
   '#14b8a6', // teal
@@ -205,7 +205,7 @@ export function ActorTrajectoryMini({ actorId, days = 14, height = 80 }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
-        <Line type="monotone" dataKey="value" stroke="#00ff88" strokeWidth={2} dot={false} />
+        <Line type="monotone" dataKey="value" stroke="var(--accent)" strokeWidth={2} dot={false} />
         <Tooltip
           contentStyle={{
             backgroundColor: '#1f2937',

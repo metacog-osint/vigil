@@ -82,6 +82,7 @@ export default function TrendAnalysis() {
       </div>
 
       {/* Top Row - Key Metrics */}
+      <h2 className="sr-only">The last 7 days</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <WeekComparisonCard data={weekComparison} loading={loading} />
         <ChangeSummaryCard data={changeSummary} loading={loading} />
@@ -89,13 +90,13 @@ export default function TrendAnalysis() {
 
       {/* Activity Over Time */}
       <div className="cyber-card p-6 mb-6">
-        <h3 className="text-sm text-gray-400 mb-4">Incident Activity ({timeRange} days)</h3>
+        <h2 className="text-sm text-gray-400 mb-4">Incident Activity ({timeRange} days)</h2>
         <ActivityTrendChart data={dailyActivity} loading={loading} />
       </div>
 
       {/* Sector Trends */}
       <div className="cyber-card p-6">
-        <h3 className="text-sm text-gray-400 mb-4">Sector Targeting Trends</h3>
+        <h2 className="text-sm text-gray-400 mb-4">Sector Targeting Trends</h2>
         <p className="text-xs text-gray-500 mb-4">
           Weekly incident counts by sector (top 6 sectors shown)
         </p>
@@ -104,7 +105,7 @@ export default function TrendAnalysis() {
 
       {/* Actor Trajectory */}
       <div className="cyber-card p-6 mb-6">
-        <h3 className="text-sm text-gray-400 mb-4">Actor Trajectory Comparison</h3>
+        <h2 className="text-sm text-gray-400 mb-4">Actor Trajectory Comparison</h2>
         <p className="text-xs text-gray-500 mb-4">
           Select up to 5 actors to compare their activity over time
         </p>
@@ -121,7 +122,7 @@ export default function TrendAnalysis() {
       {/* Sector Breakdown Table */}
       {sectorTrends?.sectors?.length > 0 && (
         <div className="cyber-card p-6 mt-6">
-          <h3 className="text-sm text-gray-400 mb-4">Sector Distribution</h3>
+          <h2 className="text-sm text-gray-400 mb-4">Sector Distribution</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {sectorTrends.sectors.slice(0, 12).map((sector) => {
               const total = Object.entries(sectorTrends.data)
@@ -152,7 +153,7 @@ export default function TrendAnalysis() {
 
       {/* Kill Chain Analysis */}
       <div className="cyber-card p-6 mt-6">
-        <h3 className="text-sm text-gray-400 mb-4">Attack Kill Chain Activity</h3>
+        <h2 className="text-sm text-gray-400 mb-4">Attack Kill Chain Activity</h2>
         <p className="text-xs text-gray-500 mb-4">
           MITRE ATT&CK tactics mapped to Lockheed Martin Kill Chain phases
         </p>
@@ -164,7 +165,7 @@ export default function TrendAnalysis() {
 
       {/* Actor Relationship Graph */}
       <div className="cyber-card p-6 mt-6">
-        <h3 className="text-sm text-gray-400 mb-4">Actor Relationships</h3>
+        <h2 className="text-sm text-gray-400 mb-4">Actor Relationships</h2>
         <p className="text-xs text-gray-500 mb-4">
           Network visualization of threat actor connections based on shared TTPs, sectors, and
           infrastructure

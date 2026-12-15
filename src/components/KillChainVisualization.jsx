@@ -193,7 +193,12 @@ export default function KillChainVisualization({
     <div className="space-y-4">
       {/* Chain Visualization. Seven phases at 80 px or more don't fit a phone, so the
           row scrolls on its own; p-0.5 leaves room for the selected phase's ring. */}
-      <div className="flex items-center gap-1 overflow-x-auto p-0.5">
+      <div
+        className="flex items-center gap-1 overflow-x-auto p-0.5"
+        tabIndex={0}
+        role="group"
+        aria-label="Kill chain phases"
+      >
         {KILL_CHAIN_PHASES.map((phase, index) => {
           const data = techniqueData[phase.id]
           const isSelected = selectedPhase?.id === phase.id
@@ -215,18 +220,23 @@ export default function KillChainVisualization({
                 <div
                   className="relative py-3 px-4 text-center"
                   style={{
-                    backgroundColor: phase.color,
-                    opacity: getOpacity(data?.intensity || 0),
+                    // The fill fades with activity; the labels on it do not
+                    backgroundColor: `color-mix(in srgb, ${phase.color} ${Math.round(
+                      getOpacity(data?.intensity || 0) * 100
+                    )}%, transparent)`,
                     clipPath:
                       index === KILL_CHAIN_PHASES.length - 1
                         ? 'polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%, 5% 50%)'
                         : 'polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%, 5% 50%)',
                   }}
                 >
-                  <div className="text-white text-xs font-medium whitespace-nowrap">
-                    {phase.shortName}
+                  {/* A label on its own panel colour, so it reads whatever the phase's fill */}
+                  <div className="text-xs font-medium whitespace-nowrap">
+                    <span className="bg-gray-900 text-white px-1 rounded">{phase.shortName}</span>
                   </div>
-                  <div className="text-white/80 text-xs mt-0.5">{data?.count || 0}</div>
+                  <div className="text-xs mt-0.5">
+                    <span className="bg-gray-900 text-white px-1 rounded">{data?.count || 0}</span>
+                  </div>
                 </div>
 
                 {/* Activity indicator */}

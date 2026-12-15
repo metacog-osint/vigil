@@ -8,6 +8,21 @@ import NotificationBell from './NotificationBell'
 import WhatsNewBadge from './common/WhatsNewBadge'
 import FocusModeToggle from './common/FocusModeToggle'
 import QuickIOCInput from './common/QuickIOCInput'
+import { useTheme } from '../hooks/useTheme'
+
+/** Light or dark, beside the Time button: the reader's system setting until they choose. */
+function ThemeButton() {
+  const { isDark, toggle } = useTheme()
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      className="hidden sm:inline-flex items-center min-h-[24px] px-2 text-sm text-gray-400 hover:text-white"
+    >
+      {isDark ? 'Light theme' : 'Dark theme'}
+    </button>
+  )
+}
 
 export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
   const [showUserMenu, setShowUserMenu] = useState(false)
@@ -154,8 +169,10 @@ export default function Header({ onMenuClick, onSearchClick, user, isOnline }) {
           <WhatsNewBadge />
         </div>
 
-        {/* Notifications */}
         <TimeSettingsButton />
+        <ThemeButton />
+
+        {/* Notifications */}
         <NotificationBell userId={user?.id || 'anonymous'} />
 
         {/* User menu */}

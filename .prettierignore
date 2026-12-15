@@ -1,0 +1,2 @@
+# Written by scripts/build-palette.mjs; a test compares it with the generator byte for byte
+src/styles/tic-palette.css

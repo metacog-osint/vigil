@@ -7,6 +7,7 @@ import {
   threatActors,
   subscribeToTable,
   incidents,
+  publicClaims,
   savedSearches,
   orgProfile,
   relevance,
@@ -14,11 +15,15 @@ import {
 import { PAGE_SIZE, getTypeConfig } from './ActorConstants'
 import { useDemo } from '../../contexts/DemoContext'
 import useDemoData from '../../hooks/useDemoData'
+import { useSignedIn } from '../../hooks/useSignedIn'
+import { publicActor } from '../../lib/publicActor'
+import { defang } from '../../lib/defang'
 
 export function useActorData(filters) {
   const { search, sectorFilter, trendFilter, typeFilter, statusFilter, originCountryFilter } =
     filters
   const { isDemoMode } = useDemo()
+  const signedIn = useSignedIn()
   const demoData = useDemoData()
 
   const [actors, setActors] = useState([])
@@ -100,10 +105,11 @@ export function useActorData(filters) {
 
         if (error) throw error
 
+        const rows = signedIn ? data || [] : (data || []).map(publicActor)
         if (reset) {
-          setActors(data || [])
+          setActors(rows)
         } else {
-          setActors((prev) => [...prev, ...(data || [])])
+          setActors((prev) => [...prev, ...rows])
         }
         setTotalCount(count || 0)
       } catch (error) {
@@ -123,7 +129,7 @@ export function useActorData(filters) {
     // separate defects. The page count lives in a ref instead, so loadActors
     // changes only when a filter does, and the effect's dependency list means
     // exactly what it used to mean.
-    [search, sectorFilter, trendFilter, typeFilter, statusFilter, originCountryFilter]
+    [search, sectorFilter, trendFilter, typeFilter, statusFilter, originCountryFilter, signedIn]
   )
 
   // Load trend summary
@@ -152,6 +158,8 @@ export function useActorData(filters) {
 
     loadActors(true)
     loadTrendSummary()
+    // The risk score and live updates belong to an account.
+    if (!signedIn) return
     loadOrgProfile()
 
     // Subscribe to real-time updates
@@ -168,7 +176,7 @@ export function useActorData(filters) {
     // loadActors carries the filters in its own dependency list, so naming the
     // three callbacks here is equivalent to the filter list this used to hold -
     // and now the rule can check it rather than being switched off.
-  }, [isDemoMode, loadActors, loadTrendSummary, loadOrgProfile])
+  }, [isDemoMode, signedIn, loadActors, loadTrendSummary, loadOrgProfile])
 
   // Calculate risk scores when org profile or actors change
   useEffect(() => {
@@ -261,6 +269,7 @@ export function useActorSort(actors, riskScores) {
 
 export function useActorIncidents(selectedActor) {
   const { isDemoMode } = useDemo()
+  const signedIn = useSignedIn()
   const demoData = useDemoData()
   const [actorIncidents, setActorIncidents] = useState([])
 
@@ -278,13 +287,26 @@ export function useActorIncidents(selectedActor) {
       }
 
       try {
+        if (!signedIn) {
+          const { data } = await publicClaims.forActor(actorId)
+          setActorIncidents(
+            (data || []).map((claim) => ({
+              id: claim.id,
+              victim_name: claim.victim,
+              victim_sector: claim.sector,
+              victim_country: claim.country,
+              discovered_date: claim.date,
+            }))
+          )
+          return
+        }
         const { data } = await incidents.getRecent({ actor_id: actorId, limit: 20, days: 365 })
         setActorIncidents(data || [])
       } catch (error) {
         console.error('Error loading actor incidents:', error)
       }
     },
-    [isDemoMode, demoData]
+    [isDemoMode, demoData, signedIn]
   )
 
   useEffect(() => {
@@ -299,7 +321,7 @@ export function useActorIncidents(selectedActor) {
   const timelineEvents = actorIncidents.map((incident) => ({
     id: incident.id,
     type: 'incident',
-    title: incident.victim_name || 'Unknown Victim',
+    title: defang(incident.victim_name) || 'Unknown Victim',
     description: `${incident.victim_sector || 'Unknown sector'} - ${incident.status || 'claimed'}`,
     date: incident.discovered_date,
     tags: [incident.victim_country].filter(Boolean),
@@ -310,6 +332,7 @@ export function useActorIncidents(selectedActor) {
 
 export function useRelatedActors(selectedActor) {
   const { isDemoMode } = useDemo()
+  const signedIn = useSignedIn()
   const demoData = useDemoData()
   const [relatedActors, setRelatedActors] = useState([])
 
@@ -325,7 +348,7 @@ export function useRelatedActors(selectedActor) {
       } else {
         try {
           const { data } = await threatActors.getAll({ limit: 100 })
-          allActors = data
+          allActors = signedIn ? data : data?.map(publicActor)
         } catch (error) {
           console.error('Error loading related actors:', error)
           return
@@ -353,7 +376,7 @@ export function useRelatedActors(selectedActor) {
 
       setRelatedActors(related)
     },
-    [isDemoMode, demoData]
+    [isDemoMode, demoData, signedIn]
   )
 
   useEffect(() => {
@@ -368,13 +391,14 @@ export function useRelatedActors(selectedActor) {
 }
 
 export function useSavedFilters(_applyFilter) {
+  const signedIn = useSignedIn()
   const [savedFiltersOpen, setSavedFiltersOpen] = useState(false)
   const [savedFiltersList, setSavedFiltersList] = useState([])
   const [saveFilterName, setSaveFilterName] = useState('')
 
   useEffect(() => {
-    loadSavedFilters()
-  }, [])
+    if (signedIn) loadSavedFilters()
+  }, [signedIn])
 
   async function loadSavedFilters() {
     try {
