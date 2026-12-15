@@ -5,7 +5,7 @@ import { useState, useEffect, lazy, Suspense } from 'react'
 import Dashboard from './pages/Dashboard'
 
 // Public pages (for unauthenticated users)
-const Landing = lazy(() => import('./pages/Landing'))
+const Home = lazy(() => import('./pages/open/Home'))
 const Auth = lazy(() => import('./pages/Auth'))
 const Terms = lazy(() => import('./pages/Terms'))
 const Privacy = lazy(() => import('./pages/Privacy'))
@@ -65,7 +65,8 @@ import PersonalizationWizard, { usePersonalizationWizard } from './components/Pe
 import TermsUpdateModal from './components/TermsUpdateModal'
 import SessionWarningModal from './components/SessionWarningModal'
 import SiteFooter from './components/common/SiteFooter'
-import PublicNav from './components/PublicNav'
+import SiteHeader from './components/site/SiteHeader'
+import PublicFooter from './components/site/PublicFooter'
 
 // Hooks
 import { useAuth } from './hooks/useAuth'
@@ -83,8 +84,6 @@ import { FocusModeProvider } from './hooks/useFocusMode'
 import { DemoProvider, useDemo } from './contexts/DemoContext'
 import { DemoBanner } from './components/demo'
 import DemoWatermark from './components/demo/DemoWatermark'
-import LastCollected from './components/common/LastCollected'
-import TimeSettingsButton from './components/common/TimeSettingsButton'
 import { isAppSection } from './lib/appSections'
 import { publicTitle } from './lib/routeTitles'
 
@@ -118,18 +117,14 @@ function PublicFallback() {
 }
 
 /**
- * A section open without an account: the section links, then the page in a
- * <main> the skip link reaches. Watch, save and export are left out by the
- * pages themselves (useSignedIn).
+ * A page open without an account, in the suite layout's <main> (the skip link's target). Watch, save
+ * and export are left out by the pages themselves (useSignedIn).
  */
 function OpenSection({ children }) {
   return (
-    <>
-      <PublicNav />
-      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 p-4 lg:p-6">
-        <Suspense fallback={<PageLoader />}>{children}</Suspense>
-      </main>
-    </>
+    <main id="main-content" tabIndex={-1} className="wrap skip-target">
+      <Suspense fallback={<PageLoader />}>{children}</Suspense>
+    </main>
   )
 }
 
@@ -154,93 +149,95 @@ function PublicLayout() {
 
   return (
     <ErrorBoundary name="PublicLayout" title="Application Error">
-      <Suspense fallback={<AuthLoader />}>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/login" element={<Navigate to="/auth" replace />} />
-          <Route path="/register" element={<Navigate to="/auth?mode=register" replace />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route
-            path="/sources"
-            element={
-              <main id="main-content" tabIndex={-1}>
-                <Sources />
-              </main>
-            }
-          />
-          <Route
-            path="/coverage"
-            element={
-              <main id="main-content" tabIndex={-1}>
-                <Coverage />
-              </main>
-            }
-          />
-          <Route
-            path="/actors"
-            element={
-              <OpenSection>
-                <ThreatActors />
-              </OpenSection>
-            }
-          />
-          <Route
-            path="/actors/:actorKey"
-            element={
-              <OpenSection>
-                <ThreatActors />
-              </OpenSection>
-            }
-          />
-          <Route
-            path="/events"
-            element={
-              <OpenSection>
-                <OpenClaims />
-              </OpenSection>
-            }
-          />
-          <Route path="/incidents" element={<Navigate to="/events?view=ransomware" replace />} />
-          <Route path="/ransomware" element={<Navigate to="/events?view=ransomware" replace />} />
-          <Route
-            path="/vulnerabilities"
-            element={
-              <OpenSection>
-                <Vulnerabilities />
-              </OpenSection>
-            }
-          />
-          <Route
-            path="/iocs"
-            element={
-              <OpenSection>
-                <IOCs />
-              </OpenSection>
-            }
-          />
-          <Route
-            path="/trends"
-            element={
-              <OpenSection>
-                <OpenTrends />
-              </OpenSection>
-            }
-          />
-          {/* A signed-in section goes to landing; any other address says so (ideas#300) */}
-          <Route path="*" element={<PublicFallback />} />
-        </Routes>
-      </Suspense>
-      <section
-        aria-label="Collection time and time settings"
-        className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-800 bg-gray-950 px-4 py-2 text-xs text-gray-400"
-      >
-        <LastCollected />
-        <TimeSettingsButton />
-      </section>
-      {/* Data credits the sources' licences require, on every page */}
-      <SiteFooter />
+      <div className="vg">
+        <SiteHeader />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <OpenSection>
+                  <Home />
+                </OpenSection>
+              }
+            />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/login" element={<Navigate to="/auth" replace />} />
+            <Route path="/register" element={<Navigate to="/auth?mode=register" replace />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route
+              path="/sources"
+              element={
+                <OpenSection>
+                  <Sources />
+                </OpenSection>
+              }
+            />
+            <Route
+              path="/coverage"
+              element={
+                <OpenSection>
+                  <Coverage />
+                </OpenSection>
+              }
+            />
+            <Route
+              path="/actors"
+              element={
+                <OpenSection>
+                  <ThreatActors />
+                </OpenSection>
+              }
+            />
+            <Route
+              path="/actors/:actorKey"
+              element={
+                <OpenSection>
+                  <ThreatActors />
+                </OpenSection>
+              }
+            />
+            <Route
+              path="/events"
+              element={
+                <OpenSection>
+                  <OpenClaims />
+                </OpenSection>
+              }
+            />
+            <Route path="/incidents" element={<Navigate to="/events?view=ransomware" replace />} />
+            <Route path="/ransomware" element={<Navigate to="/events?view=ransomware" replace />} />
+            <Route
+              path="/vulnerabilities"
+              element={
+                <OpenSection>
+                  <Vulnerabilities />
+                </OpenSection>
+              }
+            />
+            <Route
+              path="/iocs"
+              element={
+                <OpenSection>
+                  <IOCs />
+                </OpenSection>
+              }
+            />
+            <Route
+              path="/trends"
+              element={
+                <OpenSection>
+                  <OpenTrends />
+                </OpenSection>
+              }
+            />
+            {/* A signed-in section goes to landing; any other address says so (ideas#300) */}
+            <Route path="*" element={<PublicFallback />} />
+          </Routes>
+        </Suspense>
+        <PublicFooter />
+      </div>
     </ErrorBoundary>
   )
 }

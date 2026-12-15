@@ -4,7 +4,7 @@
  * an account.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { DemoProvider } from '../../contexts/DemoContext'
 
@@ -38,6 +38,9 @@ const api = vi.hoisted(() => ({
       data: [{ id: 'c1', victim: 'hxxps://t.me/x', date: '2026-12-13', sector: null }],
     })),
     list: vi.fn(),
+    since: vi.fn(),
+    datesAndGroups: vi.fn(),
+    namesFor: vi.fn(async () => ({})),
     activeGroups: vi.fn(async () => [{ id: 'a1', name: 'Qilin', claims: 3 }]),
   },
   savedSearches: { getAll: vi.fn(async () => ({ data: [] })) },
@@ -55,6 +58,11 @@ const api = vi.hoisted(() => ({
     getRecent: vi.fn(async () => ({ data: [] })),
     getRecentlySeen: vi.fn(async () => ({ data: [] })),
     search: vi.fn(async () => ({ data: [] })),
+  },
+  publicHome: {
+    summary: vi.fn(async () => ({ day: '2026-12-13', claims: 2, groups: 2, top: null })),
+    surgeGroups: vi.fn(async () => []),
+    kevSince: vi.fn(async () => []),
   },
   PUBLIC_CLAIMS_PAGE: 50,
 }))
@@ -131,29 +139,35 @@ describe('open sections, signed out', () => {
     )
   })
 
-  it('claims list RansomLook rows with their group, and offer no export', async () => {
-    api.publicClaims.list.mockResolvedValue({
-      data: [
-        {
-          id: 'c1',
-          actorId: 'a1',
-          actor: 'Qilin',
-          victim: 'hxxp://abc[.]onion',
-          date: '2026-12-13',
-          sector: null,
-          country: null,
-        },
-      ],
-      count: 120,
-      error: null,
-    })
-    at('/events?view=ransomware&actor=a1', '/events', <Claims />)
+  it('claims list the week of RansomLook rows, filter on the page, and offer no export', async () => {
+    const claim = (id, actorId, actor, victim, date) => ({ id, actorId, actor, victim, date })
+    api.publicClaims.since.mockResolvedValue([
+      claim('c1', 'a1', 'Qilin', 'hxxp://abc[.]onion', '2026-12-13'),
+      claim('c2', 'a2', 'pear', 'Example Ltd', '2026-12-12'),
+    ])
+    const row = (date, actor) => ({ discovered_date: date, actor_id: actor })
+    api.publicClaims.datesAndGroups.mockResolvedValue([
+      row('2026-12-01', 'a1'),
+      row('2026-12-12', 'a2'),
+      row('2026-12-13', 'a1'),
+    ])
+    at('/events?view=ransomware', '/events', <Claims />)
 
     expect(await screen.findByText('hxxp://abc[.]onion')).toBeInTheDocument()
-    expect(api.publicClaims.list).toHaveBeenCalledWith({ search: '', actorId: 'a1', days: 7 })
-    expect(screen.getByText(/1 of 120 claims, last 7 days/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Qilin' })).toHaveAttribute('href', '/actors/a1')
-    expect(screen.getByRole('button', { name: 'Show 50 more' })).toBeInTheDocument()
+    expect(api.publicClaims.since).toHaveBeenCalledWith('2026-12-07')
+    expect(api.publicClaims.datesAndGroups).toHaveBeenCalledWith({
+      from: '2026-11-30',
+      to: '2026-12-14',
+    })
+    expect(screen.getByText('2 claims')).toBeInTheDocument()
+    expect(screen.getByText(/leak sites showed/).textContent).toMatch(
+      /2 victim claims.*against 1 in the 7 days before/
+    )
+    expect(screen.getAllByRole('link', { name: 'Qilin' })[0]).toHaveAttribute('href', '/actors/a1')
+
+    fireEvent.change(screen.getByLabelText('Find a victim'), { target: { value: 'example' } })
+    expect(screen.getByText('1 of 2 claims')).toBeInTheDocument()
+    expect(screen.queryByText('hxxp://abc[.]onion')).toBeNull()
     expect(screen.queryByText(/export/i, { selector: 'button' })).toBeNull()
   })
 })

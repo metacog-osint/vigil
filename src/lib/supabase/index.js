@@ -45,6 +45,7 @@ export { supabase, subscribeToTable } from './client'
 // Entity queries
 export { threatActors } from './threatActors'
 export { incidents } from './incidents'
+export { publicHome } from './publicHome'
 export { publicClaims, PUBLIC_CLAIMS_PAGE, PUBLIC_CLAIMS_SOURCE } from './publicClaims'
 export { iocs, detectIOCType } from './iocs'
 export { countries } from './countries'

@@ -132,7 +132,7 @@ export function WhatsNewBadge() {
               : 'text-gray-400 hover:text-gray-300 hover:bg-gray-800'
           }
         `}
-        aria-label={`${counts.total} new items since ${timeSince}`}
+        aria-label={`${counts.total > 99 ? '99+' : counts.total} new items since ${timeSince}`}
         aria-expanded={isOpen}
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

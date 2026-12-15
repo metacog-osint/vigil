@@ -52,14 +52,7 @@ export default function NotFound({ signedIn = false }) {
   if (signedIn) return <section className="max-w-2xl py-8">{body}</section>
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <header className="border-b border-gray-800">
-        <div className="max-w-4xl mx-auto px-6 py-6">
-          <Link to="/" className="text-2xl font-bold text-cyber-accent">
-            VIGIL
-          </Link>
-        </div>
-      </header>
+    <div>
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-6 py-12">
         {body}
       </main>

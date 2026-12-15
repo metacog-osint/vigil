@@ -137,7 +137,8 @@ export const iocs = {
     return supabase
       .from('iocs')
       .select('*')
-      .order('last_seen_at', { ascending: false, nullsFirst: false })
+      .not('last_seen_at', 'is', null)
+      .order('last_seen_at', { ascending: false })
       .limit(limit)
   },
 

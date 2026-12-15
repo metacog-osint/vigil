@@ -1,50 +1,143 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en" data-tic-layer="cyber">
   <head>
     <meta charset="UTF-8" />
+    <!-- The reader's saved light or dark theme, before the page paints -->
+    <script src="/vigil-theme.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vigil - Cyber Threat Intelligence</title>
-    <meta name="description" content="Ransomware leak-site claims, the groups that post them, exploited vulnerabilities and indicators of compromise, from public sources. Open to everyone; a claim is not a confirmed attack." />
+    <meta
+      name="description"
+      content="Ransomware leak-site claims, the groups that post them, exploited vulnerabilities and indicators of compromise, from public sources. Open to everyone; a claim is not a confirmed attack."
+    />
 
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#0a0f1a" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f151e" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Vigil" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="alternate" type="application/atom+xml" title="Vigil: new items and level changes" href="/api/feed?format=atom" />
-    <link rel="alternate" type="application/feed+json" title="Vigil: new items and level changes" href="/api/feed?format=jsonfeed" />
-    <link rel="alternate" type="application/atom+xml" title="Vigil: anomalies" href="/api/feed?format=atom&amp;view=anomalies" />
-    <link rel="alternate" type="application/feed+json" title="Vigil: anomalies" href="/api/feed?format=jsonfeed&amp;view=anomalies" />
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="Vigil: new items and level changes"
+      href="/api/feed?format=atom"
+    />
+    <link
+      rel="alternate"
+      type="application/feed+json"
+      title="Vigil: new items and level changes"
+      href="/api/feed?format=jsonfeed"
+    />
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="Vigil: anomalies"
+      href="/api/feed?format=atom&amp;view=anomalies"
+    />
+    <link
+      rel="alternate"
+      type="application/feed+json"
+      title="Vigil: anomalies"
+      href="/api/feed?format=jsonfeed&amp;view=anomalies"
+    />
   </head>
-  <body class="bg-cyber-darker text-gray-100">
+  <body>
     <!-- Skip link: first in <body>, so the house bar (tic-nav.js) mounts after it -->
-    <a href="#main-content" class="skip vigil-skip-link sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-cyber-accent focus:text-white focus:rounded-lg focus:outline-none">Skip to main content</a>
+    <a href="#main-content" class="skip vigil-skip-link">Skip to main content</a>
     <!-- Readable before the script runs, and for readers that do not run it. React replaces it. -->
     <div id="root">
-      <div style="max-width:48rem;margin:0 auto;padding:24px 16px;font:16px/1.6 system-ui,sans-serif;color:#e5e7eb">
-        <h1 style="font-size:1.6rem;margin:0 0 8px">Vigil: ransomware claims and exploited vulnerabilities</h1>
-        <p>Vigil is a threat-intelligence site from The Intelligence Company. It records the victims that ransomware and extortion groups name on their own leak sites, the groups that post them, the vulnerabilities CISA lists as exploited, and indicators of compromise from open feeds. These pages are open to everyone; an account adds watchlists, alerts and exports.</p>
-        <h2 style="font-size:1.15rem;margin:20px 0 4px">Sections</h2>
+      <div
+        style="
+          max-width: 48rem;
+          margin: 0 auto;
+          padding: 24px 16px;
+          font:
+            16px/1.6 system-ui,
+            sans-serif;
+          color: var(--ink);
+        "
+      >
+        <h1 style="font-size: 1.6rem; margin: 0 0 8px">
+          Vigil: ransomware claims and exploited vulnerabilities
+        </h1>
+        <p>
+          Vigil is a threat-intelligence site from The Intelligence Company. It records the victims
+          that ransomware and extortion groups name on their own leak sites, the groups that post
+          them, the vulnerabilities CISA lists as exploited, and indicators of compromise from open
+          feeds. These pages are open to everyone; an account adds watchlists, alerts and exports.
+        </p>
+        <h2 style="font-size: 1.15rem; margin: 20px 0 4px">Sections</h2>
         <ul>
-          <li><a href="/actors" style="color:#67e8f9">Groups</a>: ransomware, extortion and state-linked groups, with their claims this week against the week before.</li>
-          <li><a href="/events" style="color:#67e8f9">Claims</a>: leak-site claims as RansomLook recorded them, searchable by victim, group and period.</li>
-          <li><a href="/vulnerabilities" style="color:#67e8f9">Vulnerabilities</a>: CISA's Known Exploited Vulnerabilities catalog, with FIRST's EPSS score and vendors' own exploitation notes.</li>
-          <li><a href="/iocs" style="color:#67e8f9">Indicators</a>: search IP addresses, domains, URLs and file hashes.</li>
-          <li><a href="/trends" style="color:#67e8f9">Trends</a>: claims per day and week against week.</li>
+          <li>
+            <a href="/actors" style="color: var(--link)">Groups</a>: ransomware, extortion and
+            state-linked groups, with their claims this week against the week before.
+          </li>
+          <li>
+            <a href="/events" style="color: var(--link)">Claims</a>: leak-site claims as RansomLook
+            recorded them, searchable by victim, group and period.
+          </li>
+          <li>
+            <a href="/vulnerabilities" style="color: var(--link)">Vulnerabilities</a>: CISA's Known
+            Exploited Vulnerabilities catalog, with FIRST's EPSS score and vendors' own exploitation
+            notes.
+          </li>
+          <li>
+            <a href="/iocs" style="color: var(--link)">Indicators</a>: search IP addresses, domains,
+            URLs and file hashes.
+          </li>
+          <li>
+            <a href="/trends" style="color: var(--link)">Trends</a>: claims per day and week against
+            week.
+          </li>
         </ul>
-        <h2 style="font-size:1.15rem;margin:20px 0 4px">Sources</h2>
-        <p>Leak-site claims from RansomLook (CC BY 4.0), Ransomware.live (non-commercial use) and Ransomwatch; CISA's KEV catalog; FIRST's EPSS; indicators from abuse.ch (ThreatFox, URLhaus, MalwareBazaar); the US Treasury's OFAC sanctions list; MITRE ATT&amp;CK. Every source and its licence: <a href="/sources" style="color:#67e8f9">Sources</a>.</p>
-        <h2 style="font-size:1.15rem;margin:20px 0 4px">Limits</h2>
-        <p>A claim is the group's own statement, not a confirmed attack. Some victims are never posted, and some posts repeat or recycle old data, so counts are of posts, not of attacks. A group marked unusual is unusual against its own record, which is not a warning. Leak-site and onion addresses are shown defanged and never as links. What Vigil does not record: <a href="/coverage" style="color:#67e8f9">What Vigil does not cover</a>.</p>
-        <h2 style="font-size:1.15rem;margin:20px 0 4px">Feeds and code</h2>
-        <p>New items and level changes: <a href="/api/feed?format=atom" style="color:#67e8f9">Atom</a>, <a href="/api/feed?format=jsonfeed" style="color:#67e8f9">JSON Feed</a>. The latest day in one line: <a href="/api/summary" style="color:#67e8f9">summary</a>. <a href="https://github.com/metacog-osint/vigil" style="color:#67e8f9">Source code</a> (AGPL-3.0). <a href="/terms" style="color:#67e8f9">Terms</a>, <a href="/privacy" style="color:#67e8f9">Privacy</a>.</p>
+        <h2 style="font-size: 1.15rem; margin: 20px 0 4px">Sources</h2>
+        <p>
+          Leak-site claims from RansomLook (CC BY 4.0), Ransomware.live (non-commercial use) and
+          Ransomwatch; CISA's KEV catalog; FIRST's EPSS; indicators from abuse.ch (ThreatFox,
+          URLhaus, MalwareBazaar); the US Treasury's OFAC sanctions list; MITRE ATT&amp;CK. Every
+          source and its licence: <a href="/sources" style="color: var(--link)">Sources</a>.
+        </p>
+        <h2 style="font-size: 1.15rem; margin: 20px 0 4px">Limits</h2>
+        <p>
+          A claim is the group's own statement, not a confirmed attack. Some victims are never
+          posted, and some posts repeat or recycle old data, so counts are of posts, not of attacks.
+          A group marked unusual is unusual against its own record, which is not a warning.
+          Leak-site and onion addresses are shown defanged and never as links. What Vigil does not
+          record: <a href="/coverage" style="color: var(--link)">What Vigil does not cover</a>.
+        </p>
+        <h2 style="font-size: 1.15rem; margin: 20px 0 4px">Feeds and code</h2>
+        <p>
+          New items and level changes:
+          <a href="/api/feed?format=atom" style="color: var(--link)">Atom</a>,
+          <a href="/api/feed?format=jsonfeed" style="color: var(--link)">JSON Feed</a>. The latest
+          day in one line: <a href="/api/summary" style="color: var(--link)">summary</a>.
+          <a href="https://github.com/metacog-osint/vigil" style="color: var(--link)"
+            >Source code</a
+          >
+          (AGPL-3.0). <a href="/terms" style="color: var(--link)">Terms</a>,
+          <a href="/privacy" style="color: var(--link)">Privacy</a>.
+        </p>
       </div>
     </div>
-    <noscript><p style="padding:16px;font:16px/1.5 system-ui,sans-serif;color:#e5e7eb">Vigil needs JavaScript to show its pages. Public data feeds and the source code are linked from https://theintelligence.company/.</p></noscript>
+    <noscript
+      ><p
+        style="
+          padding: 16px;
+          font:
+            16px/1.5 system-ui,
+            sans-serif;
+        "
+      >
+        Vigil needs JavaScript to show its pages. Public data feeds and the source code are linked
+        from https://theintelligence.company/.
+      </p></noscript
+    >
+    <link rel="stylesheet" href="/tic-shell.css" />
     <link rel="stylesheet" href="/tic-time.css" />
     <script src="/tic-time.js"></script>
     <link rel="stylesheet" href="/tic-nav.css" />
