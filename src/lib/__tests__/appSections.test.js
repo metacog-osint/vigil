@@ -13,6 +13,7 @@ import { resolve } from 'node:path'
 import {
   APP_SECTIONS,
   EXACT_SECTIONS,
+  OPEN_SECTIONS,
   PUBLIC_SECTIONS,
   isAppSection,
   routeRewriteSources,
@@ -39,8 +40,8 @@ describe('APP_SECTIONS', () => {
   })
 
   it('matches on the first segment only', () => {
-    expect(isAppSection('/actors')).toBe(true)
-    expect(isAppSection('/actors/lockbit')).toBe(true)
+    expect(isAppSection('/techniques')).toBe(true)
+    expect(isAppSection('/review/reading')).toBe(true)
     expect(isAppSection('/no-such-page')).toBe(false)
     expect(isAppSection('/')).toBe(false)
     expect(isAppSection('')).toBe(false)
@@ -50,6 +51,31 @@ describe('APP_SECTIONS', () => {
     expect(read('src/pages/Auth.jsx')).toContain('/dashboard')
     expect(protectedSrc).toMatch(/path="\/dashboard" element=\{<Navigate to="\/" replace \/>\}/)
     expect(isAppSection('/dashboard')).toBe(true)
+  })
+})
+
+describe('OPEN_SECTIONS', () => {
+  it('are signed-in sections too, and open without an account', () => {
+    for (const section of OPEN_SECTIONS) {
+      expect(APP_SECTIONS.has(section), section).toBe(true)
+      expect(PUBLIC_SECTIONS.has(section), section).toBe(true)
+    }
+    expect([...OPEN_SECTIONS].sort()).toEqual([
+      'actors',
+      'events',
+      'incidents',
+      'iocs',
+      'ransomware',
+      'trends',
+      'vulnerabilities',
+    ])
+  })
+
+  it('do not send a visitor to the landing page', () => {
+    expect(isAppSection('/actors')).toBe(false)
+    expect(isAppSection('/actors/lockbit')).toBe(false)
+    expect(isAppSection('/events')).toBe(false)
+    expect(isAppSection('/watchlists')).toBe(true)
   })
 })
 
@@ -135,6 +161,28 @@ describe('the 404 page', () => {
 
   it('loads its files from the site root, so it works at any depth', () => {
     const html = read('index.html')
-    for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) expect(m[1]).toMatch(/^(\/|#)/)
+    const files = [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)]
+    expect(files.length).toBeGreaterThan(5)
+    for (const m of files) expect(m[1]).toMatch(/^(\/|#)/)
+  })
+
+  it('carries readable text in the page, before any script runs', () => {
+    const doc = new DOMParser().parseFromString(read('index.html'), 'text/html')
+    const root = doc.getElementById('root')
+    expect(root.querySelector('h1').textContent).toMatch(/Vigil/)
+    const text = root.textContent.replace(/\s+/g, ' ')
+    expect(text).toMatch(/not a confirmed attack/)
+    expect(text).toMatch(/RansomLook \(CC BY 4\.0\)/)
+    const links = [...root.querySelectorAll('a')].map((a) => a.getAttribute('href'))
+    for (const path of [
+      '/actors',
+      '/events',
+      '/vulnerabilities',
+      '/iocs',
+      '/trends',
+      '/sources',
+      '/coverage',
+    ])
+      expect(links).toContain(path)
   })
 })

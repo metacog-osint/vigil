@@ -2,7 +2,7 @@
  * IOC Search Content - used within the unified IOCs page
  * Supports demo mode with mock data
  */
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { iocs } from '../../lib/supabase'
 import { formatDistanceToNow } from 'date-fns'
 import {
@@ -16,6 +16,7 @@ import {
 import { useDemo } from '../../contexts/DemoContext'
 import useDemoData from '../../hooks/useDemoData'
 import { FoldWindow } from '../../components/common'
+import { defang, defangOnion, isOnion } from '../../lib/defang'
 
 const IOC_TYPES = [
   { key: '', label: 'All Types' },
@@ -26,11 +27,15 @@ const IOC_TYPES = [
   { key: 'url', label: 'URL' },
 ]
 
-export default function IOCSearchContent() {
+/**
+ * `publicView`: without an account there is no export, and the recent list is
+ * the indicators seen most recently, a query anonymous requests can finish.
+ */
+export default function IOCSearchContent({ initialQuery = '', publicView = false }) {
   const { isDemoMode } = useDemo()
   const demoData = useDemoData()
 
-  const [searchValue, setSearchValue] = useState('')
+  const [searchValue, setSearchValue] = useState(initialQuery)
   const [typeFilter, setTypeFilter] = useState('')
   const [countryFilter, setCountryFilter] = useState('')
   const [results, setResults] = useState([])
@@ -39,7 +44,7 @@ export default function IOCSearchContent() {
   const [searched, setSearched] = useState(false)
 
   async function handleSearch(e) {
-    e.preventDefault()
+    e?.preventDefault()
     // Either a value or a country is enough to search on.
     if (!searchValue.trim() && !countryFilter.trim()) return
 
@@ -94,17 +99,23 @@ export default function IOCSearchContent() {
     }
 
     try {
-      const { data, error } = await iocs.getRecent(50)
+      const { data, error } = publicView ? await iocs.getRecentlySeen(50) : await iocs.getRecent(50)
       if (error) throw error
       setRecentIOCs(data || [])
     } catch (error) {
       console.error('Error loading recent IOCs:', error)
     }
-  }, [isDemoMode, demoData.iocs])
+  }, [isDemoMode, demoData.iocs, publicView])
 
   useEffect(() => {
     loadRecentIOCs()
   }, [loadRecentIOCs])
+
+  // A value passed in from another page is searched once, on arrival.
+  const initialSearch = useRef(handleSearch)
+  useEffect(() => {
+    if (initialQuery) initialSearch.current()
+  }, [initialQuery])
 
   const getTypeBadge = (type) => {
     switch (type) {
@@ -208,13 +219,19 @@ export default function IOCSearchContent() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-white">
-            {searched ? `Search Results (${results.length})` : `Recent IOCs (${recentIOCs.length})`}
+            {searched
+              ? `Search Results (${results.length})`
+              : publicView
+                ? `Recently Seen IOCs (${recentIOCs.length})`
+                : `Recent IOCs (${recentIOCs.length})`}
           </h2>
-          <ExportButton
-            data={displayList}
-            entityType="iocs"
-            filename={searched ? 'vigil-ioc-search-results' : 'vigil-recent-iocs'}
-          />
+          {!publicView && (
+            <ExportButton
+              data={displayList}
+              entityType="iocs"
+              filename={searched ? 'vigil-ioc-search-results' : 'vigil-recent-iocs'}
+            />
+          )}
         </div>
 
         {loading ? (
@@ -235,7 +252,9 @@ export default function IOCSearchContent() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="font-mono text-sm text-white break-all">{ioc.value}</div>
+                      <div className="font-mono text-sm text-white break-all">
+                        {defangOnion(ioc.value)}
+                      </div>
                       <div className="flex items-center gap-3 mt-1 text-xs text-gray-400">
                         {ioc.malware_family && (
                           <span className="text-orange-400">{ioc.malware_family}</span>
@@ -343,7 +362,13 @@ export default function IOCSearchContent() {
                         VirusTotal →
                       </a>
                     )}
-                    {ioc.source_url && (
+                    {/* An onion address is text, never a link */}
+                    {ioc.source_url && isOnion(ioc.source_url) && (
+                      <span className="text-xs text-gray-400 ml-auto break-all">
+                        Source: {ioc.source}, {defang(ioc.source_url)}
+                      </span>
+                    )}
+                    {ioc.source_url && !isOnion(ioc.source_url) && (
                       <a
                         href={ioc.source_url}
                         target="_blank"

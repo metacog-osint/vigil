@@ -12,6 +12,9 @@ const Privacy = lazy(() => import('./pages/Privacy'))
 const Sources = lazy(() => import('./pages/Sources'))
 const Coverage = lazy(() => import('./pages/Coverage'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+// Open sections: the claims and trends pages read only what may be shown without an account
+const OpenClaims = lazy(() => import('./pages/open/Claims'))
+const OpenTrends = lazy(() => import('./pages/open/Trends'))
 
 // Lazy loaded pages - code split for smaller initial bundle
 const Activity = lazy(() => import('./pages/Activity'))
@@ -62,6 +65,7 @@ import PersonalizationWizard, { usePersonalizationWizard } from './components/Pe
 import TermsUpdateModal from './components/TermsUpdateModal'
 import SessionWarningModal from './components/SessionWarningModal'
 import SiteFooter from './components/common/SiteFooter'
+import PublicNav from './components/PublicNav'
 
 // Hooks
 import { useAuth } from './hooks/useAuth'
@@ -82,6 +86,7 @@ import DemoWatermark from './components/demo/DemoWatermark'
 import LastCollected from './components/common/LastCollected'
 import TimeSettingsButton from './components/common/TimeSettingsButton'
 import { isAppSection } from './lib/appSections'
+import { publicTitle } from './lib/routeTitles'
 
 // Loading fallback for lazy routes
 function PageLoader() {
@@ -107,17 +112,25 @@ function AuthLoader() {
   )
 }
 
-const PUBLIC_TITLES = {
-  '/': 'Vigil: threat intelligence',
-  '/auth': 'Sign in | Vigil',
-  '/terms': 'Terms | Vigil',
-  '/privacy': 'Privacy | Vigil',
-  '/sources': 'Sources | Vigil',
-}
-
 function PublicFallback() {
   const { pathname } = useLocation()
   return isAppSection(pathname) ? <Navigate to="/" replace /> : <NotFound />
+}
+
+/**
+ * A section open without an account: the section links, then the page in a
+ * <main> the skip link reaches. Watch, save and export are left out by the
+ * pages themselves (useSignedIn).
+ */
+function OpenSection({ children }) {
+  return (
+    <>
+      <PublicNav />
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 p-4 lg:p-6">
+        <Suspense fallback={<PageLoader />}>{children}</Suspense>
+      </main>
+    </>
+  )
 }
 
 function skipToMain(event) {
@@ -135,7 +148,7 @@ function PublicLayout() {
   // Other addresses are left alone: the Not found page sets its own title.
   useEffect(() => {
     const registering = pathname === '/auth' && search.includes('mode=register')
-    const title = registering ? 'Create account | Vigil' : PUBLIC_TITLES[pathname]
+    const title = registering ? 'Create account | Vigil' : publicTitle(pathname)
     if (title) document.title = title
   }, [pathname, search])
 
@@ -163,6 +176,56 @@ function PublicLayout() {
               <main id="main-content" tabIndex={-1}>
                 <Coverage />
               </main>
+            }
+          />
+          <Route
+            path="/actors"
+            element={
+              <OpenSection>
+                <ThreatActors />
+              </OpenSection>
+            }
+          />
+          <Route
+            path="/actors/:actorKey"
+            element={
+              <OpenSection>
+                <ThreatActors />
+              </OpenSection>
+            }
+          />
+          <Route
+            path="/events"
+            element={
+              <OpenSection>
+                <OpenClaims />
+              </OpenSection>
+            }
+          />
+          <Route path="/incidents" element={<Navigate to="/events?view=ransomware" replace />} />
+          <Route path="/ransomware" element={<Navigate to="/events?view=ransomware" replace />} />
+          <Route
+            path="/vulnerabilities"
+            element={
+              <OpenSection>
+                <Vulnerabilities />
+              </OpenSection>
+            }
+          />
+          <Route
+            path="/iocs"
+            element={
+              <OpenSection>
+                <IOCs />
+              </OpenSection>
+            }
+          />
+          <Route
+            path="/trends"
+            element={
+              <OpenSection>
+                <OpenTrends />
+              </OpenSection>
             }
           />
           {/* A signed-in section goes to landing; any other address says so (ideas#300) */}

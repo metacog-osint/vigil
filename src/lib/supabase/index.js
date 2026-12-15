@@ -8,6 +8,7 @@
  * - client.js: Supabase client, subscribeToTable
  * - threatActors.js: Threat actor queries
  * - incidents.js: Incident queries
+ * - publicClaims.js: RansomLook claims for pages open without an account
  * - iocs.js: IOC queries with enrichment
  * - vulnerabilities.js: CVE/KEV management
  * - techniques.js: MITRE ATT&CK queries
@@ -44,6 +45,7 @@ export { supabase, subscribeToTable } from './client'
 // Entity queries
 export { threatActors } from './threatActors'
 export { incidents } from './incidents'
+export { publicClaims, PUBLIC_CLAIMS_PAGE, PUBLIC_CLAIMS_SOURCE } from './publicClaims'
 export { iocs, detectIOCType } from './iocs'
 export { countries } from './countries'
 export { sourceLicences } from './sourceLicences'

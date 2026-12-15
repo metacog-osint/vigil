@@ -52,6 +52,31 @@ export const ROUTE_TITLES = {
   '/geographic-analysis': 'Geographic analysis',
 }
 
+/** Titles of the pages a visitor without an account sees. */
+export const PUBLIC_TITLES = {
+  '/': 'Vigil: threat intelligence',
+  '/auth': 'Sign in | Vigil',
+  '/terms': 'Terms | Vigil',
+  '/privacy': 'Privacy | Vigil',
+  '/sources': 'Sources | Vigil',
+  '/coverage': 'What Vigil does not cover | Vigil',
+  '/actors': 'Groups | Vigil',
+  '/events': 'Claims | Vigil',
+  '/vulnerabilities': 'Vulnerabilities | Vigil',
+  '/iocs': 'Indicators | Vigil',
+  '/trends': 'Trends | Vigil',
+}
+
+/**
+ * Titles for the pages open without an account (PublicLayout). A group's page
+ * shares the Groups title; any other path returns null and keeps its title.
+ */
+export function publicTitle(pathname) {
+  return (
+    PUBLIC_TITLES[pathname] ?? (pathname.startsWith('/actors/') ? PUBLIC_TITLES['/actors'] : null)
+  )
+}
+
 /** The full title for a path, or null when the path has no entry. */
 export function titleForPath(pathname) {
   const clean = (pathname || '/').replace(/\/+$/, '') || '/'

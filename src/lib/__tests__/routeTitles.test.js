@@ -27,3 +27,12 @@ describe('titleForPath', () => {
     for (const p of paths) expect(ROUTE_TITLES, p).toHaveProperty([p])
   })
 })
+
+describe('publicTitle', () => {
+  it('names the open sections, and a group page as Groups', async () => {
+    const { publicTitle } = await import('../routeTitles')
+    expect(publicTitle('/events')).toBe('Claims | Vigil')
+    expect(publicTitle('/actors/qilin')).toBe('Groups | Vigil')
+    expect(publicTitle('/no-such-page')).toBeNull()
+  })
+})

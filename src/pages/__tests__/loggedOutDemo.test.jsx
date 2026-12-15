@@ -39,6 +39,7 @@ function landing() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/auth" element={<div>sign-in page</div>} />
+          <Route path="/actors" element={<div>groups page</div>} />
         </Routes>
       </DemoProvider>
     </MemoryRouter>
@@ -48,10 +49,10 @@ function landing() {
 describe('logged-out visitors and sample data', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('a nav item opens sign-in and does not enter the demo', async () => {
+  it('a nav item opens its open section and does not enter the demo', async () => {
     landing()
-    fireEvent.click(screen.getByRole('button', { name: /Threat Actors/ }))
-    await screen.findByText('sign-in page')
+    fireEvent.click(screen.getByRole('link', { name: /Threat Actors/ }))
+    await screen.findByText('groups page')
     expect(screen.getByTestId('demo').textContent).toBe('false')
   })
 

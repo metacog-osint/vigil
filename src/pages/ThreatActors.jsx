@@ -7,6 +7,8 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { watchlists, threatActors, countries } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
+import { useSignedIn } from '../hooks/useSignedIn'
+import { publicActor } from '../lib/publicActor'
 import { CountryFilter, CountryCoverageNote } from '../components/common'
 import { Tooltip, FIELD_TOOLTIPS } from '../components/Tooltip'
 import { SECTORS } from '../lib/constants'
@@ -25,6 +27,7 @@ import ActorTableView from './actors/ActorTableView'
 
 export default function ThreatActors() {
   const { user } = useAuth()
+  const signedIn = useSignedIn()
   // Filter state
   const [search, setSearch] = useState('')
   const [sectorFilter, setSectorFilter] = useState('')
@@ -128,7 +131,7 @@ export default function ThreatActors() {
     threatActors.getByIdOrName(actorKey).then(({ data, error }) => {
       if (cancelled) return
       resolvedKey.current = actorKey
-      setSelectedActor(data || null)
+      setSelectedActor((signedIn ? data : publicActor(data)) || null)
       // An unknown name and a failed lookup are different answers, and only
       // one of them is the visitor's fault. Say which.
       setActorNotFound(!data && !error)
@@ -137,7 +140,7 @@ export default function ThreatActors() {
     return () => {
       cancelled = true
     }
-  }, [actorKey, actors])
+  }, [actorKey, actors, signedIn])
 
   const selectActor = useCallback(
     (actor) => navigate(actor ? `/actors/${actor.id}` : '/actors'),
@@ -181,7 +184,8 @@ export default function ThreatActors() {
 
   // Row click handler
   function handleRowClick(actor, event) {
-    if (event.shiftKey) {
+    // Selecting several rows is for adding them to a watchlist.
+    if (event.shiftKey && signedIn) {
       setSelectedRows((prev) => {
         const next = new Set(prev)
         if (next.has(actor.id)) {
@@ -314,123 +318,128 @@ export default function ThreatActors() {
             </button>
           )}
 
-          {/* Saved Filters dropdown */}
-          <div className="relative">
-            <button
-              onClick={() =>
-                savedFiltersHook.setSavedFiltersOpen(!savedFiltersHook.savedFiltersOpen)
-              }
-              className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm rounded flex items-center gap-1.5"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-                />
-              </svg>
-              Saved Filters
-            </button>
-            {savedFiltersHook.savedFiltersOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => savedFiltersHook.setSavedFiltersOpen(false)}
-                />
-                <div className="absolute right-0 top-full mt-1 z-50 bg-gray-900 border border-gray-700 rounded-lg shadow-xl py-2 min-w-[250px]">
-                  <div className="px-3 pb-2 border-b border-gray-700">
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={savedFiltersHook.saveFilterName}
-                        onChange={(e) => savedFiltersHook.setSaveFilterName(e.target.value)}
-                        placeholder="Filter name..."
-                        className="flex-1 px-2 py-1 text-sm bg-gray-800 border border-gray-600 rounded text-gray-300"
-                      />
-                      <button
-                        onClick={() =>
-                          savedFiltersHook.saveCurrentFilter({
-                            search,
-                            sectorFilter,
-                            trendFilter,
-                            typeFilter,
-                            statusFilter,
-                            sortConfig,
-                          })
-                        }
-                        disabled={!savedFiltersHook.saveFilterName.trim()}
-                        className="px-2 py-1 text-sm bg-cyan-700 hover:bg-cyan-800 text-white rounded disabled:opacity-50"
-                      >
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                  {savedFiltersHook.savedFiltersList.length === 0 ? (
-                    <div className="px-3 py-2 text-sm text-gray-500">No saved filters</div>
-                  ) : (
-                    savedFiltersHook.savedFiltersList.map((filter) => (
-                      <div
-                        key={filter.id}
-                        className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-800"
-                      >
-                        <button
-                          onClick={() => {
-                            const q = filter.query || {}
-                            setSearch(q.search || '')
-                            setSectorFilter(q.sectorFilter || '')
-                            setTrendFilter(q.trendFilter || '')
-                            setTypeFilter(q.typeFilter || '')
-                            setStatusFilter(q.statusFilter || '')
-                            if (q.sortConfig) setSortConfig(q.sortConfig)
-                            savedFiltersHook.setSavedFiltersOpen(false)
-                          }}
-                          className="flex-1 text-left text-sm text-gray-300 hover:text-white"
-                        >
-                          {filter.name}
-                        </button>
-                        <button
-                          onClick={() => savedFiltersHook.deleteSavedFilter(filter.id)}
-                          className="text-gray-500 hover:text-red-400"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
+          {/* Saved filters and export need an account */}
+          {signedIn && (
+            <>
+              {/* Saved Filters dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() =>
+                    savedFiltersHook.setSavedFiltersOpen(!savedFiltersHook.savedFiltersOpen)
+                  }
+                  className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm rounded flex items-center gap-1.5"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+                    />
+                  </svg>
+                  Saved Filters
+                </button>
+                {savedFiltersHook.savedFiltersOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => savedFiltersHook.setSavedFiltersOpen(false)}
+                    />
+                    <div className="absolute right-0 top-full mt-1 z-50 bg-gray-900 border border-gray-700 rounded-lg shadow-xl py-2 min-w-[250px]">
+                      <div className="px-3 pb-2 border-b border-gray-700">
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={savedFiltersHook.saveFilterName}
+                            onChange={(e) => savedFiltersHook.setSaveFilterName(e.target.value)}
+                            placeholder="Filter name..."
+                            className="flex-1 px-2 py-1 text-sm bg-gray-800 border border-gray-600 rounded text-gray-300"
+                          />
+                          <button
+                            onClick={() =>
+                              savedFiltersHook.saveCurrentFilter({
+                                search,
+                                sectorFilter,
+                                trendFilter,
+                                typeFilter,
+                                statusFilter,
+                                sortConfig,
+                              })
+                            }
+                            disabled={!savedFiltersHook.saveFilterName.trim()}
+                            className="px-2 py-1 text-sm bg-cyan-700 hover:bg-cyan-800 text-white rounded disabled:opacity-50"
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M6 18L18 6M6 6l12 12"
-                            />
-                          </svg>
-                        </button>
+                            Save
+                          </button>
+                        </div>
                       </div>
-                    ))
-                  )}
-                </div>
-              </>
-            )}
-          </div>
+                      {savedFiltersHook.savedFiltersList.length === 0 ? (
+                        <div className="px-3 py-2 text-sm text-gray-500">No saved filters</div>
+                      ) : (
+                        savedFiltersHook.savedFiltersList.map((filter) => (
+                          <div
+                            key={filter.id}
+                            className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-800"
+                          >
+                            <button
+                              onClick={() => {
+                                const q = filter.query || {}
+                                setSearch(q.search || '')
+                                setSectorFilter(q.sectorFilter || '')
+                                setTrendFilter(q.trendFilter || '')
+                                setTypeFilter(q.typeFilter || '')
+                                setStatusFilter(q.statusFilter || '')
+                                if (q.sortConfig) setSortConfig(q.sortConfig)
+                                savedFiltersHook.setSavedFiltersOpen(false)
+                              }}
+                              className="flex-1 text-left text-sm text-gray-300 hover:text-white"
+                            >
+                              {filter.name}
+                            </button>
+                            <button
+                              onClick={() => savedFiltersHook.deleteSavedFilter(filter.id)}
+                              className="text-gray-500 hover:text-red-400"
+                            >
+                              <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M6 18L18 6M6 6l12 12"
+                                />
+                              </svg>
+                            </button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
 
-          {/* Export button */}
-          <button
-            onClick={exportToCSV}
-            className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm rounded flex items-center gap-1.5"
-            title="Export to CSV"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-            Export
-          </button>
+              {/* Export button */}
+              <button
+                onClick={exportToCSV}
+                className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm rounded flex items-center gap-1.5"
+                title="Export to CSV"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                Export
+              </button>
+            </>
+          )}
 
           {/* View mode toggle */}
           <div className="flex bg-gray-800 rounded overflow-hidden">
@@ -477,10 +486,12 @@ export default function ThreatActors() {
         <span>
           <kbd className="px-1 py-0.5 bg-gray-800 rounded text-gray-400">/</kbd> Search
         </span>
-        <span>
-          <kbd className="px-1 py-0.5 bg-gray-800 rounded text-gray-400">Shift+Click</kbd> Select
-          multiple
-        </span>
+        {signedIn && (
+          <span>
+            <kbd className="px-1 py-0.5 bg-gray-800 rounded text-gray-400">Shift+Click</kbd> Select
+            multiple
+          </span>
+        )}
       </div>
 
       {/* Trend Summary Cards */}
@@ -642,6 +653,7 @@ export default function ThreatActors() {
             timelineEvents={timelineEvents}
             relatedActors={relatedActors}
             onSelectActor={selectActor}
+            publicView={!signedIn}
           />
         )}
       </div>
@@ -655,6 +667,7 @@ export default function ThreatActors() {
           relatedActors={relatedActors}
           onSelectActor={selectActor}
           isMobile={true}
+          publicView={!signedIn}
         />
       )}
     </div>

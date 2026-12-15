@@ -1,0 +1,159 @@
+/**
+ * The sections a visitor opens without an account. Signed out, each page must
+ * render, leave out watch, save and export, and read nothing that belongs to
+ * an account.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { DemoProvider } from '../../contexts/DemoContext'
+
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ user: null, loading: false }) }))
+
+const ACTOR = {
+  id: 'a1',
+  name: 'Qilin',
+  source: 'ransomware.live',
+  actor_type: 'ransomware',
+  description: 'written by the source',
+  ttps: ['T1486'],
+  aliases: ['agenda'],
+  trend_status: 'STABLE',
+  incidents_7d: 5,
+  incidents_prev_7d: 4,
+  status: 'active',
+}
+
+const api = vi.hoisted(() => ({
+  threatActors: {
+    getAll: vi.fn(),
+    getTrendSummary: vi.fn(async () => ({ escalating: 1, stable: 2, declining: 0 })),
+    getOriginCountries: vi.fn(async () => ({ data: [] })),
+    getByIdOrName: vi.fn(),
+  },
+  countries: { getCoverage: vi.fn(async () => ({ data: [] })) },
+  incidents: { getRecent: vi.fn(async () => ({ data: [] })) },
+  publicClaims: {
+    forActor: vi.fn(async () => ({
+      data: [{ id: 'c1', victim: 'hxxps://t.me/x', date: '2026-12-13', sector: null }],
+    })),
+    list: vi.fn(),
+    activeGroups: vi.fn(async () => [{ id: 'a1', name: 'Qilin', claims: 3 }]),
+  },
+  savedSearches: { getAll: vi.fn(async () => ({ data: [] })) },
+  orgProfile: { get: vi.fn(async () => null) },
+  relevance: { calculateActorScore: vi.fn(() => 0) },
+  subscribeToTable: vi.fn(() => () => {}),
+  watchlists: { getAll: vi.fn(), containing: vi.fn() },
+  profiles: {
+    getActorProfile: vi.fn(async () => ({ tools: [], sites: [], sanctions: [], takedowns: [] })),
+  },
+  correlations: {
+    getActorCorrelations: vi.fn(async () => ({ techniques: [], vulnerabilities: [], iocs: [] })),
+  },
+  iocs: {
+    getRecent: vi.fn(async () => ({ data: [] })),
+    getRecentlySeen: vi.fn(async () => ({ data: [] })),
+    search: vi.fn(async () => ({ data: [] })),
+  },
+  PUBLIC_CLAIMS_PAGE: 50,
+}))
+vi.mock('../../lib/supabase', () => api)
+
+import ThreatActors from '../ThreatActors'
+import IOCs from '../IOCs'
+import Claims from '../open/Claims'
+
+function at(path, routePath, element) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <DemoProvider>
+        <Routes>
+          <Route path={routePath} element={element} />
+        </Routes>
+      </DemoProvider>
+    </MemoryRouter>
+  )
+}
+
+describe('open sections, signed out', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    api.threatActors.getAll.mockResolvedValue({ data: [ACTOR], count: 1, error: null })
+    api.threatActors.getByIdOrName.mockResolvedValue({ data: ACTOR, error: null })
+  })
+
+  it('a group page opens, without watch, save or export, and reads nothing personal', async () => {
+    at('/actors/a1', '/actors/:actorKey', <ThreatActors />)
+
+    expect((await screen.findAllByText('hxxps://t.me/x')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Export')).toBeNull()
+    expect(screen.queryByText('Saved Filters')).toBeNull()
+    expect(screen.queryByRole('button', { name: /watchlist/i })).toBeNull()
+    expect(screen.queryByText('written by the source')).toBeNull()
+    expect(screen.queryByText('T1486')).toBeNull()
+    expect(screen.getAllByText(/not allow serving them again/).length).toBeGreaterThan(0)
+
+    await waitFor(() =>
+      expect(api.profiles.getActorProfile).toHaveBeenCalledWith('a1', { publicView: true })
+    )
+    expect(api.correlations.getActorCorrelations).toHaveBeenCalledWith('a1', { publicView: true })
+    expect(api.publicClaims.forActor).toHaveBeenCalledWith('a1')
+    expect(api.incidents.getRecent).not.toHaveBeenCalled()
+    expect(api.savedSearches.getAll).not.toHaveBeenCalled()
+    expect(api.orgProfile.get).not.toHaveBeenCalled()
+    expect(api.subscribeToTable).not.toHaveBeenCalled()
+    expect(api.watchlists.getAll).not.toHaveBeenCalled()
+  })
+
+  it('indicators open on search only, with no export, and search a value passed in', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/iocs', search: '?tab=custom', state: { q: '8.8.8.8' } }]}
+      >
+        <DemoProvider>
+          <Routes>
+            <Route path="/iocs" element={<IOCs />} />
+          </Routes>
+        </DemoProvider>
+      </MemoryRouter>
+    )
+
+    await waitFor(() => expect(api.iocs.search).toHaveBeenCalledWith('8.8.8.8', null, null))
+    expect(api.iocs.getRecentlySeen).toHaveBeenCalledWith(50)
+    expect(api.iocs.getRecent).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'My IOCs' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Bulk Search' })).toBeNull()
+    expect(screen.queryByText(/^Export/)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/auth?mode=login'
+    )
+  })
+
+  it('claims list RansomLook rows with their group, and offer no export', async () => {
+    api.publicClaims.list.mockResolvedValue({
+      data: [
+        {
+          id: 'c1',
+          actorId: 'a1',
+          actor: 'Qilin',
+          victim: 'hxxp://abc[.]onion',
+          date: '2026-12-13',
+          sector: null,
+          country: null,
+        },
+      ],
+      count: 120,
+      error: null,
+    })
+    at('/events?view=ransomware&actor=a1', '/events', <Claims />)
+
+    expect(await screen.findByText('hxxp://abc[.]onion')).toBeInTheDocument()
+    expect(api.publicClaims.list).toHaveBeenCalledWith({ search: '', actorId: 'a1', days: 7 })
+    expect(screen.getByText(/1 of 120 claims, last 7 days/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Qilin' })).toHaveAttribute('href', '/actors/a1')
+    expect(screen.getByRole('button', { name: 'Show 50 more' })).toBeInTheDocument()
+    expect(screen.queryByText(/export/i, { selector: 'button' })).toBeNull()
+  })
+})

@@ -50,6 +50,7 @@ export { landing } from './supabase/landing'
 export { threatActors } from './supabase/threatActors'
 
 export { incidents } from './supabase/incidents'
+export { publicClaims, PUBLIC_CLAIMS_PAGE, PUBLIC_CLAIMS_SOURCE } from './supabase/publicClaims'
 
 export { iocs } from './supabase/iocs'
 export { countries } from './supabase/countries'

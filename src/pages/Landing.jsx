@@ -1,8 +1,8 @@
 /**
  * Public Landing Page
  *
- * Visitors see real figures from the database. Anything beyond this page asks
- * them to sign in. Sample data opens only from the labelled demo button.
+ * Visitors see real figures from the database, and each card leads to its open
+ * section. Sample data opens only from the labelled demo button.
  */
 
 import { useState, useEffect } from 'react'
@@ -38,12 +38,13 @@ function titleCase(value) {
 }
 
 const NAV_ITEMS = [
-  { icon: '📊', label: 'Dashboard', active: true },
-  { icon: '👤', label: 'Threat Actors' },
-  { icon: '🔴', label: 'Incidents' },
-  { icon: '⚠️', label: 'Vulnerabilities' },
-  { icon: '🔍', label: 'IOC Search' },
-  { icon: '📈', label: 'Trends' },
+  { icon: '📊', label: 'Dashboard', to: '/', active: true },
+  { icon: '👤', label: 'Threat Actors', to: '/actors' },
+  { icon: '🔴', label: 'Leak-Site Claims', to: '/events' },
+  { icon: '⚠️', label: 'Vulnerabilities', to: '/vulnerabilities' },
+  { icon: '🔍', label: 'IOC Search', to: '/iocs' },
+  { icon: '📈', label: 'Trends', to: '/trends' },
+  { icon: '📚', label: 'Sources', to: '/sources' },
 ]
 
 // The cards count leak-site claims. An espionage type on such a row can come from a
@@ -73,7 +74,7 @@ function TrendBadge({ trend }) {
   )
 }
 
-function Sidebar({ onNavClick }) {
+function Sidebar() {
   return (
     <aside
       aria-label="Vigil sections"
@@ -87,10 +88,11 @@ function Sidebar({ onNavClick }) {
 
       {/* Navigation */}
       <nav className="flex-1 p-3 space-y-1">
-        {NAV_ITEMS.map((item, i) => (
-          <button
-            key={i}
-            onClick={() => onNavClick(item.label)}
+        {NAV_ITEMS.map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            aria-current={item.active ? 'page' : undefined}
             className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
               item.active
                 ? 'bg-cyber-accent/10 text-cyber-accent'
@@ -99,7 +101,7 @@ function Sidebar({ onNavClick }) {
           >
             <span>{item.icon}</span>
             <span>{item.label}</span>
-          </button>
+          </Link>
         ))}
       </nav>
 
@@ -111,7 +113,9 @@ function Sidebar({ onNavClick }) {
         >
           Create Free Account
         </Link>
-        <p className="text-xs text-gray-500 text-center mt-2">Full access. No credit card.</p>
+        <p className="text-xs text-gray-500 text-center mt-2">
+          For watchlists, alerts and exports.
+        </p>
       </div>
     </aside>
   )
@@ -131,7 +135,8 @@ function SearchBar({ onSearch }) {
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search actors, CVEs, IOCs, incidents..."
+        placeholder="Search indicators: IP address, domain, URL or file hash"
+        aria-label="Search indicators by IP address, domain, URL or file hash"
         className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-cyber-accent/50"
       />
       <svg
@@ -193,14 +198,14 @@ function StatsRow({ stats, loading }) {
   )
 }
 
-function CardShell({ title, onExplore, children }) {
+function CardShell({ title, to, children }) {
   return (
     <div className="bg-gray-800/50 border border-gray-700 rounded-lg">
       <div className="p-4 border-b border-gray-700 flex items-center justify-between">
         <h2 className="font-medium text-white">{title}</h2>
-        <button onClick={onExplore} className="text-xs text-cyber-accent hover:underline">
+        <Link to={to} className="text-xs text-cyber-accent hover:underline">
           View All →
-        </button>
+        </Link>
       </div>
       {children}
     </div>
@@ -224,9 +229,9 @@ function EmptyRow({ children }) {
   return <div className="p-4 text-sm text-gray-500">{children}</div>
 }
 
-function EscalatingActors({ actors, loading, onExplore }) {
+function EscalatingActors({ actors, loading }) {
   return (
-    <CardShell title="Escalating Threat Actors" onExplore={onExplore}>
+    <CardShell title="Escalating Threat Actors" to="/actors">
       {loading ? (
         <RowSkeleton />
       ) : actors.length === 0 ? (
@@ -234,10 +239,10 @@ function EscalatingActors({ actors, loading, onExplore }) {
       ) : (
         <div className="divide-y divide-gray-700">
           {actors.map((actor) => (
-            <div
+            <Link
               key={actor.id}
-              className="p-4 hover:bg-gray-800/50 transition-colors cursor-pointer"
-              onClick={onExplore}
+              to={`/actors/${actor.id}`}
+              className="block p-4 hover:bg-gray-800/50 transition-colors"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="font-medium text-white">{actor.name}</span>
@@ -250,7 +255,7 @@ function EscalatingActors({ actors, loading, onExplore }) {
                   this week
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}
@@ -258,9 +263,9 @@ function EscalatingActors({ actors, loading, onExplore }) {
   )
 }
 
-function RecentIncidents({ incidents, loading, onExplore }) {
+function RecentIncidents({ incidents, loading }) {
   return (
-    <CardShell title="Recent Leak-Site Claims" onExplore={onExplore}>
+    <CardShell title="Recent Leak-Site Claims" to="/events">
       <p className="px-4 py-2 border-b border-gray-700 text-xs text-gray-400">
         Victims that groups name on their own leak sites. Claims are unverified.
         {incidents.slice(0, 4).some((i) => WITHHELD_NAME.test(i.victim)) &&
@@ -273,11 +278,7 @@ function RecentIncidents({ incidents, loading, onExplore }) {
       ) : (
         <div className="divide-y divide-gray-700">
           {incidents.slice(0, 4).map((incident) => (
-            <div
-              key={incident.id}
-              className="p-4 hover:bg-gray-800/50 transition-colors cursor-pointer"
-              onClick={onExplore}
-            >
+            <div key={incident.id} className="p-4">
               <div className="flex items-center justify-between mb-1 gap-2">
                 <span className="font-medium text-white truncate">{incident.victim}</span>
                 <span className="text-xs text-gray-500 shrink-0">{sinceDate(incident.date)}</span>
@@ -306,9 +307,9 @@ function RecentIncidents({ incidents, loading, onExplore }) {
   )
 }
 
-function KEVList({ kev, loading, onExplore }) {
+function KEVList({ kev, loading }) {
   return (
-    <CardShell title="Known Exploited Vulnerabilities" onExplore={onExplore}>
+    <CardShell title="Known Exploited Vulnerabilities" to="/vulnerabilities">
       {loading ? (
         <RowSkeleton />
       ) : kev.length === 0 ? (
@@ -316,11 +317,7 @@ function KEVList({ kev, loading, onExplore }) {
       ) : (
         <div className="divide-y divide-gray-700">
           {kev.map((vuln) => (
-            <div
-              key={vuln.cve}
-              className="p-4 hover:bg-gray-800/50 transition-colors cursor-pointer"
-              onClick={onExplore}
-            >
+            <div key={vuln.cve} className="p-4">
               <div className="flex items-center justify-between mb-1 gap-2">
                 <span className="font-mono text-sm text-yellow-400">{vuln.cve}</span>
                 {vuln.ransomware && (
@@ -351,7 +348,7 @@ function QuickIOCCheck({ onExplore }) {
 
   const handleCheck = (e) => {
     e.preventDefault()
-    onExplore()
+    onExplore(ioc)
   }
 
   return (
@@ -364,6 +361,7 @@ function QuickIOCCheck({ onExplore }) {
             value={ioc}
             onChange={(e) => setIoc(e.target.value)}
             placeholder="Enter IP, hash, or domain..."
+            aria-label="Indicator to check"
             className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyber-accent/50"
           />
           <button
@@ -518,14 +516,14 @@ function DashboardContent({ onExplore }) {
 
       {/* Main Grid */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <EscalatingActors actors={snapshot.escalating} loading={loading} onExplore={onExplore} />
-        <RecentIncidents incidents={snapshot.incidents} loading={loading} onExplore={onExplore} />
+        <EscalatingActors actors={snapshot.escalating} loading={loading} />
+        <RecentIncidents incidents={snapshot.incidents} loading={loading} />
       </div>
 
       {/* Bottom Row */}
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <KEVList kev={snapshot.kev} loading={loading} onExplore={onExplore} />
+          <KEVList kev={snapshot.kev} loading={loading} />
         </div>
         <QuickIOCCheck onExplore={onExplore} />
       </div>
@@ -538,12 +536,10 @@ export default function Landing() {
 
   const navigate = useNavigate()
 
-  const handleExplore = () => {
-    navigate('/auth?mode=login')
-  }
-
-  const handleNavClick = (label) => {
-    if (label !== 'Dashboard') navigate('/auth?mode=login')
+  // The value travels in the page state, not the address
+  const handleExplore = (value) => {
+    const q = typeof value === 'string' ? value.trim() : ''
+    navigate('/iocs', q ? { state: { q } } : undefined)
   }
 
   return (
@@ -554,7 +550,7 @@ export default function Landing() {
       {/* Main Layout */}
       <div className="flex-1 flex">
         {/* Sidebar */}
-        <Sidebar onNavClick={handleNavClick} />
+        <Sidebar />
 
         {/* Main Content */}
         <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 p-4 sm:p-6 overflow-auto">
@@ -572,11 +568,10 @@ export default function Landing() {
 
             {/* Bottom CTA */}
             <div className="mt-12 text-center py-8 border-t border-gray-800">
-              <h2 className="text-xl font-semibold text-white mb-2">
-                Ready to explore the full platform?
-              </h2>
+              <h2 className="text-xl font-semibold text-white mb-2">Want watchlists and alerts?</h2>
               <p className="text-gray-400 mb-4">
-                Create a free account for full access to all threat data, alerts, and exports.
+                The sections above are open to everyone. A free account adds watchlists, alerts,
+                saved filters and exports.
               </p>
               <div className="flex items-center justify-center gap-4">
                 <Link

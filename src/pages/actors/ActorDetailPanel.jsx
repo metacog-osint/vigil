@@ -11,6 +11,7 @@ export function ActorDetailPanel({
   relatedActors = [],
   onSelectActor,
   isMobile = false,
+  publicView = false,
 }) {
   if (!actor) return null
 
@@ -112,14 +113,18 @@ export function ActorDetailPanel({
         </div>
       )}
 
-      {/* Sanctions, tooling and leak sites */}
+      {/* Sanctions and takedowns; tooling and leak sites when signed in */}
       <div className="pt-4 border-t border-gray-800">
-        <ActorProfilePanel actorId={actor.id} lastVictim={actor.last_seen} />
+        <ActorProfilePanel
+          actorId={actor.id}
+          lastVictim={actor.last_seen}
+          publicView={publicView}
+        />
       </div>
 
       {/* Correlation Panel - TTPs, CVEs, IOCs */}
       <div className="pt-4 border-t border-gray-800">
-        <CorrelationPanel actorId={actor.id} actorName={actor.name} />
+        <CorrelationPanel actorId={actor.id} actorName={actor.name} publicView={publicView} />
       </div>
 
       {/* Related Actors */}
@@ -148,6 +153,12 @@ export function ActorDetailPanel({
 
       <div className="pt-4 border-t border-gray-800">
         <div className="text-gray-500 text-xs">Source: {actor.source || 'Unknown'}</div>
+        {publicView && (
+          <div className="text-gray-500 text-xs mt-2">
+            Techniques, tooling and leak-site addresses come from Ransomware.live, whose terms do
+            not allow serving them again, so they are left out here.
+          </div>
+        )}
       </div>
     </div>
   )
@@ -183,7 +194,7 @@ export function ActorDetailPanel({
     <div className="w-80 cyber-card hidden lg:block">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-white">{actor.name}</h3>
-        <button onClick={onClose} className="text-gray-400 hover:text-white">
+        <button onClick={onClose} className="text-gray-400 hover:text-white" aria-label="Close">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               strokeLinecap="round"

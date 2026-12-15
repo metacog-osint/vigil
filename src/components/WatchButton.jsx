@@ -55,6 +55,9 @@ export function WatchButton({ entityType, entityId, className = '', size = 'md' 
     }
   }
 
+  // A watchlist belongs to an account, so without one there is nothing to offer.
+  if (!userId) return null
+
   return (
     <div className="relative" onKeyDown={handleKeyDown}>
       <button
