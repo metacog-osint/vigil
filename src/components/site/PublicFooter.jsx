@@ -34,7 +34,8 @@ export default function PublicFooter() {
       </p>
       <p>
         Vigil, a project of The Intelligence Company. Code under <a href={LICENSE_URL}>AGPL-3.0</a>.{' '}
-        <Link to="/terms">Terms</Link>. <Link to="/privacy">Privacy</Link>. <LastCollected />
+        <Link to="/terms">Terms</Link>. <Link to="/privacy">Privacy</Link>.{' '}
+        <a href="https://theintelligence.company/tradecraft/">Tradecraft</a>. <LastCollected />
       </p>
     </footer>
   )
