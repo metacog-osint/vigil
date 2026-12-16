@@ -84,6 +84,10 @@ export default function SiteFooter({ buildInfo = BUILD_INFO }) {
         <Link to="/privacy" className={linkClass}>
           Privacy
         </Link>
+        .{' '}
+        <a href="https://theintelligence.company/tradecraft/" className={linkClass}>
+          Tradecraft
+        </a>
         .
       </p>
       <p>
