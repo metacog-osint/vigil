@@ -46,6 +46,7 @@
  */
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 // A site address, not a person's: no mailbox goes out to the registries.
 const UA = 'Vigil-ThreatIntel/1.0 (+https://vigil.theintelligence.company)'
@@ -301,6 +302,8 @@ export function parseList(html: string, reg: Registry): NoticeRow[] {
 }
 
 Deno.serve(async (req) => {
+  const refused = refuseUnlessServiceRole(req)
+  if (refused) return refused
   const started = Date.now()
 
   const url = Deno.env.get('SUPABASE_URL')
