@@ -516,7 +516,7 @@ carry addresses. Delistings are dated, never deleted.
 
 | Source    | Endpoint                                    | Data Type                         | Schedule | Script    | Auth |
 | --------- | ------------------------------------------- | --------------------------------- | -------- | --------- | ---- |
-| BGPStream | `https://bgpstream.crosswork.cisco.com/api` | BGP hijacks, route leaks, outages | Daily    | `planned` | None |
+| BGPStream | `https://bgpstream.crosswork.cisco.com/api` | BGP hijacks, route leaks, outages | Daily    | `bgpstream.js` | None |
 
 ### Cyber Events Intelligence
 
