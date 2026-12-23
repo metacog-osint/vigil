@@ -586,12 +586,11 @@ Authorization: Bearer vgl_your_api_key_here
 
 | Endpoint | Description |
 |----------|-------------|
-| \`GET /api/actors\` | List threat actors |
-| \`GET /api/actors/:id\` | Get actor details |
-| \`GET /api/incidents\` | List incidents |
-| \`GET /api/vulnerabilities\` | List vulnerabilities |
-| \`GET /api/iocs\` | Search IOCs |
-| \`GET /api/alerts\` | List CISA alerts |
+| \`GET /api/v1/actors\` | List threat actors |
+| \`GET /api/v1/actors/:id\` | Get actor details |
+| \`GET /api/v1/incidents\` | List incidents |
+| \`GET /api/v1/vulnerabilities\` | List vulnerabilities |
+| \`GET /api/v1/iocs\` | Search IOCs |
 
 ### Query Parameters
 
@@ -607,7 +606,7 @@ Authorization: Bearer vgl_your_api_key_here
 
 \`\`\`bash
 curl -H "Authorization: Bearer vgl_xxx" \\
-  "https://vigil.theintelligence.company/api/actors?limit=10&sort=incident_velocity"
+  "https://vigil.theintelligence.company/api/v1/actors?limit=10&sort=incident_velocity"
 \`\`\`
 
 ### Rate Limits
