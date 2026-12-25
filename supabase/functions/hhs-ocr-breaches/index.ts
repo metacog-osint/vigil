@@ -24,13 +24,16 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { assignAccessions, readHhsCsv, readHhsLists } from '../_shared/hhsOcr.ts'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 // A site address, not a person's.
 const UA = 'Vigil-ThreatIntel/1.0 (+https://vigil.theintelligence.company)'
 // apply_hhs_breach_reports runs under PostgREST's 8 s statement timeout.
 const CHUNK = 1000
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const refused = refuseUnlessServiceRole(req)
+  if (refused) return refused
   const started = Date.now()
   const url = Deno.env.get('SUPABASE_URL')
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')

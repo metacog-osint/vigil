@@ -47,6 +47,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 // The attribution table moved to _shared so vitest can reach it. It had been
 // wrong once already and nothing could test it where it was.
 import { attributeCisa } from '../_shared/attribution.ts'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const FEEDS = [
   'https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml',
@@ -129,7 +130,9 @@ export function parseFeed(xml: string) {
   return out
 }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const refused = refuseUnlessServiceRole(req)
+  if (refused) return refused
   const started = Date.now()
 
   const url = Deno.env.get('SUPABASE_URL')
