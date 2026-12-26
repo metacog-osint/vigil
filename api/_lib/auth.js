@@ -9,11 +9,26 @@ import { checkRateLimit, getRateLimitHeaders, checkDailyRateLimit } from './rate
 // Re-export rate limiting functions for backward compatibility
 export { checkRateLimit, getRateLimitHeaders, checkDailyRateLimit }
 
-// Initialize Supabase client with service role key for API access
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
+// Supabase client with the service role key for API access. It is built on first use, not when the module
+// loads: createClient throws when the URL or key is missing, which crashed every /api/v1 function with a 500
+// before a request without a key could be answered with a 401 (ideas#1429).
+let client = null
+function getClient() {
+  if (!client) {
+    client = createClient(
+      process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    )
+  }
+  return client
+}
+const supabase = new Proxy({}, {
+  get(_target, prop) {
+    const c = getClient()
+    const value = c[prop]
+    return typeof value === 'function' ? value.bind(c) : value
+  },
+})
 
 /**
  * Hash an API key using SHA-256
