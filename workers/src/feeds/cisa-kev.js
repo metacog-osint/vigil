@@ -83,7 +83,12 @@ export async function ingestCISAKEV(supabase) {
   console.log(`CISA KEV complete: ${updated} updated, ${failed} failed`)
 
   return {
-    success: true,
+    // A failed removal step fails the run (28 Dec 2026). It used to be noted in
+    // the result of a run logged as a success, and nobody saw it for 33 days.
+    // The counts stand: the catalogue was stored. The job stays due, so the
+    // next tick tries again.
+    success: !reconcile?.error,
+    ...(reconcile?.error ? { error: `KEV removal step failed: ${reconcile.error}` } : {}),
     source: 'cisa-kev',
     added: inserts.added,
     updated,
@@ -99,7 +104,7 @@ export async function reconcileCatalog(supabase, vulnerabilities, catalogVersion
     p_catalog_version: catalogVersion || null
   })
   if (error) {
-    // Reported, not thrown: the catalogue itself was stored, which is the job.
+    // Returned, not thrown, so the run's row keeps the counts of what it stored.
     console.error(`KEV reconcile error: ${error.message}`)
     return { error: error.message }
   }
