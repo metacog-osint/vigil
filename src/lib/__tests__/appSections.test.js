@@ -156,12 +156,16 @@ describe('the 404 page', () => {
   })
 
   it('is written by the production build', () => {
-    expect(read('vite.config.js')).toMatch(/plugins = \[react\(\), notFoundPage\(\)\]/)
+    expect(read('vite.config.js')).toMatch(
+      /plugins = \[react\(\), notFoundPage\(\), sectionPages\(\)\]/
+    )
   })
 
   it('loads its files from the site root, so it works at any depth', () => {
     const html = read('index.html')
-    const files = [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g)]
+    const files = [
+      ...html.matchAll(/<(?:script|link)\b(?! rel="canonical")[^>]*?\b(?:src|href)="([^"]+)"/g),
+    ]
     expect(files.length).toBeGreaterThan(5)
     for (const m of files) expect(m[1]).toMatch(/^(\/|#)/)
   })

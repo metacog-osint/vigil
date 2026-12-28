@@ -54,7 +54,7 @@ export const ROUTE_TITLES = {
 
 /** Titles of the pages a visitor without an account sees. */
 export const PUBLIC_TITLES = {
-  '/': 'Vigil: threat intelligence',
+  '/': 'Vigil: ransomware claims and exploited vulnerabilities',
   '/auth': 'Sign in | Vigil',
   '/terms': 'Terms | Vigil',
   '/privacy': 'Privacy | Vigil',

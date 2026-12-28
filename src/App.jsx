@@ -145,6 +145,9 @@ function PublicLayout() {
     const registering = pathname === '/auth' && search.includes('mode=register')
     const title = registering ? 'Create account | Vigil' : publicTitle(pathname)
     if (title) document.title = title
+    // A group's page is served with the home page's address in its head; it has its own.
+    const address = `https://vigil.theintelligence.company${pathname}`
+    if (title) document.querySelector('link[rel="canonical"]')?.setAttribute('href', address)
   }, [pathname, search])
 
   return (
