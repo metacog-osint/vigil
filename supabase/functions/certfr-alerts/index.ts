@@ -20,6 +20,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { CERTFR_ORIGIN, readCertfrAlert, readCertfrList } from '../_shared/certfr.ts'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const UA = 'Vigil-ThreatIntel/1.0 (+https://vigil.theintelligence.company)'
 const BUDGET = 60
@@ -56,6 +57,8 @@ async function pool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>
 }
 
 Deno.serve(async (req) => {
+  const refused = refuseUnlessServiceRole(req)
+  if (refused) return refused
   const started = Date.now()
   const body = await req.json().catch(() => ({}))
   const budget = Math.min(MAX, Math.max(1, Number(body?.budget) || BUDGET))
