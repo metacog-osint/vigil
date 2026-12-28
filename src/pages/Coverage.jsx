@@ -11,6 +11,9 @@ import { BUILD_INFO, describeInterval } from '../lib/buildInfo'
  * cannot claim a schedule the registry does not have. Coverage.test.jsx fails
  * if a job named here is not in the registry, and if a scheduled job is named
  * neither here nor in NO_OUTSIDE_SOURCE.
+ *
+ * `note` is a dated statement of a fault in how Vigil holds that source. It is
+ * shown under the source and removed when the fault is repaired.
  */
 
 /**
@@ -131,7 +134,12 @@ export const COVERAGE = [
     title: 'Vulnerabilities and exploitation',
     reads: [
       { name: 'NVD', job: 'nvd', what: 'CVE records' },
-      { name: 'CISA KEV', job: 'cisa-kev', what: 'CISA’s Known Exploited Vulnerabilities catalog' },
+      {
+        name: 'CISA KEV',
+        job: 'cisa-kev',
+        what: 'CISA’s Known Exploited Vulnerabilities catalog',
+        note: 'As of 28 December 2026, a CVE that CISA removes from the catalog can still show as listed in Vigil. The step that clears removed entries has not finished since 25 November 2026. Two CVEs are affected: CVE-2026-80325 and CVE-2026-80326. New entries are still added on schedule.',
+      },
       { name: 'EPSS', job: 'epss', what: 'FIRST’s exploit prediction scores' },
       { name: 'CISA Vulnrichment', job: 'cisa-vulnrichment', what: 'CISA’s SSVC assessments' },
       {
@@ -290,6 +298,7 @@ export default function Coverage() {
                 <li key={source.name}>
                   <span className="text-white">{source.name}</span>: {source.what}
                   <Cadence job={source.job} />
+                  {source.note && <p className="mt-1 text-amber-300">{source.note}</p>}
                 </li>
               ))}
             </ul>
