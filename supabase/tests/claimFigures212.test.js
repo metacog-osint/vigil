@@ -2,11 +2,13 @@
 /**
  * Migration 212: the contested-claim figures after each was read at its source.
  * It loads 145 and 146 first, so it runs against the rows it was written for.
+ * Migration 213 then verifies the one figure 212 had to leave.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { freshDatabase, migration } from './pg.js'
 
 const FILE = '212_claim_figures_checked_at_source.sql'
+const NEXT = '213_strike_force_launch_figure_verified.sql'
 
 const SCHEMA = `
   create table source_licences (source_id text primary key);
@@ -137,5 +139,29 @@ describe('migration 212', () => {
   it('refuses to run twice', async () => {
     await db.exec(migration(FILE))
     await expect(db.exec(migration(FILE))).rejects.toThrow(/212: expected/)
+  })
+
+  it('213 verifies the last carried-forward figure and nothing else', async () => {
+    await db.exec(migration(FILE))
+    const others = `select * from claim_values where value_text is distinct from '$401,657,274.33' order by id`
+    const before = await rows(others)
+    await db.exec(migration(NEXT))
+    expect(await rows(others)).toEqual(before)
+    const [row] =
+      await rows(`select verification, verified_on::text as verified_on, value_numeric::text as value
+      from claim_values where value_text = '$401,657,274.33'`)
+    expect(row).toEqual({
+      verification: 'verified',
+      verified_on: '2026-12-28',
+      value: '401.657274',
+    })
+    const open = await rows(`select subject from data_quality_findings
+      where check_name = 'claim_value_unverified' and status = 'open'`)
+    expect(open).toHaveLength(2)
+    await expect(db.exec(migration(NEXT))).rejects.toThrow(/213: expected one row/)
+  })
+
+  it('213 stops when 212 has not run', async () => {
+    await expect(db.exec(migration(NEXT))).rejects.toThrow(/213: expected one row/)
   })
 })
