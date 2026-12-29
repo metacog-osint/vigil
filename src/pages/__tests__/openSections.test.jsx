@@ -116,10 +116,10 @@ describe('open sections, signed out', () => {
   })
 
   it('an unusual group says how much of its week arrived on one day', async () => {
-    api.threatActors.getByIdOrName.mockResolvedValue({
-      data: { ...ACTOR, surge: true, surge_window_end: '2026-12-28' },
-      error: null,
-    })
+    // The page takes the group from the loaded list before it looks one up
+    const unusual = { ...ACTOR, surge: true, surge_window_end: '2026-12-28' }
+    api.threatActors.getAll.mockResolvedValue({ data: [unusual], count: 1, error: null })
+    api.threatActors.getByIdOrName.mockResolvedValue({ data: unusual, error: null })
     api.publicClaims.datesForActor.mockResolvedValue([
       ...Array.from({ length: 5 }, () => ({ discovered_date: '2026-12-22' })),
       { discovered_date: '2026-12-24' },
