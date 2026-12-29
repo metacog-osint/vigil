@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useSignedIn } from '../hooks/useSignedIn'
+import { glossaryUrl } from '../lib/plainTerms'
 
 // Import existing page content as components
 import IOCSearchContent from './iocs/IOCSearchContent'
@@ -13,9 +14,9 @@ import BulkSearchContent from './iocs/BulkSearchContent'
 import CustomIOCsContent from './iocs/CustomIOCsContent'
 
 const TABS = [
-  { id: 'search', name: 'Search', description: 'Look up IOCs in threat intel' },
-  { id: 'bulk', name: 'Bulk Search', description: 'Search multiple IOCs at once' },
-  { id: 'custom', name: 'My IOCs', description: 'Manage your custom IOC lists' },
+  { id: 'search', name: 'Search', description: 'Look up one indicator (IOC)' },
+  { id: 'bulk', name: 'Bulk Search', description: 'Look up many indicators (IOCs) at once' },
+  { id: 'custom', name: 'My Indicators', description: 'My IOCs: your own indicator lists' },
 ]
 
 export default function IOCs() {
@@ -50,11 +51,20 @@ export default function IOCs() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-white">IOC Intelligence</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-white" title="IOC intelligence">
+          Indicators
+        </h1>
         <p className="text-gray-400 text-sm mt-1">
-          {signedIn
-            ? 'Search and manage indicators of compromise'
-            : 'Search indicators of compromise'}
+          Look up IP addresses, domains, links and file hashes tied to attacks (
+          <a
+            href={glossaryUrl('threat-indicator')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-cyan-400 hover:underline"
+          >
+            <abbr title="indicators of compromise">IOCs</abbr>
+          </a>
+          ){signedIn ? ', and keep your own lists.' : '.'}
         </p>
         {!signedIn && (
           <p className="text-gray-400 text-sm mt-1">
@@ -70,7 +80,7 @@ export default function IOCs() {
       {/* Tabs */}
       {signedIn && (
         <div className="border-b border-gray-800">
-          <nav className="flex gap-4" aria-label="IOC sections">
+          <nav className="flex gap-4" aria-label="Indicator sections">
             {TABS.map((tab) => (
               <button
                 key={tab.id}

@@ -26,7 +26,7 @@ Vigil is a cyber threat intelligence platform that aggregates data from multiple
 - **Threat Actors**: Track ransomware groups and APTs with trend analysis
 - **Incidents**: Monitor ransomware attacks and breaches
 - **Vulnerabilities**: CISA KEV and CVE tracking with EPSS scores
-- **IOC Search**: Search and enrich indicators of compromise
+- **Indicator Search**: Search and enrich indicators of compromise (IOCs)
 - **Watchlists**: Track entities relevant to your organization
 - **Alerts**: CISA cybersecurity alerts and advisories
 
@@ -352,7 +352,7 @@ Navigate Vigil efficiently with keyboard shortcuts.
 | \`g then a\` | Go to Actors |
 | \`g then i\` | Go to Incidents |
 | \`g then v\` | Go to Vulnerabilities |
-| \`g then o\` | Go to IOC Search |
+| \`g then o\` | Go to Indicator Search |
 
 ### List Navigation
 

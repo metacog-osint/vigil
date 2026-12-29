@@ -3,6 +3,7 @@ import { sourceLicences } from '../lib/supabase'
 import { commercialUseStatus } from '../lib/supabase/sourceLicences'
 import { calendarDay } from '../lib/format'
 import { DATA_CREDITS, LICENSE_URL, REPO_URL } from '../components/common/SiteFooter'
+import { glossaryUrl } from '../lib/plainTerms'
 
 const TONE = {
   allowed: 'text-green-400',
@@ -50,9 +51,18 @@ export default function Sources() {
           own terms.
         </p>
         <p className="text-sm text-gray-400">
-          A leak-site claim is the group&apos;s assertion, not a confirmed breach. &ldquo;Terms
-          read&rdquo; is the date someone last read the source&apos;s own terms; a blank means
-          nobody has, and a licence nobody has read is not treated as a permissive one.
+          A{' '}
+          <a
+            href={glossaryUrl('leak-site')}
+            className="text-cyan-400 hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            leak-site
+          </a>{' '}
+          claim is the group&apos;s assertion, not a confirmed breach. &ldquo;Terms read&rdquo; is
+          the date someone last read the source&apos;s own terms; a blank means nobody has, and a
+          licence nobody has read is not treated as a permissive one.
         </p>
       </header>
 

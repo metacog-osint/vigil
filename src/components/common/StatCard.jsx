@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { clsx } from 'clsx'
 
-const StatCard = memo(function StatCard({ label, value, trend, trendLabel, icon }) {
+const StatCard = memo(function StatCard({ label, value, trend, trendLabel, icon, hint }) {
   const getTrendColor = () => {
     switch (trend) {
       case 'up':
@@ -18,7 +18,9 @@ const StatCard = memo(function StatCard({ label, value, trend, trendLabel, icon 
       <div className="flex items-start justify-between">
         <div>
           <div className="text-2xl font-bold text-white">{value}</div>
-          <div className="text-sm text-gray-400 mt-1">{label}</div>
+          <div className="text-sm text-gray-400 mt-1" title={hint}>
+            {label}
+          </div>
           {trendLabel && (
             <div className={clsx('text-xs mt-1', getTrendColor())}>
               {trend === 'up' && '↑ '}

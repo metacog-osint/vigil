@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { supabase, correlations } from '../../lib/supabase'
 import TrendBadge from '../TrendBadge'
 import SeverityBadge from '../SeverityBadge'
+import { techniqueHint } from '../../lib/plainTerms'
 
 export default function ActorQuickProfile({ actorId, actorName, onClose, onAddToWatchlist }) {
   const [loading, setLoading] = useState(true)
@@ -236,6 +237,7 @@ export default function ActorQuickProfile({ actorId, actorName, onClose, onAddTo
                 <div
                   key={i}
                   className="text-xs bg-gray-800 rounded px-2 py-1 font-mono text-purple-400"
+                  title={techniqueHint(tech.technique_id)}
                 >
                   {tech.technique_id} {tech.name && `- ${tech.name}`}
                 </div>

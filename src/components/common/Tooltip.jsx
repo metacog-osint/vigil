@@ -126,17 +126,17 @@ function getTransform(position) {
 export const FIELD_TOOLTIPS = {
   actor_name: {
     content:
-      'Threat actor or group name. Click row to view full details including TTPs, CVEs, and IOCs.',
+      'Group name. Click a row for its full profile: its methods (TTPs), the flaws it uses (CVEs) and its indicators (IOCs).',
     source: 'RansomLook, MITRE ATT&CK, Malpedia, MISP Galaxy',
   },
   actor_type: {
     content:
-      'Classification: ransomware (encrypt & extort), APT (state-sponsored), cybercrime (financial), hacktivism (political), IAB (sell access), data extortion (steal only).',
+      'Kind of group: ransomware (encrypt & extort), APT (state-linked spying or sabotage), cybercrime (financial), hacktivism (political), IAB (initial access broker: sells access), data extortion (steal only).',
     source: 'Curated taxonomy',
   },
   trend_status: {
     content:
-      'ESCALATING: claims in the last 7 complete days are unusual for this group against its own 8 weeks before (at least 5, on at least 3 days). DECLINING: more than 25% fewer than the week before. STABLE: everything else. INACTIVE: none in 30 days. Updated hourly. Unusual is not a warning.',
+      'Busier than usual (ESCALATING): claims in the last 7 complete days are unusual for this group against its own 8 weeks before (at least 5, on at least 3 days). Fewer than last week (DECLINING): more than 25% fewer than the week before, which had at least 3. STABLE: everything else. INACTIVE: none in 30 days. Updated hourly. Unusual is not a warning.',
     source: 'Calculated from ransomware.live',
   },
   incidents_7d: {
@@ -168,11 +168,13 @@ export const FIELD_TOOLTIPS = {
     source: 'Incident analysis',
   },
   cvss_score: {
-    content: 'CVSS 0-10 severity. Critical: 9.0+, High: 7.0-8.9, Medium: 4.0-6.9, Low: <4.0',
+    content:
+      'Severity score from 0 to 10 (CVSS). Critical: 9.0+, High: 7.0-8.9, Medium: 4.0-6.9, Low: <4.0',
     source: 'NVD',
   },
   kev: {
-    content: 'CISA Known Exploited Vulnerabilities - confirmed active exploitation in the wild.',
+    content:
+      "In CISA's Known Exploited Vulnerabilities (KEV) catalog: attackers have been seen using this flaw.",
     source: 'CISA KEV',
   },
   escalating_summary: {
@@ -187,7 +189,7 @@ export const FIELD_TOOLTIPS = {
   },
   declining_summary: {
     content:
-      'Actors with >25% decrease in incidents compared to the previous 7-day period. Click to filter.',
+      'Groups with more than 25% fewer claims than the week before, which had at least 3. Click to filter.',
     source: 'Calculated from ransomware.live',
   },
 }

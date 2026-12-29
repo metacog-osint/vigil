@@ -142,6 +142,16 @@ describe('SeverityBadge', () => {
       const { container } = render(<SeverityBadge score={9.5} className="custom-class" />)
       expect(container.firstChild.className).toContain('custom-class')
     })
+
+    it('explains a CVSS score in its title', () => {
+      const { container } = render(<SeverityBadge score={9.5} />)
+      expect(container.firstChild.getAttribute('title')).toMatch(/^CVSS 9\.5 of 10: /)
+    })
+
+    it('has no score title when only a severity is given', () => {
+      const { container } = render(<SeverityBadge severity="high" />)
+      expect(container.firstChild).not.toHaveAttribute('title')
+    })
   })
 })
 
@@ -223,6 +233,14 @@ describe('EPSSBadge', () => {
     const { container } = render(<EPSSBadge score={0.05} />)
 
     expect(container.firstChild.className).toContain('text-gray-400')
+  })
+
+  it('explains the score in its title', () => {
+    const { container } = render(<EPSSBadge score={0.1} />)
+
+    expect(container.firstChild.getAttribute('title')).toMatch(
+      /^EPSS 10\.00%: FIRST's estimated chance .* next 30 days$/
+    )
   })
 
   it('includes percentile in title when provided', () => {

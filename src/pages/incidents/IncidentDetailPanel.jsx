@@ -4,6 +4,7 @@
  */
 import { FullDate } from '../../components/TimeDisplay'
 import { getStatusColor } from './IncidentConstants'
+import ReliabilityLabel from '../../components/badges/ReliabilityLabel'
 
 export function IncidentDetailPanel({ incident, onClose, onGoToActor }) {
   if (!incident) return null
@@ -68,6 +69,7 @@ export function IncidentDetailModal({ incident, onClose, onGoToActor }) {
 function IncidentDetails({ incident, onGoToActor, isMobile = false }) {
   return (
     <div className="space-y-4 text-sm">
+      <ReliabilityLabel kind="incident" row={incident} />
       <div>
         <div className="text-gray-500 mb-1">Threat Actor</div>
         <button

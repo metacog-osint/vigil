@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { clsx } from 'clsx'
+import { trendTerm } from '../../lib/plainTerms'
 
 const TrendBadge = memo(function TrendBadge({ status, showLabel = true, size = 'sm' }) {
   const getConfig = () => {
@@ -8,26 +9,26 @@ const TrendBadge = memo(function TrendBadge({ status, showLabel = true, size = '
         return {
           color: 'bg-red-900/50 text-red-400 border-red-800',
           icon: '↑',
-          label: 'Escalating',
+          label: trendTerm('ESCALATING').label,
         }
       case 'DECLINING':
         return {
           color: 'bg-green-900/50 text-green-400 border-green-800',
           icon: '↓',
-          label: 'Declining',
+          label: trendTerm('DECLINING').label,
         }
       case 'INACTIVE':
         return {
           color: 'bg-gray-900/50 text-gray-500 border-gray-800',
           icon: '○',
-          label: 'Inactive',
+          label: trendTerm('INACTIVE').label,
         }
       case 'STABLE':
       default:
         return {
           color: 'bg-gray-800/50 text-gray-400 border-gray-700',
           icon: '→',
-          label: 'Stable',
+          label: trendTerm('STABLE').label,
         }
     }
   }
@@ -37,6 +38,7 @@ const TrendBadge = memo(function TrendBadge({ status, showLabel = true, size = '
 
   return (
     <span
+      title={trendTerm(status).hint}
       className={clsx(
         'inline-flex items-center gap-1 rounded border font-medium',
         config.color,
@@ -74,7 +76,10 @@ export const TrendIndicator = memo(function TrendIndicator({ status }) {
   }
 
   return (
-    <span className={clsx('text-xs font-bold', getColor())} title={status || 'STABLE'}>
+    <span
+      className={clsx('text-xs font-bold', getColor())}
+      title={`${trendTerm(status).label}. ${trendTerm(status).hint}`}
+    >
       {getIcon()}
     </span>
   )

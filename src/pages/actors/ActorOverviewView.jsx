@@ -91,7 +91,9 @@ export function ActorOverviewView({
         </div>
         <div className="cyber-card text-center">
           <div className="text-3xl font-bold text-red-400">{trendSummary.escalating}</div>
-          <div className="text-sm text-gray-400">Escalating</div>
+          <div className="text-sm text-gray-400" title="Escalating">
+            Busier than usual
+          </div>
         </div>
         <div className="cyber-card text-center">
           <div className="text-3xl font-bold text-cyan-400">{totalIncidents7d}</div>
@@ -210,7 +212,9 @@ export function ActorOverviewView({
                 d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
               />
             </svg>
-            Escalating Actors ({trendCounts.ESCALATING.length})
+            <span title="Escalating actors">
+              Threat actors busier than usual ({trendCounts.ESCALATING.length})
+            </span>
           </h3>
           <div className="flex flex-wrap gap-2">
             {trendCounts.ESCALATING.sort((a, b) => (b.incidents_7d || 0) - (a.incidents_7d || 0))

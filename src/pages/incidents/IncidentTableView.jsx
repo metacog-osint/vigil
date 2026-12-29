@@ -11,6 +11,7 @@ import { ColumnMenu } from '../../components/Tooltip'
 import { Sparkline } from '../../components/Sparkline'
 import { STATUS_OPTIONS, SECTOR_FILTER_OPTIONS, getStatusColor } from './IncidentConstants'
 import { FoldWindow } from '../../components/common'
+import ReliabilityLabel from '../../components/badges/ReliabilityLabel'
 
 export function IncidentTableView({
   incidents,
@@ -151,6 +152,7 @@ export function IncidentTableView({
                       {incident.victim_country && (
                         <div className="text-xs text-gray-500">{incident.victim_country}</div>
                       )}
+                      <ReliabilityLabel kind="incident" row={incident} className="mt-1" />
                     </div>
                   </div>
                 </td>

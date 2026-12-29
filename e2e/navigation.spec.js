@@ -48,10 +48,10 @@ test.describe('Navigation', () => {
   test('should navigate to IOCs page', async ({ page }) => {
     await openApp(page)
 
-    await navLink(page, 'IOC Search').click()
+    await navLink(page, 'Indicator Search').click()
 
     await expect(page).toHaveURL(/\/iocs/)
-    await expect(page.getByRole('heading', { name: 'IOC Intelligence' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Indicators', level: 1 })).toBeVisible()
   })
 
   test('should display Watchlists page', async ({ page }) => {

@@ -80,6 +80,18 @@ describe('SiteFooter: versions and coverage', () => {
     )
   })
 
+  it('links to the plain-language glossary', () => {
+    render(
+      <MemoryRouter>
+        <SiteFooter />
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('link', { name: 'Plain-language glossary' })).toHaveAttribute(
+      'href',
+      'https://theintelligence.company/glossary/'
+    )
+  })
+
   it('links to what Vigil does not cover', () => {
     renderFooter()
     expect(screen.getByRole('link', { name: 'What Vigil does not cover' })).toHaveAttribute(

@@ -62,8 +62,15 @@ export const SeverityBadge = memo(function SeverityBadge({
     lg: 'text-base px-3 py-1.5',
   }
 
+  const hasScore = score !== null && score !== undefined
+
   return (
     <span
+      title={
+        showScore && hasScore
+          ? `CVSS ${Number(score).toFixed(1)} of 10: the flaw's severity score (${config.label})`
+          : undefined
+      }
       className={clsx(
         'inline-flex items-center gap-1 rounded border font-medium',
         config.bg,
@@ -73,9 +80,7 @@ export const SeverityBadge = memo(function SeverityBadge({
         className
       )}
     >
-      {showScore && score !== null && score !== undefined && (
-        <span className="font-mono">{Number(score).toFixed(1)}</span>
-      )}
+      {showScore && hasScore && <span className="font-mono">{Number(score).toFixed(1)}</span>}
       {showLabel && <span>{config.label}</span>}
       {!showScore && !showLabel && <span>{config.label}</span>}
     </span>
@@ -124,11 +129,9 @@ export const EPSSBadge = memo(function EPSSBadge({ score, percentile, className 
           : 'bg-gray-500/20 border-gray-500/50 text-gray-400',
         className
       )}
-      title={
-        percentile
-          ? `EPSS: ${percentage}% (${(percentile * 100).toFixed(0)}th percentile)`
-          : `EPSS: ${percentage}%`
-      }
+      title={`EPSS ${percentage}%: FIRST's estimated chance this flaw is used in attacks in the next 30 days${
+        percentile ? ` (${(percentile * 100).toFixed(0)}th percentile)` : ''
+      }`}
     >
       <span>EPSS</span>
       <span className="font-mono">{percentage}%</span>
