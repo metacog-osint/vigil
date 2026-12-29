@@ -43,7 +43,7 @@ const TABLES = {
       filed_date: '2019-05-01',
       first_seen: '2026-10-29T03:16:00+00:00',
     },
-    // Filed in the window, but HHS OCR stays out of the feed.
+    // An HHS OCR report filed in the window is listed like any other.
     {
       ...NOTICE,
       id: 'hhs',
@@ -158,19 +158,34 @@ describe('GET /api/feed: breach notices', () => {
     expect(items['late-12'].data_as_of).toBe('2026-10-18T00:00:00Z')
   })
 
-  it('keeps a first-read backfill, HHS OCR and notices first seen before the window out', async () => {
+  it('keeps a first-read backfill and notices first seen before the window out', async () => {
     const { items } = await load()
-    expect(Object.keys(items).sort()).toEqual(['in-window', 'late-12'])
+    expect(Object.keys(items).sort()).toEqual(['hhs', 'in-window', 'late-12'])
     // A notice filed in the window carries no extra dates.
     expect(items['in-window'].title).toBe(
       'Example Corp reported a data breach to the California attorney general'
     )
   })
 
+  it('serves the same items as Atom and as JSON Feed, and refuses a view it does not have', async () => {
+    const atom = await handler(new Request('https://vigil.example/api/feed?format=atom'))
+    expect(atom.status).toBe(200)
+    expect(atom.headers.get('Content-Type')).toContain('application/atom+xml')
+    expect(await atom.text()).toContain('Late Posting LLC reported a data breach')
+    const jf = await handler(
+      new Request('https://vigil.example/api/feed?format=jsonfeed&view=anomalies')
+    )
+    expect(jf.status).toBe(200)
+    expect(jf.headers.get('Content-Type')).toContain('application/feed+json')
+    expect((await jf.json()).version).toBe('https://jsonfeed.org/version/1.1')
+    const bad = await handler(new Request('https://vigil.example/api/feed?view=anomalies'))
+    expect(bad.status).toBe(400)
+  })
+
   it('keeps both summary counts and says how many of the older notices it lists', async () => {
     const { summary } = await load()
     expect(summary).toContain(
-      '; 1 breach notice filed since 23 Oct; 2 older breach notices first seen since 23 Oct, filed before it (1 filed since 24 Aug listed in this feed)'
+      '; 2 breach notices filed since 23 Oct; 2 older breach notices first seen since 23 Oct, filed before it (1 filed since 24 Aug listed in this feed)'
     )
   })
 })

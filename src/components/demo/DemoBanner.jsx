@@ -20,7 +20,8 @@ export default function DemoBanner({ className = '' }) {
   }
 
   return (
-    <div
+    <section
+      aria-label="Demo mode"
       className={`bg-gradient-to-r from-cyber-accent/20 via-cyber-accent/10 to-cyber-accent/20 border-b border-cyber-accent/30 ${className}`}
     >
       <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2">
@@ -63,6 +64,6 @@ export default function DemoBanner({ className = '' }) {
           </button>
         </div>
       </div>
-    </div>
+    </section>
   )
 }

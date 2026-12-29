@@ -38,10 +38,11 @@ export async function getNewItemCounts(since) {
         .not('kev_date', 'is', null)
         .gte('kev_date', sinceISO.split('T')[0]),
 
-      // New IOCs
+      // New IOCs: the planner's estimate. An exact count over the indicator table runs past the
+      // request time limit, and the badge shows 99+ past a hundred.
       supabase
         .from('iocs')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'estimated', head: true })
         .gte('created_at', sinceISO),
     ])
 

@@ -155,6 +155,8 @@ function TourTooltip({ step, onNext, onPrev, onSkip, currentIndex, totalSteps })
 
   return (
     <div
+      role="dialog"
+      aria-label={step.title}
       className="fixed z-[9999] w-80 bg-gray-900 border border-cyan-500/50 rounded-xl shadow-2xl shadow-cyan-500/20"
       style={position}
     >
@@ -167,7 +169,7 @@ function TourTooltip({ step, onNext, onPrev, onSkip, currentIndex, totalSteps })
       </div>
 
       <div className="p-5">
-        <h3 className="text-lg font-semibold text-white mb-2">{step.title}</h3>
+        <h2 className="text-lg font-semibold text-white mb-2">{step.title}</h2>
         <p className="text-gray-400 text-sm mb-4">{step.description}</p>
 
         <div className="flex items-center justify-between">

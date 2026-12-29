@@ -6,18 +6,24 @@
 import { supabase } from './client'
 
 export const correlations = {
-  async getActorCorrelations(actorId) {
+  /**
+   * `publicView` leaves out techniques: almost every actor_techniques row comes
+   * from Ransomware.live, which is not shown without an account.
+   */
+  async getActorCorrelations(actorId, { publicView = false } = {}) {
     const [techniques, vulnerabilities, iocData] = await Promise.all([
       // Get TTPs
-      supabase
-        .from('actor_techniques')
-        .select(
-          `
+      publicView
+        ? { data: [] }
+        : supabase
+            .from('actor_techniques')
+            .select(
+              `
           *,
           technique:techniques(id, name, tactics, description)
         `
-        )
-        .eq('actor_id', actorId),
+            )
+            .eq('actor_id', actorId),
 
       // Get exploited vulnerabilities
       supabase

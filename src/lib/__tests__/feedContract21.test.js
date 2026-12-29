@@ -6,6 +6,7 @@ import {
   buildFeed,
   contractHealth,
   CONTRACT_REV,
+  CONTRACT_REV_WITHOUT_HEALTH,
   KIT_VERSION,
 } from '../../../api/_lib/doctrineFeed.js'
 
@@ -58,7 +59,8 @@ describe('feed contract 2.1', () => {
   it('states the revision and the vendored kit', () => {
     const fc = buildFeed(rows(), NOW)
     const kit = JSON.parse(readFileSync(join(process.cwd(), 'doctrine/kit/KIT.json'), 'utf8'))
-    expect(fc.contract_rev).toBe(CONTRACT_REV)
+    expect(fc.contract_rev).toBe(CONTRACT_REV_WITHOUT_HEALTH)
+    expect(buildFeed({ ...rows(), health: {} }, NOW).contract_rev).toBe(CONTRACT_REV)
     expect(fc.kit).toBe(KIT_VERSION)
     expect(KIT_VERSION).toBe(kit.version)
   })
@@ -80,7 +82,7 @@ describe('feed contract 2.1', () => {
 
   it('does not invent when a surge began', () => {
     const p = byId(buildFeed(rows(), NOW), ':actor:')
-    expect('last_change' in p).toBe(false)
+    expect(p.last_change).toBe('none')
     expect('last_change_at' in p).toBe(false)
   })
 

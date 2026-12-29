@@ -4,7 +4,8 @@
  * Combines IOC Search, Bulk Search, and Custom IOCs into a tabbed interface
  */
 import { useState, useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { useSignedIn } from '../hooks/useSignedIn'
 import { glossaryUrl } from '../lib/plainTerms'
 
 // Import existing page content as components
@@ -19,17 +20,24 @@ const TABS = [
 ]
 
 export default function IOCs() {
+  const signedIn = useSignedIn()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'search')
+  const [tab, setActiveTab] = useState(searchParams.get('tab') || 'search')
+  // Bulk search exports its results and the custom lists are stored per account.
+  const activeTab = signedIn ? tab : 'search'
+  // Set when the landing page's search box sent the visitor here.
+  const { state } = useLocation()
+  const [initialQuery] = useState(() => (typeof state?.q === 'string' ? state.q : ''))
 
   // Update URL when tab changes
   useEffect(() => {
+    if (!signedIn) return
     if (activeTab !== 'search') {
       setSearchParams({ tab: activeTab })
     } else {
       setSearchParams({})
     }
-  }, [activeTab, setSearchParams])
+  }, [activeTab, signedIn, setSearchParams])
 
   // Sync with URL on mount
   useEffect(() => {
@@ -56,18 +64,28 @@ export default function IOCs() {
           >
             <abbr title="indicators of compromise">IOCs</abbr>
           </a>
-          ), and keep your own lists.
+          ){signedIn ? ', and keep your own lists.' : '.'}
         </p>
+        {!signedIn && (
+          <p className="text-gray-400 text-sm mt-1">
+            Searching many at once, exporting and your own lists need an account.{' '}
+            <Link to="/auth?mode=login" className="text-cyan-400 underline">
+              Sign in
+            </Link>
+            .
+          </p>
+        )}
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-800">
-        <nav className="flex gap-4" aria-label="Indicator sections">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`
+      {signedIn && (
+        <div className="border-b border-gray-800">
+          <nav className="flex gap-4" aria-label="Indicator sections">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`
                 px-1 py-3 text-sm font-medium border-b-2 transition-colors
                 ${
                   activeTab === tab.id
@@ -75,17 +93,20 @@ export default function IOCs() {
                     : 'border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-700'
                 }
               `}
-              title={tab.description}
-            >
-              {tab.name}
-            </button>
-          ))}
-        </nav>
-      </div>
+                title={tab.description}
+              >
+                {tab.name}
+              </button>
+            ))}
+          </nav>
+        </div>
+      )}
 
       {/* Tab Content */}
       <div>
-        {activeTab === 'search' && <IOCSearchContent />}
+        {activeTab === 'search' && (
+          <IOCSearchContent initialQuery={initialQuery} publicView={!signedIn} />
+        )}
         {activeTab === 'bulk' && <BulkSearchContent />}
         {activeTab === 'custom' && <CustomIOCsContent />}
       </div>

@@ -13,6 +13,7 @@
  *   relationship, because a STIX `targets` would state the claim as fact. A CISA ADP rating is
  *   a note by CISA. Only a vulnerability in CISA's catalog carries a KEV reference.
  */
+import { withPlainText } from './untrustedText.js'
 
 export const STIX_DAYS = [7, 30, 90]
 export const STIX_DEFAULT_DAYS = 7
@@ -92,6 +93,9 @@ export async function buildStixBundle(
   { licences = [], kev = [], adp = [], adpVulns = [], claims = [], actors = [], counts = {}, days },
   now
 ) {
+  // Group and victim names come from leak sites: plain text only, capped (untrustedText.js).
+  claims = claims.map((c) => withPlainText(c, ['victim_name']))
+  actors = actors.map((a) => withPlainText(a, ['name']))
   const generated = now.toISOString()
   const cleared = new Map(
     licences.filter((l) => l.commercial_use === true).map((l) => [normalise(l.source_id), l])

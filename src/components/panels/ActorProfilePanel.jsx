@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from 'react'
 import { profiles } from '../../lib/supabase'
+import { defangHost } from '../../lib/defang'
 
 function SanctionsNotice({ sanctions }) {
   if (sanctions.length === 0) return null
@@ -130,8 +131,10 @@ function SiteSection({ sites }) {
               }`}
               title={site.available ? 'Reachable at last check' : 'Not reachable at last check'}
             />
-            {/* Addresses are shown as text, never as links. */}
-            <span className="text-xs font-mono text-gray-400 break-all">{site.fqdn}</span>
+            {/* Addresses are shown defanged and as text, never as links. */}
+            <span className="text-xs font-mono text-gray-400 break-all">
+              {defangHost(site.fqdn)}
+            </span>
           </div>
         ))}
         {sites.length > 6 && <div className="text-xs text-gray-600">+{sites.length - 6} more</div>}
@@ -140,7 +143,7 @@ function SiteSection({ sites }) {
   )
 }
 
-export default function ActorProfilePanel({ actorId, lastVictim }) {
+export default function ActorProfilePanel({ actorId, lastVictim, publicView = false }) {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -149,7 +152,7 @@ export default function ActorProfilePanel({ actorId, lastVictim }) {
     setLoading(true)
 
     profiles
-      .getActorProfile(actorId)
+      .getActorProfile(actorId, { publicView })
       .then((data) => {
         if (!cancelled) setProfile(data)
       })
@@ -163,7 +166,7 @@ export default function ActorProfilePanel({ actorId, lastVictim }) {
     return () => {
       cancelled = true
     }
-  }, [actorId])
+  }, [actorId, publicView])
 
   if (loading) {
     return <div className="h-16 bg-gray-800/50 rounded animate-pulse" />
@@ -193,8 +196,9 @@ export default function ActorProfilePanel({ actorId, lastVictim }) {
       <ToolSection tools={tools} />
       <SiteSection sites={sites} />
       <div className="text-xs text-gray-600">
-        Profile data from ransomware.live; designations from the OFAC SDN list; takedowns from the
-        announcing authority.
+        {publicView
+          ? 'Designations from the OFAC SDN list; takedowns from the announcing authority.'
+          : 'Profile data from ransomware.live; designations from the OFAC SDN list; takedowns from the announcing authority.'}
       </div>
     </div>
   )

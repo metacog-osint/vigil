@@ -2,8 +2,9 @@
  * Not found (ideas#300)
  *
  * Shown for an address that matches no route, in place of the silent jump
- * to the home page, so a broken or old link reads as broken. Vigil routes in
- * the browser, so Vercel still answers 200; the page and its title say 404.
+ * to the home page, so a broken or old link reads as broken. An address
+ * outside the route list in vercel.json is answered with a 404 status and
+ * dist/404.html, a copy of the app, which then shows this page.
  * `signedIn` false adds the sign-in link, since signed-in pages are not
  * routed for a visitor who has not signed in.
  */
@@ -51,14 +52,7 @@ export default function NotFound({ signedIn = false }) {
   if (signedIn) return <section className="max-w-2xl py-8">{body}</section>
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <header className="border-b border-gray-800">
-        <div className="max-w-4xl mx-auto px-6 py-6">
-          <Link to="/" className="text-2xl font-bold text-cyber-accent">
-            VIGIL
-          </Link>
-        </div>
-      </header>
+    <div>
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-6 py-12">
         {body}
       </main>

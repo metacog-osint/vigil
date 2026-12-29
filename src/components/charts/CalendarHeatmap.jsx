@@ -193,7 +193,7 @@ export default function CalendarHeatmap({
           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-cyan-500" />
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Activity by day">
           {/* Month labels */}
           {/* The row is the labels' positioning box, so they scroll with the
               grid instead of being placed against the page */}

@@ -229,7 +229,12 @@ export const PLAYBOOKS = [
       onTrigger: ['create_ticket', 'slack_alert'],
       onComplete: ['update_threat_intel', 'user_awareness_tracking'],
     },
-    references: [{ name: 'NIST Phishing Guidance', url: 'https://www.nist.gov/phishing' }],
+    references: [
+      {
+        name: 'NIST Phishing Guidance',
+        url: 'https://www.nist.gov/itl/smallbusinesscyber/guidance-topic/phishing',
+      },
+    ],
     mitreTechniques: ['T1566.001', 'T1566.002', 'T1598'],
   },
 

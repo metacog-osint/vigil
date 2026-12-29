@@ -30,6 +30,21 @@ const METERED = Symbol.for('vigil.meteredFetch')
  * Wraps `target.fetch` so calls inside withSubrequestBudget() are counted.
  * Idempotent. Returns a function that restores the original (for tests).
  */
+/**
+ * The longest any one call may take, headers and body, unless the caller passes its
+ * own signal. Without it a source that never answers holds the invocation until the
+ * platform ends it, and the run leaves no sync_log row. Long enough for the slowest
+ * Edge Function a feed calls.
+ */
+export const DEFAULT_FETCH_TIMEOUT_MS = 300_000
+
+export function withDefaultTimeout(input, init) {
+  if (init?.signal) return init
+  // A Request carries its own signal, which the caller chose.
+  if (typeof Request !== 'undefined' && input instanceof Request) return init
+  return { ...(init || {}), signal: AbortSignal.timeout(DEFAULT_FETCH_TIMEOUT_MS) }
+}
+
 export function installFetchMeter(target = globalThis) {
   const current = target.fetch
   if (typeof current !== 'function') throw new Error('installFetchMeter: no fetch to wrap')
@@ -39,7 +54,7 @@ export function installFetchMeter(target = globalThis) {
   const metered = function fetch(input, init) {
     const store = scope.getStore()
     if (store) store.budget.spend({ enforce: store.enforce })
-    return original.call(target, input, init)
+    return original.call(target, input, withDefaultTimeout(input, init))
   }
   metered[METERED] = true
   target.fetch = metered

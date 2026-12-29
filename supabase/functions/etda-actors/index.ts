@@ -38,6 +38,7 @@
  */
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const FEED = 'https://apt.etda.or.th/cgi-bin/getcard.cgi?g=all&o=json'
 const UA = 'Vigil Threat Intelligence metacog@theintelligence.company'
@@ -181,7 +182,9 @@ export function parseCards(payload: unknown): {
   return { rows, licence, unmapped: [...unmapped] }
 }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const refused = refuseUnlessServiceRole(req)
+  if (refused) return refused
   const started = Date.now()
 
   const url = Deno.env.get('SUPABASE_URL')

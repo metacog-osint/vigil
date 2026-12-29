@@ -16,9 +16,9 @@ import { fmtDate } from '../lib/time'
  *   the tier of the body that produced it, and a row that repeats another says
  *   so. "3 values · 1 origin" is the headline of the whole page.
  *
- *   It never presents a carried-forward figure as an established one. Nothing
- *   here has been read against its primary source, and the banner says so
- *   before the first number.
+ *   It never presents a carried-forward figure as an established one. The
+ *   banner says how many figures have been read at their source before the
+ *   first number, from the database's own count.
  */
 import { useEffect, useState } from 'react'
 import {
@@ -125,7 +125,23 @@ function ValueRow({ value }) {
             {value.repetition_depth > 1 ? ` (${value.repetition_depth} hops)` : ''}
           </div>
         )}
-        {value.citation && <div className="text-xs text-gray-600">{value.citation}</div>}
+        {value.citation && (
+          <div className="text-xs text-gray-600">
+            {value.source_url ? (
+              <a
+                href={value.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 underline hover:text-gray-200"
+              >
+                {value.citation}
+              </a>
+            ) : (
+              value.citation
+            )}
+          </div>
+        )}
+        {value.notes && <div className="text-xs text-gray-500 mt-1 max-w-md">{value.notes}</div>}
       </td>
       <td className="py-2 pr-3 whitespace-nowrap">
         {/* The originator's tier, not the repeater's. */}
@@ -209,6 +225,35 @@ function ClaimCard({ claim, values }) {
           </p>
         )}
       </div>
+    </div>
+  )
+}
+
+/** How many figures anyone has read at their source. An unread count is not a zero. */
+function SourceCheckNotice({ coverage }) {
+  const { verified = null, values = null } = coverage || {}
+
+  let headline
+  let detail
+  if (verified === 0) {
+    headline = 'Nothing on this page has been checked at source.'
+    detail = 'Every figure was entered from a compilation.'
+  } else if (verified === null || values === null) {
+    headline = 'Not every figure here may have been checked at source.'
+    detail = 'The count of checked figures is not available.'
+  } else {
+    headline = `${figure(verified)} of the ${figure(values)} figures on this page have been read at their source.`
+    detail = 'Each of those links to the page it was read on.'
+  }
+
+  return (
+    <div className="cyber-card p-4 border-amber-800/50">
+      <p className="text-sm text-amber-200/90">
+        <strong className="font-medium">{headline}</strong> {detail} The Checked column says{' '}
+        <span className="text-amber-300">carried forward</span> where nobody has read the source
+        yet, and <span className="text-amber-300">unconfirmed</span> where the source could not be
+        found.
+      </p>
     </div>
   )
 }
@@ -297,14 +342,7 @@ export default function ContestedClaims() {
       </div>
 
       {/* Said before the first figure, deliberately. */}
-      <div className="cyber-card p-4 border-amber-800/50">
-        <p className="text-sm text-amber-200/90">
-          <strong className="font-medium">Nothing on this page has been checked at source.</strong>{' '}
-          Every figure was entered from a compilation and carries{' '}
-          <span className="text-amber-300">carried forward</span> until someone reads it against the
-          primary document. Each one is queued in the review queue as exactly that work.
-        </p>
-      </div>
+      <SourceCheckNotice coverage={coverage} />
 
       <CoverageStrip coverage={coverage} />
 

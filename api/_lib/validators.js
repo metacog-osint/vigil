@@ -5,8 +5,9 @@
 
 // Allowed sort fields per entity type
 const ALLOWED_SORT_FIELDS = {
-  actors: ['name', 'last_seen', 'first_seen', 'incident_count', 'trend_status', 'created_at'],
-  incidents: ['discovered_date', 'victim_name', 'created_at', 'severity', 'threat_actor'],
+  // actors and incidents are read from the *_commercial views, so only the views' columns sort
+  actors: ['name'],
+  incidents: ['discovered_date', 'victim_name', 'incident_date', 'claim_date'],
   iocs: ['created_at', 'last_seen', 'type', 'threat_level', 'first_seen'],
   vulnerabilities: ['published_date', 'cvss_score', 'cve_id', 'created_at', 'severity'],
 }

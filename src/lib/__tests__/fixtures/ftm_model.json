@@ -1,0 +1,806 @@
+{
+  "source": "https://github.com/opensanctions/followthemoney/blob/v4.11.3/js/src/defaultModel.json",
+  "version": "4.11.3",
+  "licence": "Extract of the FollowTheMoney data model, MIT License. Copyright (c) 2017-2024 Journalism Development Network, Inc.; Copyright (c) 2025 OpenSanctions Datenbanken GmbH.",
+  "schemata": {
+    "Analyzable": {
+      "extends": [],
+      "abstract": true,
+      "required": [],
+      "properties": {
+        "companiesMentioned": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "detectedCountry": {
+          "maxLength": 16,
+          "type": "country"
+        },
+        "detectedLanguage": {
+          "maxLength": 16,
+          "type": "language"
+        },
+        "emailMentioned": {
+          "maxLength": 250,
+          "type": "email"
+        },
+        "ibanMentioned": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "ipMentioned": {
+          "maxLength": 64,
+          "type": "ip"
+        },
+        "locationMentioned": {
+          "maxLength": 250,
+          "type": "address"
+        },
+        "namesMentioned": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "peopleMentioned": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "phoneMentioned": {
+          "maxLength": 64,
+          "type": "phone"
+        }
+      }
+    },
+    "Event": {
+      "extends": ["Analyzable", "Interval", "Thing"],
+      "abstract": false,
+      "required": ["name"],
+      "properties": {
+        "important": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "involved": {
+          "maxLength": 200,
+          "range": "LegalEntity",
+          "type": "entity"
+        },
+        "location": {
+          "maxLength": 250,
+          "type": "address"
+        },
+        "organizer": {
+          "maxLength": 200,
+          "range": "LegalEntity",
+          "type": "entity"
+        }
+      }
+    },
+    "Interval": {
+      "extends": [],
+      "abstract": true,
+      "required": [],
+      "properties": {
+        "alephUrl": {
+          "maxLength": 4096,
+          "type": "url"
+        },
+        "date": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "description": {
+          "maxLength": 65000,
+          "type": "text"
+        },
+        "endDate": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "indexText": {
+          "maxLength": 65000,
+          "type": "text"
+        },
+        "modifiedAt": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "namesMentioned": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "proof": {
+          "maxLength": 200,
+          "range": "Document",
+          "type": "entity"
+        },
+        "publisher": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "publisherUrl": {
+          "maxLength": 4096,
+          "type": "url"
+        },
+        "recordId": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "retrievedAt": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "sourceUrl": {
+          "maxLength": 4096,
+          "type": "url"
+        },
+        "startDate": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "summary": {
+          "maxLength": 65000,
+          "type": "text"
+        }
+      }
+    },
+    "LegalEntity": {
+      "extends": ["Thing"],
+      "abstract": false,
+      "required": ["name"],
+      "properties": {
+        "abbreviation": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "agencyClient": {
+          "maxLength": 200,
+          "range": "Representation",
+          "type": "entity"
+        },
+        "agentRepresentation": {
+          "maxLength": 200,
+          "range": "Representation",
+          "type": "entity"
+        },
+        "brightQueryId": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "brightQueryOrgId": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "bvdId": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "callForTenders": {
+          "maxLength": 200,
+          "range": "CallForTenders",
+          "type": "entity"
+        },
+        "callsMade": {
+          "maxLength": 200,
+          "range": "Call",
+          "type": "entity"
+        },
+        "callsReceived": {
+          "maxLength": 200,
+          "range": "Call",
+          "type": "entity"
+        },
+        "cikCode": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "classification": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "contractAuthority": {
+          "maxLength": 200,
+          "range": "Contract",
+          "type": "entity"
+        },
+        "contractAwardSupplier": {
+          "maxLength": 200,
+          "range": "ContractAward",
+          "type": "entity"
+        },
+        "controlledEntities": {
+          "maxLength": 200,
+          "range": "Control",
+          "type": "entity"
+        },
+        "controllingEntities": {
+          "maxLength": 200,
+          "range": "Control",
+          "type": "entity"
+        },
+        "cryptoWallets": {
+          "maxLength": 200,
+          "range": "CryptoWallet",
+          "type": "entity"
+        },
+        "debtCreditor": {
+          "maxLength": 200,
+          "range": "Debt",
+          "type": "entity"
+        },
+        "debtDebtor": {
+          "maxLength": 200,
+          "range": "Debt",
+          "type": "entity"
+        },
+        "delegatedCallForTenders": {
+          "maxLength": 200,
+          "range": "CallForTenders",
+          "type": "entity"
+        },
+        "directorshipDirector": {
+          "maxLength": 200,
+          "range": "Directorship",
+          "type": "entity"
+        },
+        "dissolutionDate": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "dunsCode": {
+          "maxLength": 16,
+          "type": "identifier"
+        },
+        "economicActivityDeclarant": {
+          "maxLength": 200,
+          "range": "EconomicActivity",
+          "type": "entity"
+        },
+        "economicActivityHolder": {
+          "maxLength": 200,
+          "range": "EconomicActivity",
+          "type": "entity"
+        },
+        "economicActivityReceiver": {
+          "maxLength": 200,
+          "range": "EconomicActivity",
+          "type": "entity"
+        },
+        "economicActivitySender": {
+          "maxLength": 200,
+          "range": "EconomicActivity",
+          "type": "entity"
+        },
+        "email": {
+          "maxLength": 250,
+          "type": "email"
+        },
+        "emailsReceived": {
+          "maxLength": 200,
+          "range": "Email",
+          "type": "entity"
+        },
+        "emailsSent": {
+          "maxLength": 200,
+          "range": "Email",
+          "type": "entity"
+        },
+        "eventsInvolved": {
+          "maxLength": 200,
+          "range": "Event",
+          "type": "entity"
+        },
+        "eventsOrganized": {
+          "maxLength": 200,
+          "range": "Event",
+          "type": "entity"
+        },
+        "icijId": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "idNumber": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "identification": {
+          "maxLength": 200,
+          "range": "Identification",
+          "type": "entity"
+        },
+        "incorporationDate": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "innCode": {
+          "maxLength": 32,
+          "type": "identifier"
+        },
+        "jurisdiction": {
+          "maxLength": 16,
+          "type": "country"
+        },
+        "legalForm": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "leiCode": {
+          "maxLength": 32,
+          "type": "identifier"
+        },
+        "licenseNumber": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "mainCountry": {
+          "maxLength": 16,
+          "type": "country"
+        },
+        "membershipMember": {
+          "maxLength": 200,
+          "range": "Membership",
+          "type": "entity"
+        },
+        "mentionedBy": {
+          "maxLength": 200,
+          "range": "Mention",
+          "type": "entity"
+        },
+        "messagesReceived": {
+          "maxLength": 200,
+          "range": "Message",
+          "type": "entity"
+        },
+        "messagesSent": {
+          "maxLength": 200,
+          "range": "Message",
+          "type": "entity"
+        },
+        "npiCode": {
+          "maxLength": 16,
+          "type": "identifier"
+        },
+        "ogrnCode": {
+          "maxLength": 32,
+          "type": "identifier"
+        },
+        "okpoCode": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "okvedCode": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "opencorporatesUrl": {
+          "maxLength": 4096,
+          "type": "url"
+        },
+        "operatedVehicles": {
+          "maxLength": 200,
+          "range": "Vehicle",
+          "type": "entity"
+        },
+        "ownedVehicles": {
+          "maxLength": 200,
+          "range": "Vehicle",
+          "type": "entity"
+        },
+        "ownershipOwner": {
+          "maxLength": 200,
+          "range": "Ownership",
+          "type": "entity"
+        },
+        "parent": {
+          "maxLength": 200,
+          "range": "LegalEntity",
+          "type": "entity"
+        },
+        "paymentBeneficiary": {
+          "maxLength": 200,
+          "range": "Payment",
+          "type": "entity"
+        },
+        "paymentPayer": {
+          "maxLength": 200,
+          "range": "Payment",
+          "type": "entity"
+        },
+        "phone": {
+          "maxLength": 32,
+          "type": "phone"
+        },
+        "predecessors": {
+          "maxLength": 200,
+          "range": "Succession",
+          "type": "entity"
+        },
+        "projectParticipation": {
+          "maxLength": 200,
+          "range": "ProjectParticipant",
+          "type": "entity"
+        },
+        "registrationNumber": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "sayariId": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "sector": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "securities": {
+          "maxLength": 200,
+          "range": "Security",
+          "type": "entity"
+        },
+        "status": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "subsidiaries": {
+          "maxLength": 200,
+          "range": "LegalEntity",
+          "type": "entity"
+        },
+        "successors": {
+          "maxLength": 200,
+          "range": "Succession",
+          "type": "entity"
+        },
+        "swiftBic": {
+          "maxLength": 16,
+          "type": "identifier"
+        },
+        "taxNumber": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "taxRolls": {
+          "maxLength": 200,
+          "range": "TaxRoll",
+          "type": "entity"
+        },
+        "taxStatus": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "uniqueEntityId": {
+          "maxLength": 32,
+          "type": "identifier"
+        },
+        "uscCode": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "userAccounts": {
+          "maxLength": 200,
+          "range": "UserAccount",
+          "type": "entity"
+        },
+        "vatCode": {
+          "maxLength": 32,
+          "type": "identifier"
+        },
+        "website": {
+          "maxLength": 4096,
+          "type": "url"
+        }
+      }
+    },
+    "Organization": {
+      "extends": ["LegalEntity"],
+      "abstract": false,
+      "required": ["name"],
+      "properties": {
+        "bankAccounts": {
+          "maxLength": 200,
+          "range": "BankAccount",
+          "type": "entity"
+        },
+        "cageCode": {
+          "maxLength": 16,
+          "type": "identifier"
+        },
+        "directorshipOrganization": {
+          "maxLength": 200,
+          "range": "Directorship",
+          "type": "entity"
+        },
+        "employees": {
+          "maxLength": 200,
+          "range": "Employment",
+          "type": "entity"
+        },
+        "giiNumber": {
+          "maxLength": 20,
+          "type": "identifier"
+        },
+        "imoNumber": {
+          "maxLength": 16,
+          "type": "identifier"
+        },
+        "irsCode": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "membershipOrganization": {
+          "maxLength": 200,
+          "range": "Membership",
+          "type": "entity"
+        },
+        "permId": {
+          "maxLength": 16,
+          "type": "identifier"
+        },
+        "positions": {
+          "maxLength": 200,
+          "range": "Position",
+          "type": "entity"
+        }
+      }
+    },
+    "Thing": {
+      "extends": [],
+      "abstract": true,
+      "required": ["name"],
+      "properties": {
+        "address": {
+          "maxLength": 250,
+          "type": "address"
+        },
+        "addressEntity": {
+          "maxLength": 200,
+          "range": "Address",
+          "type": "entity"
+        },
+        "alephUrl": {
+          "maxLength": 4096,
+          "type": "url"
+        },
+        "alias": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "candidateSimilars": {
+          "maxLength": 200,
+          "range": "Similar",
+          "type": "entity"
+        },
+        "country": {
+          "maxLength": 16,
+          "type": "country"
+        },
+        "courtCase": {
+          "maxLength": 200,
+          "range": "CourtCaseParty",
+          "type": "entity"
+        },
+        "createdAt": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "description": {
+          "maxLength": 65000,
+          "type": "text"
+        },
+        "documentedBy": {
+          "maxLength": 200,
+          "range": "Documentation",
+          "type": "entity"
+        },
+        "indexText": {
+          "maxLength": 65000,
+          "type": "text"
+        },
+        "keywords": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "matchSimilars": {
+          "maxLength": 200,
+          "range": "Similar",
+          "type": "entity"
+        },
+        "modifiedAt": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "name": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "noteEntities": {
+          "maxLength": 200,
+          "range": "Note",
+          "type": "entity"
+        },
+        "notes": {
+          "maxLength": 65000,
+          "type": "text"
+        },
+        "previousName": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "program": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "programId": {
+          "maxLength": 64,
+          "type": "identifier"
+        },
+        "proof": {
+          "maxLength": 200,
+          "range": "Document",
+          "type": "entity"
+        },
+        "publisher": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "publisherUrl": {
+          "maxLength": 4096,
+          "type": "url"
+        },
+        "retrievedAt": {
+          "maxLength": 32,
+          "type": "date"
+        },
+        "riskSource": {
+          "maxLength": 200,
+          "range": "Thing",
+          "type": "entity"
+        },
+        "risks": {
+          "maxLength": 200,
+          "range": "Risk",
+          "type": "entity"
+        },
+        "sanctions": {
+          "maxLength": 200,
+          "range": "Sanction",
+          "type": "entity"
+        },
+        "sourceUrl": {
+          "maxLength": 4096,
+          "type": "url"
+        },
+        "summary": {
+          "maxLength": 65000,
+          "type": "text"
+        },
+        "topics": {
+          "maxLength": 64,
+          "type": "topic"
+        },
+        "unknownLinkFrom": {
+          "maxLength": 200,
+          "range": "UnknownLink",
+          "type": "entity"
+        },
+        "unknownLinkTo": {
+          "maxLength": 200,
+          "range": "UnknownLink",
+          "type": "entity"
+        },
+        "weakAlias": {
+          "maxLength": 384,
+          "type": "name"
+        },
+        "wikidataId": {
+          "maxLength": 32,
+          "type": "identifier"
+        },
+        "wikipediaUrl": {
+          "maxLength": 4096,
+          "type": "url"
+        }
+      }
+    }
+  },
+  "types": {
+    "topic": [
+      "asset.frozen",
+      "corp.clone",
+      "corp.disqual",
+      "corp.offshore",
+      "corp.public",
+      "corp.shell",
+      "crime",
+      "crime.boss",
+      "crime.cyber",
+      "crime.env",
+      "crime.fin",
+      "crime.fraud",
+      "crime.terror",
+      "crime.theft",
+      "crime.traffick",
+      "crime.traffick.drug",
+      "crime.traffick.human",
+      "crime.war",
+      "debarment",
+      "export.control",
+      "export.control.linked",
+      "export.risk",
+      "fin",
+      "fin.adivsor",
+      "fin.bank",
+      "fin.fund",
+      "forced.labor",
+      "geo.risk",
+      "gov",
+      "gov.admin",
+      "gov.executive",
+      "gov.financial",
+      "gov.head",
+      "gov.igo",
+      "gov.judicial",
+      "gov.legislative",
+      "gov.muni",
+      "gov.national",
+      "gov.religion",
+      "gov.security",
+      "gov.soe",
+      "gov.state",
+      "invest.ban",
+      "invest.risk",
+      "mare.detained",
+      "mare.shadow",
+      "mare.sts",
+      "mil",
+      "poi",
+      "pol.party",
+      "pol.union",
+      "reg.action",
+      "reg.warn",
+      "rel",
+      "role.acct",
+      "role.act",
+      "role.civil",
+      "role.diplo",
+      "role.journo",
+      "role.judge",
+      "role.lawyer",
+      "role.lobby",
+      "role.oligarch",
+      "role.pep",
+      "role.pep.frmr",
+      "role.pep.intl",
+      "role.pep.natl",
+      "role.pol",
+      "role.rca",
+      "role.spy",
+      "sanction",
+      "sanction.control",
+      "sanction.counter",
+      "sanction.linked",
+      "wanted"
+    ],
+    "maxLength": {
+      "address": 250,
+      "checksum": 40,
+      "country": 16,
+      "date": 32,
+      "email": 250,
+      "entity": 200,
+      "gender": 16,
+      "html": 65000,
+      "identifier": 64,
+      "ip": 64,
+      "json": 250,
+      "language": 16,
+      "mimetype": 250,
+      "name": 384,
+      "number": 250,
+      "phone": 64,
+      "string": 1024,
+      "text": 65000,
+      "topic": 64,
+      "url": 4096
+    }
+  }
+}

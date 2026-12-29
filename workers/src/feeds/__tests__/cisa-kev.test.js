@@ -58,12 +58,15 @@ describe('ingestCISAKEV reconcile', () => {
     expect(out.reconcile).toBeNull()
   })
 
-  it('reports a reconcile error without failing the job', async () => {
+  it('fails the run on a reconcile error, and keeps the counts of what it stored', async () => {
     stubFetch(catalogue(10))
     const db = fakeDb()
     db.rpc.mockImplementation(() => Promise.resolve({ data: null, error: { message: 'refusing' } }))
     const out = await ingestCISAKEV(db)
-    expect(out.success).toBe(true)
+    expect(out.success).toBe(false)
+    expect(out.error).toBe('KEV removal step failed: refusing')
     expect(out.reconcile).toEqual({ error: 'refusing' })
+    expect(out.updated + out.added).toBe(10)
+    expect(out.failed).toBe(0)
   })
 })

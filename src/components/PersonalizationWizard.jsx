@@ -144,7 +144,7 @@ export default function PersonalizationWizard({ onComplete, onSkip }) {
       className="fixed inset-0 flex items-center justify-center z-[10000] p-4"
       style={{ backgroundColor: 'rgba(0, 0, 0, 0.95)' }}
     >
-      <div className="bg-[#0a0f1a] border border-cyan-500/30 rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl shadow-cyan-500/10">
+      <div className="bg-gray-800 border border-cyan-500/30 rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl shadow-cyan-500/10">
         {/* Header */}
         <div className="p-6 border-b border-gray-800 flex-shrink-0">
           <div className="flex items-center justify-between mb-2">

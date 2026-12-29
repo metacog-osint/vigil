@@ -101,7 +101,7 @@ export function ActorTableView({
                   tooltip={{
                     content:
                       'Current week incidents / previous week incidents. Velocity shows incidents per day.',
-                    source: 'ransomware.live',
+                    source: 'RansomLook and other leak-site trackers',
                   }}
                 >
                   7d / Prev
@@ -236,7 +236,7 @@ export function ActorTableView({
                         ? ` Averaging ${actor.incident_velocity} incidents per day.`
                         : ''
                     }`}
-                    source="ransomware.live"
+                    source="RansomLook and other leak-site trackers"
                     position="left"
                   >
                     <div className="flex items-center gap-2">

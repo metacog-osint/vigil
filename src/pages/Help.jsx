@@ -586,12 +586,11 @@ Authorization: Bearer vgl_your_api_key_here
 
 | Endpoint | Description |
 |----------|-------------|
-| \`GET /api/actors\` | List threat actors |
-| \`GET /api/actors/:id\` | Get actor details |
-| \`GET /api/incidents\` | List incidents |
-| \`GET /api/vulnerabilities\` | List vulnerabilities |
-| \`GET /api/iocs\` | Search IOCs |
-| \`GET /api/alerts\` | List CISA alerts |
+| \`GET /api/v1/actors\` | List threat actors |
+| \`GET /api/v1/actors/:id\` | Get actor details |
+| \`GET /api/v1/incidents\` | List incidents |
+| \`GET /api/v1/vulnerabilities\` | List vulnerabilities |
+| \`GET /api/v1/iocs\` | Search IOCs |
 
 ### Query Parameters
 
@@ -607,7 +606,7 @@ Authorization: Bearer vgl_your_api_key_here
 
 \`\`\`bash
 curl -H "Authorization: Bearer vgl_xxx" \\
-  "https://vigil.theintelligence.company/api/actors?limit=10&sort=incident_velocity"
+  "https://vigil.theintelligence.company/api/v1/actors?limit=10&sort=incident_velocity"
 \`\`\`
 
 ### Rate Limits
@@ -663,10 +662,11 @@ function formatMarkdown(md) {
       '<pre class="bg-gray-900 p-4 rounded-lg overflow-x-auto mb-4"><code class="text-sm font-mono text-gray-300">$2</code></pre>'
     )
     .replace(/^- (.*$)/gim, '<li class="text-gray-300 ml-4">$1</li>')
-    .replace(/(<li>.*<\/li>\n?)+/g, '<ul class="list-disc mb-4">$&</ul>')
-    .replace(/^\d+\. (.*$)/gim, '<li class="text-gray-300 ml-4">$1</li>')
+    .replace(/(<li [^>]*>.*<\/li>\n?)+/g, '<ul class="list-disc mb-4">$&</ul>')
+    .replace(/^\d+\. (.*$)/gim, '<li class="ml-4 text-gray-300">$1</li>')
+    .replace(/(<li class="ml-4 [^>]*>.*<\/li>\n?)+/g, '<ol class="list-decimal mb-4">$&</ol>')
     .replace(/\n\n/g, '</p><p class="text-gray-400 mb-4">')
-    .replace(/^(?!<[huptl])/gim, '<p class="text-gray-400 mb-4">')
+    .replace(/^(?!<[huptlo/])/gim, '<p class="text-gray-400 mb-4">')
 }
 
 export default function Help() {
@@ -742,7 +742,7 @@ export default function Help() {
             </div>
           </a>
           <a
-            href="https://github.com/anthropics/claude-code/issues"
+            href="https://github.com/metacog-osint/vigil/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 p-4 bg-gray-800/50 rounded-lg hover:bg-gray-800 transition-colors"

@@ -61,7 +61,14 @@
  * Only feeds where silence is abnormal have a threshold (18 h for ransomlook;
  * the measurement is in 163). `stalled` is null for the rest, which this reads
  * as not watched, never as fine.
+ *
+ * A RUN THAT STORES THE CATALOGUE BUT CANNOT REMOVE FROM IT
+ *
+ * scripts/kev-removals.mjs checks that Vigil lists no CVE that CISA has taken
+ * out of its KEV catalogue. Nothing above can see that fault.
  */
+
+import { kevRemovals, kevSummary, readKevState } from './kev-removals.mjs'
 
 const BROKEN_STATES = new Set(['stale', 'never'])
 
@@ -281,6 +288,13 @@ async function main() {
   const theirs = broken.filter((f) => f.last_status === 'error' && isSourceError(f))
   const ours = broken.filter((f) => !theirs.includes(f))
 
+  let kev
+  try {
+    kev = kevRemovals(await readKevState(url, key))
+  } catch (e) {
+    kev = { problems: [`The KEV removal check could not read Vigil's data: ${e.message}`], notes: [] }
+  }
+
   const summary = [
     '## Critical feed health',
     '',
@@ -306,6 +320,8 @@ async function main() {
     table(feeds),
     '',
     '</details>',
+    '',
+    kevSummary(kev),
   ].join('\n')
 
   // eslint-disable-next-line no-console -- the job summary is this script's output
@@ -316,6 +332,8 @@ async function main() {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`)
   }
 
+  for (const text of kev.problems) console.error(`::error::${text}`)
+
   if (broken.length) {
     const why = [
       ours.length ? `${ours.length} broken in Vigil` : null,
@@ -324,8 +342,8 @@ async function main() {
       .filter(Boolean)
       .join('; ')
     console.error(`::error::${broken.length} critical feed(s) not running: ${why}. See the job summary.`)
-    process.exit(1)
   }
+  if (broken.length || kev.problems.length) process.exit(1)
 }
 
 // Only run when invoked directly, so the helpers above stay testable.

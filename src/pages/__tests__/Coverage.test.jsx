@@ -50,6 +50,15 @@ describe('Coverage: what Vigil does not cover', () => {
     expect(item).toHaveTextContent(`(${expected})`)
   })
 
+  it('shows a dated note under the source it is about', () => {
+    renderPage()
+    const noted = COVERAGE.flatMap((area) => area.reads).filter((source) => source.note)
+    for (const source of noted) {
+      expect(source.note, source.name).toMatch(/\b20\d\d\b/)
+      expect(screen.getByText(source.name).closest('li')).toHaveTextContent(source.note)
+    }
+  })
+
   it('has a heading for every area, and links to the licences', () => {
     renderPage()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('What Vigil does not cover')

@@ -2,7 +2,9 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
+import './styles/tic-palette.css'
 import './index.css'
+import './styles/site.css'
 
 // Shared time settings (public/tic-time.js): redraw everything when the viewer changes zone or clock.
 if (window.TicTime) window.TicTime.onChange(() => window.location.reload())

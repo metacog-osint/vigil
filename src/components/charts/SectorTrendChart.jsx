@@ -12,7 +12,7 @@ import {
 } from 'recharts'
 
 const SECTOR_COLORS = [
-  '#00ff88',
+  'var(--accent)',
   '#3b82f6',
   '#f59e0b',
   '#ef4444',
@@ -165,8 +165,8 @@ export function ActivityTrendChart({ data, loading, height = 200 }) {
       <AreaChart data={chartData}>
         <defs>
           <linearGradient id="activityGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#00ff88" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="#00ff88" stopOpacity={0} />
+            <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.3} />
+            <stop offset="95%" stopColor="var(--accent)" stopOpacity={0} />
           </linearGradient>
         </defs>
         <XAxis
@@ -185,7 +185,12 @@ export function ActivityTrendChart({ data, loading, height = 200 }) {
           labelFormatter={(v) => fmtDate(v, { year: true })}
           formatter={(value) => [value, 'Incidents']}
         />
-        <Area type="monotone" dataKey="count" stroke="#00ff88" fill="url(#activityGradient)" />
+        <Area
+          type="monotone"
+          dataKey="count"
+          stroke="var(--accent)"
+          fill="url(#activityGradient)"
+        />
       </AreaChart>
     </ResponsiveContainer>
   )
@@ -208,14 +213,14 @@ export function ActivityTrendMini({ data, loading, height = 80 }) {
       <AreaChart data={chartData}>
         <defs>
           <linearGradient id="miniActivityGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#00ff88" stopOpacity={0.2} />
-            <stop offset="95%" stopColor="#00ff88" stopOpacity={0} />
+            <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.2} />
+            <stop offset="95%" stopColor="var(--accent)" stopOpacity={0} />
           </linearGradient>
         </defs>
         <Area
           type="monotone"
           dataKey="count"
-          stroke="#00ff88"
+          stroke="var(--accent)"
           strokeWidth={1.5}
           fill="url(#miniActivityGradient)"
         />

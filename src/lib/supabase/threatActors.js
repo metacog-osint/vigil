@@ -5,6 +5,18 @@
 
 import { supabase } from './client'
 
+/** A value inside a PostgREST or() filter, quoted so a comma, bracket or quote in it is text, not syntax. */
+const quoted = (value) => `"${value.replace(/[\\"]/g, '\\$&')}"`
+
+/**
+ * The name-or-alias filter for a visitor's search text. `%`, `_` and `\` are literal in the name match;
+ * the alias match is exact, as before.
+ */
+export function searchFilter(search) {
+  const like = `%${search.replace(/[\\%_]/g, '\\$&')}%`
+  return `name.ilike.${quoted(like)},aliases.cs.{${quoted(search)}}`
+}
+
 export const threatActors = {
   async getAll(options = {}) {
     const {
@@ -27,7 +39,7 @@ export const threatActors = {
       .range(offset, offset + limit - 1)
 
     if (search) {
-      query = query.or(`name.ilike.%${search}%,aliases.cs.{${search}}`)
+      query = query.or(searchFilter(search))
     }
 
     if (sector) {

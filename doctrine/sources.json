@@ -90,8 +90,16 @@
       "independence_group": "victim-filings",
       "ease_of_faking": "low",
       "cadence_s": 86400,
-      "descriptor": "Breach notices filed with the California, Washington and Oregon attorneys general; the state is the regulator that received the notice, not where the company is.",
+      "descriptor": "Breach notices filed with state attorneys general (CA, WA, OR, VT, MT, SC, ID, DE); the state is the regulator that received the notice, not where the company is.",
       "licence": "US state government public record"
+    },
+    "hhs-ocr": {
+      "grade": "A2",
+      "independence_group": "victim-filings",
+      "ease_of_faking": "low",
+      "cadence_s": 86400,
+      "descriptor": "HHS Office for Civil Rights Breach Portal: breaches of health information affecting 500 or more people, reported by the covered entity or its business associate. Grade proposed 4 Dec 2026; to be confirmed.",
+      "licence": "US public domain"
     },
     "sec-edgar": {
       "grade": "A2",

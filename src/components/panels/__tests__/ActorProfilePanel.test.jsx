@@ -59,6 +59,15 @@ describe('ActorProfilePanel', () => {
     render(<ActorProfilePanel actorId="a1" />)
 
     expect(await screen.findByText('Leak sites (2, 1 reachable)')).toBeInTheDocument()
+    // Defanged, and text rather than a link
+    expect(screen.getByText('aaa[.]onion')).toBeInTheDocument()
+    expect(screen.queryByText('aaa.onion')).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('asks for no tooling or leak sites in the public view, and credits only what it shows', async () => {
+    render(<ActorProfilePanel actorId="a1" publicView />)
+    await waitFor(() => expect(getActorProfile).toHaveBeenCalledWith('a1', { publicView: true }))
   })
 
   const CRONOS = {

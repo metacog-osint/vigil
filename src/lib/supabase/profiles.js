@@ -10,23 +10,31 @@ export const profiles = {
   /**
    * Everything a group page shows beyond incidents and techniques.
    * One round trip; each table is small and indexed on actor_id.
+   *
+   * `publicView` leaves out tooling and leak sites, which come only from
+   * Ransomware.live and are not shown without an account.
    */
-  async getActorProfile(actorId) {
+  async getActorProfile(actorId, { publicView = false } = {}) {
     if (!actorId) return { tools: [], sites: [], sanctions: [], takedowns: [] }
+    const none = { data: [] }
 
     const [tools, sites, sanctions, takedowns] = await Promise.all([
-      supabase
-        .from('actor_tools')
-        .select('tool_name, category, source, last_seen')
-        .eq('actor_id', actorId)
-        .order('category')
-        .order('tool_name'),
-      supabase
-        .from('actor_sites')
-        .select('fqdn, enabled, available, source, last_seen')
-        .eq('actor_id', actorId)
-        .order('available', { ascending: false })
-        .order('fqdn'),
+      publicView
+        ? none
+        : supabase
+            .from('actor_tools')
+            .select('tool_name, category, source, last_seen')
+            .eq('actor_id', actorId)
+            .order('category')
+            .order('tool_name'),
+      publicView
+        ? none
+        : supabase
+            .from('actor_sites')
+            .select('fqdn, enabled, available, source, last_seen')
+            .eq('actor_id', actorId)
+            .order('available', { ascending: false })
+            .order('fqdn'),
       supabase
         .from('actor_sanctions')
         .select('entity_name, entity_uid, programs, match_basis, source, first_seen')

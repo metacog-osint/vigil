@@ -2,16 +2,19 @@
  * Threat Actors API Endpoint
  * GET /api/v1/actors - List all actors with filtering
  * GET /api/v1/actors?id=<uuid> - Get single actor
+ *
+ * Groups come only from threat_actors_commercial (api/_lib/commercialViews.js): the groups a
+ * cleared source lists or reports a claim by, with id, name and listed_by.
  */
 
 import { validateApiKey, hasScope, logRequest, errorResponse, jsonResponse, supabase, checkRateLimit, getRateLimitHeaders, getRotationWarningHeaders } from '../_lib/auth.js'
 import { getCorsHeaders, handleCorsPreflightRequest } from '../_lib/cors.js'
+import { ACTOR_VIEW, ACTOR_COLUMNS, UNSUPPORTED_ACTOR_FILTERS, shapeActor } from '../_lib/commercialViews.js'
 import {
   validateSortField,
   validateSortOrder,
   validatePagination,
   isValidUUID,
-  validateTrendStatus,
   sanitizeSearch,
 } from '../_lib/validators.js'
 
@@ -74,15 +77,17 @@ export default async function handler(request) {
         return errorResponse('Invalid actor ID format', 400, getCorsHeaders(origin))
       }
 
-      const { data, error } = await supabase
-        .from('threat_actors')
-        .select('*')
-        .eq('id', actorId)
-        .single()
+      const { data: row, error } = await supabase
+        .from(ACTOR_VIEW)
+        .select(ACTOR_COLUMNS)
+        .eq('actor_id', actorId)
+        .maybeSingle()
 
-      if (error || !data) {
+      if (error || !row) {
         return errorResponse('Actor not found', 404, getCorsHeaders(origin))
       }
+
+      const data = shapeActor(row)
 
       const response = jsonResponse({ data }, 200, {
         ...getCorsHeaders(origin),
@@ -93,29 +98,22 @@ export default async function handler(request) {
     }
 
     // List actors with filtering
-    let query = supabase
-      .from('threat_actors')
-      .select('*', { count: 'exact' })
-
-    // Apply validated filters
-    const trendStatus = validateTrendStatus(params.get('trend_status'))
-    if (trendStatus) {
-      query = query.eq('trend_status', trendStatus)
+    const unsupported = UNSUPPORTED_ACTOR_FILTERS.filter((name) => params.has(name))
+    if (unsupported.length > 0) {
+      return errorResponse(
+        `Filter not available on this endpoint: ${unsupported.join(', ')}. Use search.`,
+        400,
+        getCorsHeaders(origin)
+      )
     }
+
+    let query = supabase
+      .from(ACTOR_VIEW)
+      .select(ACTOR_COLUMNS, { count: 'exact' })
 
     const search = sanitizeSearch(params.get('search'))
     if (search) {
-      query = query.or(`name.ilike.%${search}%,aliases.cs.{${search}}`)
-    }
-
-    const country = sanitizeSearch(params.get('country'))
-    if (country) {
-      query = query.contains('attributed_countries', [country])
-    }
-
-    const sector = sanitizeSearch(params.get('sector'))
-    if (sector) {
-      query = query.contains('target_sectors', [sector])
+      query = query.ilike('name', `%${search}%`)
     }
 
     // Validated pagination
@@ -132,13 +130,15 @@ export default async function handler(request) {
       .order(sortBy, { ascending: sortOrder === 'asc' })
       .range(offset, offset + limit - 1)
 
-    const { data, error, count } = await query
+    const { data: rows, error, count } = await query
 
     if (error) {
       // Don't expose internal error details
       console.error('Database error:', error)
       return errorResponse('Failed to fetch actors', 500, getCorsHeaders(origin))
     }
+
+    const data = rows.map(shapeActor)
 
     const response = jsonResponse({
       data,

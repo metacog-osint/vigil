@@ -75,12 +75,12 @@ describe('WatchButton', () => {
     expect(screen.queryByText('Incidents')).not.toBeInTheDocument()
   })
 
-  it('signed out, sends no watchlist query', async () => {
+  it('signed out, shows nothing and sends no watchlist query', async () => {
     mockUseAuth.mockReturnValue({ user: null })
-    render(<WatchButton entityType="actor" entityId="actor-9" />)
+    const { container } = render(<WatchButton entityType="actor" entityId="actor-9" />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add to watchlist' }))
-    expect(await screen.findByText('No watchlists for this type')).toBeInTheDocument()
+    expect(container).toBeEmptyDOMElement()
+    expect(screen.queryByRole('button')).toBeNull()
     expect(api.getAll).not.toHaveBeenCalled()
     expect(api.containing).not.toHaveBeenCalled()
   })

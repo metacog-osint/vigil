@@ -139,7 +139,7 @@ export const unifiedEvents = {
       id: `ioc-${ioc.id}`,
       source_id: ioc.id,
       event_type: 'ioc',
-      timestamp: ioc.created_at || ioc.first_seen,
+      timestamp: ioc.last_seen_at || ioc.created_at || ioc.first_seen,
       severity: severityMap[ioc.confidence] || 'medium',
       title: ioc.value?.length > 40 ? ioc.value.substring(0, 40) + '...' : ioc.value,
       subtitle: `${ioc.type}${ioc.malware_family ? ` • ${ioc.malware_family}` : ''}`,
@@ -255,9 +255,11 @@ export const unifiedEvents = {
       let q = supabase
         .from('iocs')
         .select('*, threat_actor:threat_actors!iocs_actor_id_fkey(id, name)')
-        .order('created_at', { ascending: false })
+        // Indicators by when a feed last reported them: last_seen_at is indexed, and the same
+        // read on created_at runs past the request time limit
+        .order('last_seen_at', { ascending: false })
         .limit(limit)
-      if (cutoffDate) q = q.gte('created_at', cutoffDate)
+      if (cutoffDate) q = q.gte('last_seen_at', cutoffDate)
       if (search) q = q.ilike('value', `%${search}%`)
       queries.push(q.then((r) => ({ type: 'ioc', data: r.data || [], error: r.error })))
     }
@@ -358,11 +360,11 @@ export const unifiedEvents = {
         .not('kev_date', 'is', null)
         .gte('kev_date', cutoffDate ? cutoffDate.split('T')[0] : '1970-01-01'),
 
-      // IOC count
+      // IOC count: the planner's estimate, as an exact count over the table runs past the time limit
       supabase
         .from('iocs')
-        .select('*', { count: 'exact', head: true })
-        .gte('created_at', cutoffDate || '1970-01-01T00:00:00Z'),
+        .select('*', { count: 'estimated', head: true })
+        .gte('last_seen_at', cutoffDate || '1970-01-01T00:00:00Z'),
 
       // Malware count
       supabase

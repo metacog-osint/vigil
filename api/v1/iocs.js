@@ -3,10 +3,14 @@
  * GET /api/v1/iocs - List IOCs with filtering
  * GET /api/v1/iocs?id=<uuid> - Get single IOC
  * GET /api/v1/iocs?value=<ioc> - Lookup by IOC value
+ *
+ * The group an indicator is tied to is named from threat_actors_commercial
+ * (api/_lib/commercialViews.js), not from threat_actors.
  */
 
 import { validateApiKey, hasScope, logRequest, errorResponse, jsonResponse, supabase, checkRateLimit, getRateLimitHeaders, getRotationWarningHeaders } from '../_lib/auth.js'
 import { getCorsHeaders, handleCorsPreflightRequest } from '../_lib/cors.js'
+import { attachActorNames } from '../_lib/commercialViews.js'
 import {
   validateSortField,
   validateSortOrder,
@@ -71,18 +75,17 @@ export default async function handler(request) {
         return errorResponse('Invalid IOC ID format', 400, getCorsHeaders(origin))
       }
 
-      const { data, error } = await supabase
+      const { data: row, error } = await supabase
         .from('iocs')
-        .select(`
-          *,
-          threat_actor:threat_actors!iocs_actor_id_fkey(id, name)
-        `)
+        .select('*')
         .eq('id', iocId)
         .single()
 
-      if (error || !data) {
+      if (error || !row) {
         return errorResponse('IOC not found', 404, getCorsHeaders(origin))
       }
+
+      const [data] = await attachActorNames(supabase, [row])
 
       const response = jsonResponse({ data }, 200, {
         ...getCorsHeaders(origin),
@@ -95,18 +98,17 @@ export default async function handler(request) {
     // IOC value lookup (sanitize to prevent injection)
     const value = sanitizeSearch(params.get('value'))
     if (value) {
-      const { data, error } = await supabase
+      const { data: rows, error } = await supabase
         .from('iocs')
-        .select(`
-          *,
-          threat_actor:threat_actors!iocs_actor_id_fkey(id, name)
-        `)
+        .select('*')
         .eq('value', value)
 
       if (error) {
         console.error('Database error:', error)
         return errorResponse('Failed to lookup IOC', 500, getCorsHeaders(origin))
       }
+
+      const data = await attachActorNames(supabase, rows)
 
       const response = jsonResponse({
         data,
@@ -123,10 +125,7 @@ export default async function handler(request) {
     // List IOCs
     let query = supabase
       .from('iocs')
-      .select(`
-        *,
-        threat_actor:threat_actors!iocs_actor_id_fkey(id, name)
-      `, { count: 'exact' })
+      .select('*', { count: 'exact' })
 
     // Validated filters
     const type = validateIOCType(params.get('type'))
@@ -183,12 +182,14 @@ export default async function handler(request) {
       .order(sortBy, { ascending: sortOrder === 'asc' })
       .range(offset, offset + limit - 1)
 
-    const { data, error, count } = await query
+    const { data: rows, error, count } = await query
 
     if (error) {
       console.error('Database error:', error)
       return errorResponse('Failed to fetch IOCs', 500, getCorsHeaders(origin))
     }
+
+    const data = await attachActorNames(supabase, rows)
 
     const response = jsonResponse({
       data,

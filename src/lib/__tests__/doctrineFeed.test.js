@@ -546,6 +546,27 @@ describe('doctrineFeed', () => {
     )
   })
 
+  it('names HHS, not a state attorney general, for an HHS OCR report', () => {
+    const input = rows()
+    input.disclosures = [
+      {
+        id: 'h1',
+        company_name: 'Co H',
+        source: 'hhs-ocr',
+        filed_date: '2026-10-28',
+        first_seen: '2026-10-29T10:00:00Z',
+        persons_affected: 900,
+        persons_affected_scope: 'total',
+      },
+    ]
+    const p = byId(buildFeed(input, NOW))['vigil:disclosure:h1'].properties
+    expect(p.title).toBe(
+      "Co H reported a data breach to HHS's Office for Civil Rights; 900 people affected"
+    )
+    expect(p.sources).toHaveLength(1)
+    expect(p.sources[0]).toMatchObject({ id: 'hhs-ocr', licence: 'US public domain' })
+  })
+
   it("labels a state notice with its own state, never another state's", () => {
     const input = rows()
     input.disclosures = Object.keys(STATE_AG).map((source, i) => ({
@@ -650,11 +671,10 @@ describe('doctrineFeed', () => {
     expect(list).toContain('&filed_date=gte.${since.disclosures}&')
     expect(list).not.toContain('first_seen=gte.')
     expect(list).toContain('order=filed_date.desc')
-    expect(list).toContain('source=neq.hhs-ocr')
+    expect(list).not.toContain('hhs-ocr')
     const earlier = src.match(/`victim_disclosures\?select=id&[^`]*`/)[0]
     expect(earlier).toContain('first_seen=gte.${since.disclosures}T00:00:00Z')
     expect(earlier).toContain('filed_date=lt.${since.disclosures}')
-    expect(earlier).toContain('source=neq.hhs-ocr')
     expect(src).toContain('disclosuresFiledEarlier: earlierPage.count')
     // Late-posted notices: first seen in the window, filed before it and since the late cut-off.
     const late = [...src.matchAll(/`victim_disclosures\?select=id,company_name[^`]*`/g)][1][0]
@@ -662,7 +682,6 @@ describe('doctrineFeed', () => {
     expect(late).toContain(
       'and=(filed_date.gte.${since.disclosuresLate},filed_date.lt.${since.disclosures})'
     )
-    expect(late).toContain('source=neq.hhs-ocr')
     expect(src).toContain('disclosuresLate: latePage.count')
   })
 
@@ -875,6 +894,7 @@ describe('the health block (migration 163)', () => {
         'cisa-vulnrichment',
         'cisa-ics',
         'sec-edgar',
+        'hhs-ocr',
         'threatcluster',
         'ca-ag',
         'wa-ag',
@@ -893,6 +913,7 @@ describe('the health block (migration 163)', () => {
       'cisa-vulnrichment',
       'cisa-ics',
       'sec-edgar',
+      'hhs-ocr-breaches',
       'threatcluster',
       'state-breach-notices',
       'data-quality',
@@ -1005,5 +1026,25 @@ describe('CISA ICS advisories', () => {
     expect(byId(fc)['vigil:2026-10-30:summary'].properties.title).toContain(
       '1 CISA ICS advisory published since 23 Oct'
     )
+  })
+})
+
+describe('leak-site text is plain text', () => {
+  it('strips markup from claim titles and actor names, and caps them', () => {
+    const r = rows()
+    r.claims[0] = {
+      ...r.claims[0],
+      victim_name: `Example<br>Dental <script>x</script>${'y'.repeat(400)}`,
+    }
+    r.actorNames['a-akira'] = 'Ak<i>ira</i>'
+    r.actors[0] = { ...r.actors[0], name: 'Ak<i>ira</i>' }
+    const fc = buildFeed(r, NOW)
+    for (const f of fc.features) {
+      expect(f.properties.title).not.toMatch(/[<>]/)
+      for (const a of f.properties.actors || []) {
+        expect(a.name).not.toMatch(/[<>]/)
+        expect(a.name.length).toBeLessThanOrEqual(200)
+      }
+    }
   })
 })

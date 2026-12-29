@@ -15,13 +15,11 @@ const WORDS = new Set([
   'e1608f75c5d7813f3d4031cb30bfb786507d98137538ff8e128a6ff74e84e643',
   '1e79f6794931ef59a7825ea40e5b00346d48e7b6a9ada0904a3b9738b2baca92',
 ])
-// Lines left on purpose, per file: one migration's stored SQL text (an applied migration's SQL never changes) and a
-// worked example's source citation, the author's name on a cited work. A file may hold fewer, never more, and a
-// file not listed holds none.
+// Lines left on purpose, per file: a worked example's source citation, the author's name on a cited work. A file
+// may hold fewer, never more, and a file not listed holds none.
 const PENDING = {
   'src/pages/__tests__/ContestedClaims.test.jsx': 1,
   'supabase/migrations/146_contested_claims_worked_examples.sql': 3,
-  'supabase/migrations/174_wa_breach_causes.sql': 1,
 }
 
 const sha = (w) => createHash('sha256').update(w.toLowerCase()).digest('hex')
