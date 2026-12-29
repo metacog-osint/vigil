@@ -1,103 +1,14 @@
 /**
  * Authentication Page
  *
- * Handles login, registration, and OAuth flows.
- * Supports email/password, magic link, and Google OAuth.
+ * Handles sign-in by email and password, magic link and OAuth. New accounts are
+ * closed, so ?mode=register says so instead of showing a form.
  */
 
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase/client'
-
-// Password strength checker
-function checkPasswordStrength(password) {
-  const checks = {
-    length: password.length >= 8,
-    uppercase: /[A-Z]/.test(password),
-    lowercase: /[a-z]/.test(password),
-    number: /[0-9]/.test(password),
-    special: /[^A-Za-z0-9]/.test(password),
-  }
-
-  const passed = Object.values(checks).filter(Boolean).length
-  let strength = 'weak'
-  let color = 'bg-red-500'
-
-  if (passed >= 4) {
-    strength = 'strong'
-    color = 'bg-green-500'
-  } else if (passed >= 3) {
-    strength = 'medium'
-    color = 'bg-yellow-500'
-  }
-
-  return { checks, passed, strength, color }
-}
-
-function PasswordStrengthIndicator({ password }) {
-  if (!password) return null
-
-  const { checks, passed, strength, color } = checkPasswordStrength(password)
-
-  const requirements = [
-    { key: 'length', label: 'At least 8 characters', met: checks.length },
-    { key: 'uppercase', label: 'One uppercase letter', met: checks.uppercase },
-    { key: 'lowercase', label: 'One lowercase letter', met: checks.lowercase },
-    { key: 'number', label: 'One number', met: checks.number },
-    { key: 'special', label: 'One special character (!@#$...)', met: checks.special },
-  ]
-
-  return (
-    <div className="mt-2 space-y-2">
-      {/* Strength bar */}
-      <div className="flex items-center gap-2">
-        <div className="flex-1 h-1.5 bg-gray-700 rounded-full overflow-hidden">
-          <div
-            className={`h-full ${color} transition-all duration-300`}
-            style={{ width: `${(passed / 5) * 100}%` }}
-          />
-        </div>
-        <span
-          className={`text-xs font-medium ${
-            strength === 'strong'
-              ? 'text-green-400'
-              : strength === 'medium'
-                ? 'text-yellow-400'
-                : 'text-red-400'
-          }`}
-        >
-          {strength.charAt(0).toUpperCase() + strength.slice(1)}
-        </span>
-      </div>
-
-      {/* Requirements list */}
-      <div className="grid grid-cols-2 gap-1">
-        {requirements.map((req) => (
-          <div key={req.key} className="flex items-center gap-1.5 text-xs">
-            {req.met ? (
-              <svg className="w-3.5 h-3.5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fillRule="evenodd"
-                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            ) : (
-              <svg className="w-3.5 h-3.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            )}
-            <span className={req.met ? 'text-gray-300' : 'text-gray-500'}>{req.label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
+import { useDemo } from '../contexts/DemoContext'
 
 const OAUTH_PROVIDERS = [
   {
@@ -168,16 +79,15 @@ function Divider() {
 export default function Auth() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { enterDemoMode } = useDemo()
 
   const initialMode = searchParams.get('mode') || 'login'
   const [mode, setMode] = useState(initialMode) // 'login', 'register', 'magic-link', 'forgot-password'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   // Update mode when URL changes
   useEffect(() => {
@@ -221,51 +131,6 @@ export default function Auth() {
 
       if (error) throw error
       navigate('/dashboard')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Handle email/password sign up
-  const handleEmailSignUp = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
-
-    if (!acceptedTerms) {
-      setError('You must accept the Terms of Service and Privacy Policy to create an account')
-      setLoading(false)
-      return
-    }
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match')
-      setLoading(false)
-      return
-    }
-
-    const { passed } = checkPasswordStrength(password)
-    if (passed < 3) {
-      setError('Please create a stronger password (at least 3 requirements)')
-      setLoading(false)
-      return
-    }
-
-    try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/dashboard`,
-        },
-      })
-
-      if (error) throw error
-
-      setMessage('Check your email to confirm your account!')
-      setMode('check-email')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -318,6 +183,37 @@ export default function Auth() {
     }
   }
 
+  if (mode === 'register') {
+    return (
+      <AuthLayout>
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-white mb-4">New accounts are closed</h2>
+          <p className="text-gray-400 mb-6">
+            Vigil is not taking new accounts for now. The daily reading, the leak-site claims and
+            the sources are open to everyone without one.
+          </p>
+          <button
+            type="button"
+            onClick={enterDemoMode}
+            className="w-full px-4 py-3 bg-cyber-accent text-black font-semibold rounded-lg hover:bg-cyber-accent/90 transition-colors"
+          >
+            Explore a demo with sample data
+          </button>
+          <p className="mt-6 text-sm text-gray-400">
+            Already have an account?{' '}
+            <button
+              type="button"
+              onClick={() => setMode('login')}
+              className="text-cyber-accent hover:underline"
+            >
+              Sign in
+            </button>
+          </p>
+        </div>
+      </AuthLayout>
+    )
+  }
+
   // Check email confirmation screen
   if (mode === 'check-email') {
     return (
@@ -345,13 +241,11 @@ export default function Auth() {
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-white mb-2">
           {mode === 'login' && 'Welcome back'}
-          {mode === 'register' && 'Create your account'}
           {mode === 'magic-link' && 'Sign in with magic link'}
           {mode === 'forgot-password' && 'Reset your password'}
         </h2>
         <p className="text-gray-400">
           {mode === 'login' && 'Sign in to access your threat intelligence dashboard'}
-          {mode === 'register' && 'Start monitoring threats in minutes'}
           {mode === 'magic-link' && "We'll email you a link to sign in"}
           {mode === 'forgot-password' && 'Enter your email to receive a reset link'}
         </p>
@@ -364,8 +258,8 @@ export default function Auth() {
         </div>
       )}
 
-      {/* OAuth buttons (only for login/register) */}
-      {(mode === 'login' || mode === 'register') && (
+      {/* OAuth buttons (only for login) */}
+      {mode === 'login' && (
         <>
           <div className="space-y-3">
             {OAUTH_PROVIDERS.map((provider) => (
@@ -387,11 +281,9 @@ export default function Auth() {
         onSubmit={
           mode === 'login'
             ? handleEmailSignIn
-            : mode === 'register'
-              ? handleEmailSignUp
-              : mode === 'magic-link'
-                ? handleMagicLink
-                : handlePasswordReset
+            : mode === 'magic-link'
+              ? handleMagicLink
+              : handlePasswordReset
         }
       >
         <div className="space-y-4">
@@ -406,13 +298,13 @@ export default function Auth() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              autoComplete={mode === 'register' ? 'email' : 'username'}
+              autoComplete="username"
               className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyber-accent focus:ring-1 focus:ring-cyber-accent"
               placeholder="you@company.com"
             />
           </div>
 
-          {(mode === 'login' || mode === 'register') && (
+          {mode === 'login' && (
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-400 mb-2">
                 Password
@@ -425,71 +317,10 @@ export default function Auth() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={8}
-                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                {...(mode === 'register' && {
-                  passwordrules:
-                    'minlength: 8; required: upper; required: lower; required: digit; required: special;',
-                })}
+                autoComplete="current-password"
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyber-accent focus:ring-1 focus:ring-cyber-accent"
                 placeholder="••••••••"
               />
-              {mode === 'register' && <PasswordStrengthIndicator password={password} />}
-            </div>
-          )}
-
-          {mode === 'register' && (
-            <div>
-              <label
-                htmlFor="confirm-password"
-                className="block text-sm font-medium text-gray-400 mb-2"
-              >
-                Confirm Password
-              </label>
-              <input
-                id="confirm-password"
-                name="confirm-password"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                minLength={8}
-                autoComplete="new-password"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyber-accent focus:ring-1 focus:ring-cyber-accent"
-                placeholder="••••••••"
-              />
-            </div>
-          )}
-
-          {mode === 'register' && (
-            <div className="flex items-start gap-3">
-              <input
-                id="accept-terms"
-                name="accept-terms"
-                type="checkbox"
-                checked={acceptedTerms}
-                onChange={(e) => setAcceptedTerms(e.target.checked)}
-                className="mt-1 w-4 h-4 rounded border-gray-600 bg-gray-800 text-cyber-accent focus:ring-cyber-accent focus:ring-offset-0 focus:ring-2"
-              />
-              <label htmlFor="accept-terms" className="text-sm text-gray-400">
-                I agree to the{' '}
-                <a
-                  href="/terms"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyber-accent hover:underline"
-                >
-                  Terms of Service
-                </a>{' '}
-                and{' '}
-                <a
-                  href="/privacy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyber-accent hover:underline"
-                >
-                  Privacy Policy
-                </a>
-              </label>
             </div>
           )}
 
@@ -539,7 +370,6 @@ export default function Auth() {
             ) : (
               <>
                 {mode === 'login' && 'Sign In'}
-                {mode === 'register' && 'Create Account'}
                 {mode === 'magic-link' && 'Send Magic Link'}
                 {mode === 'forgot-password' && 'Send Reset Link'}
               </>
@@ -552,21 +382,15 @@ export default function Auth() {
       <div className="mt-6 text-center text-sm">
         {mode === 'login' && (
           <p className="text-gray-400">
-            Don&apos;t have an account?{' '}
+            New accounts are closed for now. You can{' '}
             <button
-              onClick={() => setMode('register')}
+              type="button"
+              onClick={enterDemoMode}
               className="text-cyber-accent hover:underline"
             >
-              Sign up for free
+              explore a demo with sample data
             </button>
-          </p>
-        )}
-        {mode === 'register' && (
-          <p className="text-gray-400">
-            Already have an account?{' '}
-            <button onClick={() => setMode('login')} className="text-cyber-accent hover:underline">
-              Sign in
-            </button>
+            .
           </p>
         )}
         {(mode === 'magic-link' || mode === 'forgot-password') && (

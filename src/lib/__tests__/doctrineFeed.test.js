@@ -750,6 +750,9 @@ describe('doctrineFeed', () => {
 
   it('takes KEV product names from vendor and product, else the description', () => {
     expect(subjectOf({ vendor: 'Acme', product: 'Gateway' })).toBe('Acme Gateway')
+    expect(subjectOf({ vendor: 'ServiceNow', product: 'ServiceNow AI Platform' })).toBe(
+      'ServiceNow AI Platform'
+    )
     expect(subjectOf({ description: 'Foo Server contains a path traversal' })).toBe('Foo Server')
   })
 

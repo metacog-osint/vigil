@@ -11,6 +11,7 @@
  * Vigil labels such data for readers bound by EO 12333 and does not strip it.
  */
 
+import { productLabel } from '../../src/lib/productLabel.js'
 import { countryPoint } from '../../doctrine/kit/js/tic-doctrine.js'
 import { plainText, withPlainText } from './untrustedText.js'
 
@@ -358,7 +359,7 @@ function filedEarlier(total, sinceDay, late, listed, lateDay) {
 
 /** KEV descriptions read "<product> contains a <flaw>": the words before "contains" name the product. */
 export function subjectOf(v) {
-  if (v.vendor && v.product) return `${v.vendor} ${v.product}`
+  if (v.vendor && v.product) return productLabel(v)
   const [before] = String(v.description || '').split(/\s+contains?\s+/i)
   const s = before.trim()
   return s.length > 60 ? s.slice(0, 57).trimEnd() + '…' : s || v.cve_id

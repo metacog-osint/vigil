@@ -13,6 +13,7 @@
  *   relationship, because a STIX `targets` would state the claim as fact. A CISA ADP rating is
  *   a note by CISA. Only a vulnerability in CISA's catalog carries a KEV reference.
  */
+import { productLabel } from '../../src/lib/productLabel.js'
 import { withPlainText } from './untrustedText.js'
 
 export const STIX_DAYS = [7, 30, 90]
@@ -170,7 +171,7 @@ export async function buildStixBundle(
     const marks = [...(inKev ? [cisa] : []), ...(assessed.length ? [vulnrichment] : [])]
     // CISA's text is used only on rows CISA's job wrote. Another job's text has no licence entry.
     const fromCisa = inKev && v.source === 'cisa-kev'
-    const product = fromCisa ? [v.vendor, v.product].filter(Boolean).join(' ') : ''
+    const product = fromCisa ? productLabel(v) : ''
     const ransomware = v.ransomware_use === true || v.ransomware_campaign_use === true
     const refs = [{ source_name: 'cve', external_id: cve }]
     if (inKev) {

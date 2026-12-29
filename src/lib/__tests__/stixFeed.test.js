@@ -221,6 +221,12 @@ describe('licences', () => {
     expect(JSON.stringify(b)).not.toContain('CVE-2026-0001')
   })
 
+  it('names the vendor once when CISA repeats it in the product', async () => {
+    const kev = [{ ...KEV, vendor: 'ServiceNow', product: 'ServiceNow AI Platform' }]
+    const names = (await build({ kev })).objects.map((o) => o.name)
+    expect(names).toContain('CVE-2026-0001 (ServiceNow AI Platform)')
+  })
+
   it('uses no description or product from a non-CISA row', async () => {
     const b = await build()
     const v = ofType(b, 'vulnerability').find((o) => o.name.startsWith('CVE-2026-0002'))
