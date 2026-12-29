@@ -10,7 +10,7 @@ export default function Privacy() {
       {/* Content */}
       <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-6 py-12">
         <h1 className="text-3xl font-bold text-white mb-2">Privacy Policy</h1>
-        <p className="text-gray-400 mb-8">Last updated: January 19, 2026</p>
+        <p className="text-gray-400 mb-8">Last updated: December 29, 2026</p>
 
         <div className="prose prose-invert prose-gray max-w-none space-y-8">
           {/* Introduction */}
@@ -128,6 +128,7 @@ export default function Privacy() {
                   <li>Vercel (hosting)</li>
                   <li>Resend (email delivery)</li>
                   <li>Sentry (error tracking)</li>
+                  <li>Cloudflare (page view counts)</li>
                 </ul>
               </div>
 
@@ -208,6 +209,11 @@ export default function Privacy() {
                   <strong>Analytics cookies:</strong> Help us understand how you use Vigil
                 </li>
               </ul>
+              <p>
+                We count page views with Cloudflare Web Analytics, which sets no cookies. It
+                receives the address of the page without any search terms, the site that linked to
+                it, page loading times, and your browser, device type and country.
+              </p>
               <p>
                 You can control cookies through your browser settings. Note that disabling essential
                 cookies may prevent you from using the service.
