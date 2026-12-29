@@ -46,7 +46,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const EDGAR = 'https://efts.sec.gov/LATEST/search-index'
-const UA = 'Vigil Threat Intelligence metacog@theintelligence.company'
+const UA = 'Vigil Threat Intelligence support@theintelligence.company'
 const PAGE = 100
 
 interface Filing {

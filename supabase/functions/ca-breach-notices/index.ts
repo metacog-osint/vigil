@@ -37,7 +37,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const LIST = 'https://oag.ca.gov/privacy/databreach/list'
-const UA = 'Vigil Threat Intelligence metacog@theintelligence.company'
+const UA = 'Vigil Threat Intelligence support@theintelligence.company'
 const SOURCE = 'ca-ag'
 
 /** Pages read on a normal scheduled run. The list is newest-first. */

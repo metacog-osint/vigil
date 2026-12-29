@@ -7,7 +7,7 @@
 export const HOST = 'https://www.fincen.gov'
 export const REGISTER = `${HOST}/resources/advisoriesbulletinsfact-sheets`
 export const ARCHIVE = `${REGISTER}/advisories`
-export const UA = 'Vigil Threat Intelligence metacog@theintelligence.company'
+export const UA = 'Vigil Threat Intelligence support@theintelligence.company'
 export const SOURCE = 'fincen'
 
 /**

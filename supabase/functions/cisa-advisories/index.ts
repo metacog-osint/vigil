@@ -53,7 +53,7 @@ const FEEDS = [
   'https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml',
   'https://www.cisa.gov/cybersecurity-advisories/analysis-reports.xml',
 ]
-const UA = 'Vigil Threat Intelligence metacog@theintelligence.company'
+const UA = 'Vigil Threat Intelligence support@theintelligence.company'
 
 const SECTORS: Array<{ re: RegExp; sector: string }> = [
   { re: /water and wastewater|water systems/i, sector: 'water' },
