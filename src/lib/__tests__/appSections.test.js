@@ -167,7 +167,9 @@ describe('the 404 page', () => {
       ...html.matchAll(/<(?:script|link)\b(?! rel="canonical")[^>]*?\b(?:src|href)="([^"]+)"/g),
     ]
     expect(files.length).toBeGreaterThan(5)
-    for (const m of files) expect(m[1]).toMatch(/^(\/|#)/)
+    // The page view counter is the one file from another site; its full address works at any depth too
+    const counter = 'https://static.cloudflareinsights.com/beacon.min.js'
+    for (const m of files) if (m[1] !== counter) expect(m[1]).toMatch(/^(\/|#)/)
   })
 
   it('carries readable text in the page, before any script runs', () => {
