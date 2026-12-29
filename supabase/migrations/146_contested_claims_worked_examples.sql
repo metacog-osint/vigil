@@ -135,9 +135,9 @@ values
    'A placeholder for figures the compilation records as "secondary coverage" without naming the outlet. Untiered on purpose: an unnamed repeater cannot be classified, and review_contested_claims() will keep asking who it was.'),
 
   -- Not a publisher of figures; the document these rows were entered from.
-  ('brummer-scam-disruption', 'Scam Disruption: A Working Reference (Brummer, v1.0)', null, null,
+  ('scam-disruption-reference', 'Scam Disruption: A Working Reference (v1.0)', null, null,
    'compilation', null, '2026-09-24',
-   'Owner''s own compilation, 21 August 2026. Endnotes 1-55 were read with live URLs on that date; 56-60 were carried forward unverified. Source of every claim_values.entered_from below.')
+   'The Intelligence Company''s own compilation, 21 August 2026. Endnotes 1-55 were read with live URLs on that date; 56-60 were carried forward unverified. Source of every claim_values.entered_from below.')
 on conflict (publisher_id) do nothing;
 
 -- ---------------------------------------------------------------------------
@@ -147,9 +147,9 @@ do $seed$
 declare
   c_id uuid;
   v_origin uuid;
-  ruled_by constant text := 'T. R. Brummer, scam-disruption compilation v1.0';
+  ruled_by constant text := 'tic-analyst, scam-disruption compilation v1.0';
   ruled_on constant timestamptz := '2026-08-21';
-  entered  constant text := 'Scam Disruption: A Working Reference (Brummer, v1.0, 21 Aug 2026)';
+  entered  constant text := 'Scam Disruption: A Working Reference (v1.0, 21 Aug 2026)';
 begin
   if exists (select 1 from public.contested_claims) then
     raise notice '146: contested_claims already populated; leaving it alone';

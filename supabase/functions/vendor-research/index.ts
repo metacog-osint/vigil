@@ -46,7 +46,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
-const UA = 'Vigil Threat Intelligence metacog@theintelligence.company'
+const UA = 'Vigil Threat Intelligence support@theintelligence.company'
 
 /** Every feed verified on 21 September 2026; item counts are that day's. */
 const FEEDS: Array<{ source: string; url: string }> = [

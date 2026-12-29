@@ -42,7 +42,7 @@ const ECHO_CLAIM = {
   resolution: 'present_both',
   handling:
     '"$14 billion measured, projected above $17 billion." Never present the projection alone.',
-  decided_by: 'T. R. Brummer, scam-disruption compilation v1.0',
+  decided_by: 'tic-analyst, scam-disruption compilation v1.0',
   decided_at: '2026-08-21T00:00:00+00:00',
   values_recorded: 3,
   distinct_origins: 1,

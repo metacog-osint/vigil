@@ -41,7 +41,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const FEED = 'https://apt.etda.or.th/cgi-bin/getcard.cgi?g=all&o=json'
-const UA = 'Vigil Threat Intelligence metacog@theintelligence.company'
+const UA = 'Vigil Threat Intelligence support@theintelligence.company'
 const SOURCE = 'etda'
 
 /**

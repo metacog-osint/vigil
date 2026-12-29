@@ -59,7 +59,7 @@ import { attributeNcsc } from '../_shared/attribution.ts'
 import { refuseUnlessServiceRole } from '../_shared/serviceRole.ts'
 
 const FEED = 'https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml'
-const UA = 'Vigil Threat Intelligence metacog@theintelligence.company'
+const UA = 'Vigil Threat Intelligence support@theintelligence.company'
 const SOURCE = 'ncsc-uk'
 
 const SECTORS: Array<{ re: RegExp; sector: string }> = [
