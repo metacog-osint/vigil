@@ -437,12 +437,12 @@ crypto-enabled fraud. **None has been verified against its primary source**, and
 | ------------------------ | ---------------------------- | ------------- | --------------------------------- |
 | DDoS Campaigns           | Volumetric attack tracking   | None          | NETSCOUT (paid), Cloudflare Radar |
 | Booter/Stresser Services | DDoS-for-hire intelligence   | None          | -                                 |
-| BGP Hijacks              | Routing security incidents   | None          | BGPStream, RIPE RIS               |
+| BGP Hijacks              | Routing security incidents   | None          | RIPE RIS, Cloudflare Radar (NC)   |
 | DNS Attacks              | DNS amplification, hijacking | None          | -                                 |
 
-**Assessment:** No visibility into availability threats. BGPStream provides free BGP hijack data.
+**Assessment:** No visibility into availability threats. The BGPStream job was retired on 29 December 2026: Cisco's service could not be read.
 
-**Priority:** LOW-MEDIUM - Niche use case but BGPStream is easy to integrate
+**Priority:** LOW-MEDIUM - Niche use case
 
 ---
 
@@ -528,7 +528,6 @@ crypto-enabled fraud. **None has been verified against its primary source**, and
 | **CISA ICS-CERT**          | ICS/OT Advisories          | 3 hours | `ingest-ics-cert.mjs`     |
 | **Ransomwhere**            | Crypto/Ransomware Payments | 2 hours | `ingest-ransomwhere.mjs`  |
 | **MITRE ATT&CK Campaigns** | Named Campaign Tracking    | 2 hours | Update `ingest-mitre.mjs` |
-| **BGPStream**              | Routing/BGP Hijacks        | 4 hours | `ingest-bgpstream.mjs`    |
 
 ### Tier 2: Medium Effort (May Require API Keys)
 

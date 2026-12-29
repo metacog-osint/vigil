@@ -1,9 +1,16 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { JOBS_BY_ID, SCHEDULED_JOBS } from '../../../workers/src/feeds/registry.js'
 import Coverage, { COVERAGE, NO_OUTSIDE_SOURCE } from '../Coverage'
 import { describeInterval } from '../../lib/buildInfo'
+import { feedHealth } from '../../lib/supabase'
+
+vi.mock('../../lib/supabase', () => ({ feedHealth: { getSourceDates: vi.fn() } }))
+
+beforeEach(() => {
+  feedHealth.getSourceDates.mockResolvedValue({ data: {}, error: null })
+})
 
 const renderPage = () =>
   render(
@@ -66,6 +73,38 @@ describe('Coverage: what Vigil does not cover', () => {
       expect(screen.getByRole('heading', { level: 2, name: area.title })).toBeInTheDocument()
     }
     expect(screen.getByRole('link', { name: 'Sources' })).toHaveAttribute('href', '/sources')
+  })
+
+  it('says when a source last changed and when it was last checked', async () => {
+    feedHealth.getSourceDates.mockResolvedValue({
+      data: {
+        'ofac-sdn': {
+          changedAt: '2026-12-18T16:32:24Z',
+          publishedOn: null,
+          checkedAt: '2026-12-29T18:16:09Z',
+        },
+        ransomwhere: {
+          changedAt: null,
+          publishedOn: '2024-10-27',
+          checkedAt: '2026-12-29T18:45:00Z',
+        },
+      },
+      error: null,
+    })
+    renderPage()
+    expect(await screen.findAllByText(/The source last changed on/)).toHaveLength(2)
+    const ofac = screen.getByText('OFAC').closest('li')
+    expect(ofac).toHaveTextContent(/last changed on .*18.*2026/)
+    expect(ofac).toHaveTextContent(/Vigil last checked it on .*29.*2026/)
+    // A plain day stays that day in every time zone.
+    expect(screen.getByText('Ransomwhere').closest('li')).toHaveTextContent(/27.*2024/)
+  })
+
+  it('shows the page without the dates when they cannot be read', async () => {
+    feedHealth.getSourceDates.mockRejectedValue(new Error('offline'))
+    renderPage()
+    expect(await screen.findByText('OFAC')).toBeInTheDocument()
+    expect(screen.queryByText(/The source last changed on/)).toBeNull()
   })
 
   it('every area says what it leaves out', () => {

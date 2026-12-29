@@ -23,7 +23,7 @@ import { fmtDate } from '../lib/time'
  *   the reason that link does not exist is the product.
  */
 import { useEffect, useState } from 'react'
-import { sanctions, SANCTIONS_PROGRAMS, SANCTIONS_VERDICTS } from '../lib/supabase'
+import { feedHealth, sanctions, SANCTIONS_PROGRAMS, SANCTIONS_VERDICTS } from '../lib/supabase'
 import { figure } from '../lib/format'
 import { FoldWindow } from '../components/common'
 
@@ -66,7 +66,22 @@ function Counts({ overview }) {
   )
 }
 
-function Lookup() {
+/**
+ * When the Treasury last published the list, and when Vigil last looked for a
+ * newer one. The list can go more than a week without a new edition, and its
+ * date alone would read as a feed that has stopped.
+ */
+function ListDates({ dates, asOf }) {
+  if (!dates?.changedAt) return <>Held as of {formatDate(asOf)}.</>
+  return (
+    <>
+      The Treasury last published this list on {formatDate(dates.changedAt)}. Vigil last checked for
+      a newer one on {formatDate(dates.checkedAt)}.
+    </>
+  )
+}
+
+function Lookup({ dates }) {
   const [value, setValue] = useState('')
   const [result, setResult] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -108,8 +123,8 @@ function Lookup() {
       {result && !result.error && !result.found && (
         <div className="border border-gray-700 rounded p-3">
           <p className="text-sm text-gray-200">
-            <strong className="font-medium">Not on the SDN list</strong> as held on{' '}
-            {formatDate(result.asOf)}.
+            <strong className="font-medium">Not on the SDN list.</strong>{' '}
+            <ListDates dates={dates} asOf={result.asOf} />
           </p>
           <p className="text-xs text-gray-500 mt-1">
             That is not the same as clean. Vigil holds OFAC&apos;s list of designated digital
@@ -319,6 +334,7 @@ export default function Sanctions() {
   const [entities, setEntities] = useState([])
   const [links, setLinks] = useState([])
   const [decisions, setDecisions] = useState([])
+  const [listDates, setListDates] = useState(null)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -345,6 +361,13 @@ export default function Sanctions() {
     }
 
     load()
+    // Separate, so a failure here leaves the page as it was: "Held as of".
+    feedHealth
+      .getSourceDates()
+      .then(({ data }) => {
+        if (!cancelled) setListDates(data?.['ofac-sdn'] ?? null)
+      })
+      .catch(() => {})
     return () => {
       cancelled = true
     }
@@ -357,7 +380,7 @@ export default function Sanctions() {
         <p className="text-gray-400 mt-2 max-w-3xl">
           Every digital currency address OFAC has designated, from SDN.XML, with the programme it
           was designated under. US public domain — unlike most of what Vigil holds, this carries no
-          licence restriction. Held as of {formatDate(overview?.asOf)}.
+          licence restriction. <ListDates dates={listDates} asOf={overview?.asOf} />
         </p>
       </div>
 
@@ -382,7 +405,7 @@ export default function Sanctions() {
       </div>
 
       <Counts overview={overview} />
-      <Lookup />
+      <Lookup dates={listDates} />
       <ActorLinks links={links} />
       <Decisions decisions={decisions} />
       <Entities entities={entities} />

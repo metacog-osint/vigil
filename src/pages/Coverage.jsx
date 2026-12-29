@@ -1,6 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BUILD_INFO, describeInterval } from '../lib/buildInfo'
+import { feedHealth } from '../lib/supabase'
+import { fmt, fmtDate } from '../lib/time'
 
 /**
  * What Vigil does not cover, area by area: what Vigil reads, then what that
@@ -171,17 +173,11 @@ export const COVERAGE = [
         what: 'the country of each IPv4 address, from DB-IP’s free IP-to-country file',
       },
       { name: 'Censys', job: 'censys', what: 'host details, a small batch of IPs a day' },
-      {
-        name: 'Cisco Crosswork BGPStream',
-        job: 'bgpstream',
-        what: 'BGP hijack, leak and outage events (BGP, the Border Gateway Protocol, is how networks announce which addresses they carry)',
-      },
     ],
     gaps: [
       'These are lists people submit. An address or file that is not listed is not shown to be safe, and a listed one may since have been cleaned or reassigned.',
       'Vigil runs no sandbox, sensor or honeypot of its own, and reads no passive DNS or certificate logs.',
       'DB-IP’s free file gives a country only: no city, coordinates or network owner. It covers IPv4 addresses, not IPv6. The file is loaded by hand, not on a schedule, so it can be older than DB-IP’s latest monthly release; the job shown beside it only looks new indicators up in the copy Vigil holds.',
-      'Each daily BGPStream run reads the 100 most recent events and keeps the first 50, so on a busy day some events are not in Vigil. When Crosswork cannot be read, the run is logged as failed and nothing is saved.',
     ],
   },
   {
@@ -234,6 +230,7 @@ export const NOT_COVERED = [
   'Dark-web forums, marketplaces and Telegram channels. CIRCL can report a sighting made on Telegram, without the post.',
   'News reporting. Vigil reads no news outlets itself. A CIRCL sighting can cite an article from BleepingComputer, SecurityWeek, The Hacker News or The Record, and Vigil keeps the link, not the article.',
   'Reports of individual fraud or business email compromise (BEC) cases. FinCEN’s alerts and advisories, which describe fraud schemes and their warning signs, are read (above); single cases are not.',
+  'Internet routing incidents, such as BGP hijacks and route leaks (BGP, the Border Gateway Protocol, is how networks announce which addresses they carry). Vigil’s job for Cisco’s BGPStream was retired in December 2026 because the service could not be read, and Vigil holds no routing event from it. Blackout (blackout.theintelligence.company) reports routing incidents from Cloudflare Radar.',
   'DDoS (distributed denial-of-service) attacks, insider incidents and influence operations.',
   'Sources dedicated to mobile devices, the Internet of Things (IoT) or a cloud provider’s own platform. Android’s security bulletins are read only for their statements that a flaw was or may be exploited (above).',
 ]
@@ -251,9 +248,39 @@ function Cadence({ job }) {
   )
 }
 
+/**
+ * For a source that dates its own file: when it last changed, and when Vigil
+ * last checked. An old date alone would read as a feed that has stopped.
+ */
+function SourceDates({ dates }) {
+  if (!dates) return null
+  return (
+    <p className="text-gray-400">
+      The source last changed on {fmtDate(dates.changedAt ?? dates.publishedOn, { year: true })}.
+      Vigil last checked it on {fmt(dates.checkedAt, { year: true })}.
+    </p>
+  )
+}
+
 export default function Coverage() {
+  const [sourceDates, setSourceDates] = useState({})
+
   useEffect(() => {
     document.title = 'What Vigil does not cover | Vigil'
+  }, [])
+
+  // Shown only when it can be read: the rest of the page does not depend on it.
+  useEffect(() => {
+    let cancelled = false
+    feedHealth
+      .getSourceDates()
+      .then(({ data }) => {
+        if (!cancelled && data) setSourceDates(data)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   return (
@@ -293,6 +320,7 @@ export default function Coverage() {
                 <li key={source.name}>
                   <span className="text-white">{source.name}</span>: {source.what}
                   <Cadence job={source.job} />
+                  <SourceDates dates={sourceDates[source.job]} />
                   {source.note && <p className="mt-1 text-amber-300">{source.note}</p>}
                 </li>
               ))}

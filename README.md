@@ -160,7 +160,7 @@ src/            React app — 159 components, 46 routes, lazy-loaded
   lib/supabase/   query modules, one per entity
   pages/          route pages
 api/            Vercel functions — REST API v1, SCIM, email
-workers/        Cloudflare Worker — 43 scheduled jobs (feeds and housekeeping)
+workers/        Cloudflare Worker — 42 scheduled jobs (feeds and housekeeping)
 supabase/
   migrations/   126 migrations; the reasoning is in the headers
 scripts/        Node ingestion, enrichment, correlation and digest jobs
@@ -204,7 +204,7 @@ npm run build
 Ransomware leak sites (RansomLook, Ransomware.live) · vulnerabilities (CISA KEV, NVD,
 EPSS, CISA ICS) · indicators (ThreatFox, URLhaus, Feodo, MalwareBazaar, Pulsedive, Tor
 exits) · threat actors (MITRE ATT&CK, MITRE ATLAS, Malpedia, MISP Galaxy) · sanctions (OFAC SDN) ·
-payments (Ransomwhere) · routing (BGPStream) · enrichment (Censys, ANY.RUN).
+payments (Ransomwhere) · enrichment (Censys, ANY.RUN).
 
 Each source's terms differ, and not all permit commercial use. See
 [DATA_SOURCES.md](./DATA_SOURCES.md) before building on this.

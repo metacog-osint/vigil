@@ -155,6 +155,16 @@ describe('dataAge', () => {
     snapshot_published: '2024-10-27',
   })
 
+  it('states when a source that dates its own file last changed', () => {
+    const ofac = feed({
+      feed_id: 'ofac-sdn',
+      source_last_modified: '2026-12-18T16:32:24+00:00',
+      last_run_unchanged: true,
+    })
+    expect(dataAge(ofac)).toBe('source last changed 2026-12-18, unchanged at the last check')
+    expect(dataAge({ ...ofac, last_run_unchanged: false })).toBe('source last changed 2026-12-18')
+  })
+
   it('states the version and publication date of a snapshot', () => {
     expect(dataAge(ransomwhere)).toBe('snapshot 1.1.0, published 2024-10-27')
   })
@@ -242,14 +252,20 @@ describe('a stalled feed (migration 163)', () => {
 
 describe('isSourceError (22 Nov 2026)', () => {
   it('reads a feed-marked source error and a source reply of HTTP 5xx as the source', () => {
-    expect(isSourceError({ last_error: 'source: ThreatFox sent a cut-off or unreadable reply (x) (3 tries)' })).toBe(true)
+    expect(
+      isSourceError({
+        last_error: 'source: ThreatFox sent a cut-off or unreadable reply (x) (3 tries)',
+      })
+    ).toBe(true)
     expect(isSourceError({ last_error: 'HTTP 524: A timeout occurred' })).toBe(true)
     expect(isSourceError({ last_error: 'HTTP 503' })).toBe(true)
   })
 
   it("reads Vigil's own Edge Functions and database reads as Vigil", () => {
     expect(isSourceError({ last_error: 'ofac-sdn function HTTP 525: <html>' })).toBe(false)
-    expect(isSourceError({ last_error: 'epss-scores function HTTP 500: {"error":"boom"}' })).toBe(false)
+    expect(isSourceError({ last_error: 'epss-scores function HTTP 500: {"error":"boom"}' })).toBe(
+      false
+    )
     expect(isSourceError({ last_error: '/rest/v1/feed_health: HTTP 500' })).toBe(false)
   })
 

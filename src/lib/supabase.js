@@ -102,6 +102,8 @@ export { malwareSamples } from './supabase/malwareSamples'
 // the TypeError, and it reported no sync data beside a table of 15,068 rows.
 export { syncLog } from './supabase/syncLog'
 
+export { feedHealth } from './supabase/feedHealth'
+
 export { aiSummaries } from './supabase/aiSummaries'
 
 export { orgProfile } from './supabase/orgProfile'
