@@ -15,6 +15,7 @@ import {
 } from './_lib/doctrineFeed.js'
 import { buildFtmEntities, ftmLines, loadFtmRows } from './_lib/ftmFeed.js'
 import { toAtom, toJsonFeed, VIEWS } from './_lib/atomFeed.js'
+import { largestDay, weekStart } from '../src/lib/largestDay.js'
 import { buildStixBundle, loadStixRows, parseDays, STIX_DAYS } from './_lib/stixFeed.js'
 
 export const config = { runtime: 'edge' }
@@ -42,6 +43,43 @@ async function rest(base, key, path, { count = false } = {}) {
   if (!res.ok) throw new Error(`${path.split('?')[0]}: HTTP ${res.status}`)
   const rows = await res.json()
   return count ? { rows, count: countFromRange(res.headers.get('content-range')) } : rows
+}
+
+/**
+ * For each group marked unusual, the day most of its week's claims arrived on, from the RansomLook
+ * claims anyone may read. An empty object when the read fails or is cut short: a share of part of a
+ * week would be wrong, so the feed then leaves it out.
+ */
+async function largestDays(base, key, groups) {
+  const ends = groups.map((g) => g.surge_window_end).filter(Boolean).sort()
+  if (!ends.length) return {}
+  const ids = groups.map((g) => g.id).join(',')
+  const path =
+    `incidents_commercial?select=actor_id,discovered_date&sources=cs.{ransomlook}&actor_id=in.(${ids})` +
+    `&discovered_date=gte.${weekStart(ends[0])}&discovered_date=lte.${ends[ends.length - 1]}` +
+    '&order=discovered_date.asc,incident_id.asc'
+  try {
+    const rows = []
+    for (;;) {
+      const page = await rest(base, key, `${path}&limit=1000&offset=${rows.length}`, { count: true })
+      rows.push(...page.rows)
+      if (page.count === null) return {}
+      if (rows.length >= page.count) break
+      if (!page.rows.length) return {}
+    }
+    return Object.fromEntries(
+      groups.map((g) => [
+        g.id,
+        largestDay(
+          rows.filter((r) => r.actor_id === g.id),
+          g.surge_window_end
+        ),
+      ])
+    )
+  } catch (err) {
+    console.error('feed: largest-day read failed', err)
+    return {}
+  }
 }
 
 export const FEED_PARAMS = ['format', 'days', 'view']
@@ -238,7 +276,7 @@ export default async function handler(request) {
       ),
     ]
     const escalatingIds = [...new Set(escalating.map((a) => a.id).filter(Boolean))]
-    const [listed, origins] = await Promise.all([
+    const [listed, origins, largest] = await Promise.all([
       ids.length
         ? rest(
             base,
@@ -253,6 +291,7 @@ export default async function handler(request) {
             `actor_origins_commercial?select=actor_id,origin_country,origin_source&actor_id=in.(${escalatingIds.join(',')})`
           )
         : [],
+      largestDays(base, key, escalating.filter((a) => a.id)),
     ])
     // KEV status and the product, for the ADP rows. A CVE Vigil does not hold is not in KEV: the
     // cisa-kev job writes every entry in CISA's catalog.
@@ -294,6 +333,7 @@ export default async function handler(request) {
       .map((a) => ({
         ...a,
         name: actorNames[a.id],
+        largest_day: largest[a.id] || null,
         ...(actorOrigins[a.id] || {}),
       }))
     const health = healthBlock(healthRows)

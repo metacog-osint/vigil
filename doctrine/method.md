@@ -12,9 +12,14 @@ in the terms of The Intelligence Company's doctrine kit (`doctrine/kit/`).
   unusual for the group.
 - **Unusual claims (VG-IND-1):** a group's claims in the last 7 complete UTC days against its own 8 weeks before
   (`apply_actor_surges`, migration 179): at least 5 victims on at least 3 different days, and a count that a negative
-  binomial fitted to the group's weekly counts puts below 1 in 100. One batch dump is not a surge, and a group that
-  always posts in bursts is judged against its own bursts. A group with no claims in the 8 weeks has no baseline,
+  binomial fitted to the group's weekly counts puts below 1 in 100. A group that always posts in
+  bursts is judged against its own bursts. Claims from one day alone never meet the rule, but one large batch with a
+  few claims on two other days does. A group with no claims in the 8 weeks has no baseline,
   and the feed says so.
+- **Largest day (VG-IND-3):** for each group with unusual claims, how many of the week's RansomLook claims arrived on
+  its busiest day. When that is more than half, the week is a batch, which can be a backlog and not a week of new
+  attacks. It is worked out when a page or the feed is read. It is shown beside the unusual claims and does not
+  change which groups are listed.
 - **Known-exploited vulnerabilities:** CISA's KEV catalog, with FIRST's EPSS score and whether ransomware use is known.
 - **Victim disclosures:** state attorney-general breach notices (CA, WA, OR, VT, MT, SC, ID, DE), HHS Office for
   Civil Rights health breach reports and SEC 8-K Item 1.05 filings, the victim's own account. Counted by the date the notice was filed, not the date Vigil first read it.

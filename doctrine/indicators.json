@@ -24,7 +24,7 @@
       "id": "VG-IND-3",
       "text": "Claims arrive in a batch rather than spread over the week",
       "series": "leak-site claims by discovered_date",
-      "rule": "more than half of a group's claims for the week share one discovered_date (planned: not yet computed)",
+      "rule": "more than half of a group's claims for the week share one discovered_date (src/lib/largestDay.js); computed on read for each group VG-IND-1 lists, and it does not change that list",
       "baseline": "the group's own previous weeks",
       "gentry": {"predictive": false, "diagnostic": true, "unambiguous": true, "collectable": true}
     },

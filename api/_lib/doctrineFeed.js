@@ -12,6 +12,7 @@
  */
 
 import { productLabel } from '../../src/lib/productLabel.js'
+import { isBatch } from '../../src/lib/largestDay.js'
 import { countryPoint } from '../../doctrine/kit/js/tic-doctrine.js'
 import { plainText, withPlainText } from './untrustedText.js'
 
@@ -369,7 +370,8 @@ export function subjectOf(v) {
  * @param {object} rows
  * @param {Array} rows.actors      active groups whose claims are unusual for them (threat_actors.surge, 179):
  *   { id, name, surge_claims_7d, surge_days_7d, surge_baseline_mean, surge_p, surge_new_group,
- *   surge_window_end, origin_country?, origin_source? }; names from threat_actors_commercial,
+ *   surge_window_end, largest_day?, origin_country?, origin_source? }; largest_day is the day most of
+ *   the week's claims arrived on ({ date, count, total }), null when it could not be read; names from threat_actors_commercial,
  *   origins from actor_origins_commercial
  * @param {Array} rows.claims      incidents_commercial rows from the window
  * @param {object} rows.actorNames actor_id -> name, from threat_actors_commercial
@@ -627,7 +629,10 @@ export function buildFeed(
           `${a.name} claimed ${a.surge_claims_7d} victims on ${a.surge_days_7d} days in the 7 days to ${plain(a.surge_window_end)}, ` +
           (a.surge_new_group
             ? 'with none in the 8 weeks before'
-            : `unusual for the group: about ${perWeek(a.surge_baseline_mean)} a week in the 8 weeks before`),
+            : `unusual for the group: about ${perWeek(a.surge_baseline_mean)} a week in the 8 weeks before`) +
+          (a.largest_day
+            ? `; ${a.largest_day.count} of ${a.largest_day.total} claims arrived on ${plain(a.largest_day.date)}`
+            : ''),
         tier: 'anomaly',
         status_class: 'claimed',
         us_person_data: 'organizations',
@@ -661,6 +666,14 @@ export function buildFeed(
           baseline_weeks: 8,
           p_value: a.surge_p == null ? null : Number(a.surge_p),
           new_group: Boolean(a.surge_new_group),
+          ...(a.largest_day
+            ? {
+                largest_day: a.largest_day.date,
+                largest_day_claims: a.largest_day.count,
+                largest_day_of: a.largest_day.total,
+                batch: isBatch(a.largest_day),
+              }
+            : {}),
           ...(originCc ? { origin_country: originCc, origin_source: originSrc.id } : {}),
         },
         visual: { type: 'page', url: `${SITE}/actors/${a.id}` },

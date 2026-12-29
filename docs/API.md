@@ -30,7 +30,10 @@ fails reads "count unavailable", never a number.
 last 7 complete UTC days, at least 5 of them on at least 3 different days, are unusual against the group's own 8
 weeks before (negative binomial, p < 0.01). Tier `anomaly`: unusual against Vigil's own baseline, never a warning.
 `measures` carry `victims_7d`, `posting_days_7d`, `window_end`, `baseline_mean_per_week`, `baseline_weeks` (8),
-`p_value` and `new_group` (no claims in the 8 weeks, so no baseline, and the title says so). Until 179 these items
+`p_value` and `new_group` (no claims in the 8 weeks, so no baseline, and the title says so). When the week's
+RansomLook claims can be read, the title also says how many arrived on the largest day, and `measures` carry
+`largest_day`, `largest_day_claims`, `largest_day_of` (the claims counted) and `batch` (true when that day has more
+than half of them, VG-IND-3). Until 179 these items
 were 077's "more than 1.25x the week before", which flagged about 17 groups a day; the site's trend label still is.
 
 **`health`** (migration 163): a top-level block, one entry per source lane, the shape Cordon's and Blackout's feeds

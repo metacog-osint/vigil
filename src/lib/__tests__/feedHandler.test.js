@@ -9,6 +9,25 @@ import handler from '../../../api/feed.js'
 
 const NOW = new Date('2026-10-30T18:00:00Z') // the window starts 23 Oct; late notices from 24 Aug
 
+const SURGE = {
+  surge: true,
+  status: 'active',
+  surge_days_7d: 4,
+  surge_baseline_mean: 2,
+  surge_p: 0.001,
+  surge_new_group: false,
+  surge_window_end: '2026-10-29',
+}
+const claims = (actor_id, perDay, sources = ['ransomlook']) =>
+  Object.entries(perDay).flatMap(([discovered_date, n]) =>
+    Array.from({ length: n }, (_, i) => ({
+      incident_id: `${actor_id}-${sources[0]}-${discovered_date}-${i}`,
+      actor_id,
+      discovered_date,
+      sources,
+    }))
+  )
+
 const NOTICE = {
   company_name: 'Example Corp',
   form: null,
@@ -17,6 +36,22 @@ const NOTICE = {
   match_status: null,
 }
 const TABLES = {
+  threat_actors: [
+    { ...SURGE, id: 'batch', surge_claims_7d: 1105 },
+    { ...SURGE, id: 'even', surge_claims_7d: 6 },
+    { ...SURGE, id: 'unread', surge_claims_7d: 5 },
+  ],
+  threat_actors_commercial: [
+    { actor_id: 'batch', name: 'Batch' },
+    { actor_id: 'even', name: 'Even' },
+    { actor_id: 'unread', name: 'Unread' },
+  ],
+  // More than one page of claims, one of them outside the window
+  incidents_commercial: [
+    ...claims('batch', { '2026-10-22': 1, '2026-10-24': 1100, '2026-10-26': 3, '2026-10-29': 2 }),
+    ...claims('even', { '2026-10-23': 2, '2026-10-25': 2, '2026-10-29': 2 }),
+    ...claims('unread', { '2026-10-24': 5 }, ['ransomwatch']),
+  ],
   victim_disclosures: [
     // Filed and first seen in the window.
     {
@@ -79,6 +114,7 @@ function matches(row, column, cond) {
   if (op === 'gt') return a > b
   if (op === 'lte') return a <= b
   if (op === 'lt') return a < b
+  if (op === 'cs') return row[column].includes(value.slice(1, -1))
   if (op === 'in') return value.slice(1, -1).split(',').includes(have)
   throw new Error(`unsupported filter ${column}=${cond}`)
 }
@@ -88,10 +124,15 @@ function select(path) {
   const table = url.pathname.slice(1)
   let rows = TABLES[table] || []
   let limit = Infinity
+  let offset = 0
   for (const [k, v] of url.searchParams) {
     if (k === 'select' || k === 'order') continue
     if (k === 'limit') {
-      limit = Number(v)
+      limit = Math.min(Number(v), 1000) // the API's own cap
+      continue
+    }
+    if (k === 'offset') {
+      offset = Number(v)
       continue
     }
     if (k === 'and') {
@@ -106,7 +147,7 @@ function select(path) {
     }
     rows = rows.filter((r) => matches(r, k, v))
   }
-  return { rows: rows.slice(0, limit), total: rows.length }
+  return { rows: rows.slice(offset, offset + limit), total: rows.length }
 }
 
 describe('GET /api/feed: breach notices', () => {
@@ -187,5 +228,18 @@ describe('GET /api/feed: breach notices', () => {
     expect(summary).toContain(
       '; 2 breach notices filed since 23 Oct; 2 older breach notices first seen since 23 Oct, filed before it (1 filed since 24 Aug listed in this feed)'
     )
+  })
+
+  it("gives each unusual group's largest day, over every page of claims, and leaves it out with none", async () => {
+    const res = await handler(new Request('https://vigil.example/api/feed'))
+    const { features } = await res.json()
+    const group = (id) =>
+      features.find((f) => f.properties.subject_id === `vigil:actor:${id}`).properties
+    expect(group('batch').title).toMatch(/; 1100 of 1105 claims arrived on 24 Oct 2026$/)
+    expect(group('batch').measures).toMatchObject({ largest_day: '2026-10-24', batch: true })
+    expect(group('even').title).toMatch(/; 2 of 6 claims arrived on 29 Oct 2026$/)
+    expect(group('even').measures.batch).toBe(false)
+    expect(group('unread').title).not.toMatch(/arrived on/)
+    expect(group('unread').measures).not.toHaveProperty('largest_day')
   })
 })

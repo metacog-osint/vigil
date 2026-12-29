@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { publicClaims, publicHome } from '../../lib/supabase'
 import { fmt } from '../../lib/time'
 import { useDemo } from '../../contexts/DemoContext'
+import { largestDay } from '../../lib/largestDay'
 import { productLabel } from '../../lib/productLabel'
 import {
   addDays,
@@ -18,14 +19,30 @@ async function load() {
   if (!summary?.day) return { failed: true }
   const day = summary.day
   const [rows, surge, kev, newest] = await Promise.all([
-    publicClaims.datesAndGroups({ from: addDays(day, -13), to: addDays(day, 1) }),
+    // Through today: a group's window can end a day after the summary's until the next build
+    publicClaims.datesAndGroups({ from: addDays(day, -13) }),
     publicHome.surgeGroups(),
     publicHome.kevSince(addDays(day, -6)),
     publicClaims.list({ days: 3, limit: 12 }),
   ])
   const week = rows ? windowCounts(rows, addDays(day, -6), day) : null
   const before = rows ? windowCounts(rows, addDays(day, -13), addDays(day, -7)) : null
-  return { summary, day, week, before, surge, kev, newest: newest.error ? null : newest.data }
+  const unusual = surge?.map((g) => ({
+    ...g,
+    largest: largestDay(
+      rows?.filter((r) => r.actor_id === g.id),
+      g.windowEnd
+    ),
+  }))
+  return {
+    summary,
+    day,
+    week,
+    before,
+    surge: unusual ?? null,
+    kev,
+    newest: newest.error ? null : newest.data,
+  }
 }
 
 /**
@@ -133,7 +150,8 @@ export default function Home() {
           </div>
           <p className="note">
             Each group against its own 8 weeks before. Unusual is not a warning, and a claim is not
-            a confirmed attack.
+            a confirmed attack. The largest day shows whether most of the week&apos;s claims were
+            posted at once: such a batch can be a backlog and not a week of new attacks.
           </p>
           <table className="ruled">
             <thead>
@@ -141,6 +159,7 @@ export default function Home() {
                 <th>Group</th>
                 <th className="n">Claims, 7 days</th>
                 <th className="n">Usual week</th>
+                <th className="n">Largest day</th>
                 <th className="n wide">Days posting</th>
                 <th className="wide">Unusual since</th>
               </tr>
@@ -156,6 +175,11 @@ export default function Home() {
                     {g.newGroup || g.usualWeek == null
                       ? 'New group'
                       : `about ${Math.round(g.usualWeek * 10) / 10}`}
+                  </td>
+                  <td className="n">
+                    {g.largest
+                      ? `${g.largest.count} of ${g.largest.total} on ${dayLabel(g.largest.date)}`
+                      : 'Not available'}
                   </td>
                   <td className="n wide">{g.days7d} of 7</td>
                   <td className="wide nw">

@@ -406,6 +406,16 @@ describe('doctrineFeed', () => {
       p_value: 0.0004,
       new_group: false,
     })
+    expect(akira.measures).not.toHaveProperty('largest_day')
+    input.actors[0].largest_day = { date: '2026-10-24', count: 9, total: 14 }
+    const batch = byId(buildFeed(input, NOW))['vigil:2026-10-30:actor:a-akira'].properties
+    expect(batch.title).toBe(`${akira.title}; 9 of 14 claims arrived on 24 Oct 2026`)
+    expect(batch.measures).toMatchObject({
+      largest_day: '2026-10-24',
+      largest_day_claims: 9,
+      largest_day_of: 14,
+      batch: true,
+    })
     const qilin = f['vigil:2026-10-30:actor:a-qilin'].properties
     expect(qilin.title).toBe(
       'Qilin claimed 25 victims on 5 days in the 7 days to 29 Oct 2026, with none in the 8 weeks before'

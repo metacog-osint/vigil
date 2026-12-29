@@ -37,6 +37,7 @@ const api = vi.hoisted(() => ({
     forActor: vi.fn(async () => ({
       data: [{ id: 'c1', victim: 'hxxps://t.me/x', date: '2026-12-13', sector: null }],
     })),
+    datesForActor: vi.fn(),
     list: vi.fn(),
     since: vi.fn(),
     datesAndGroups: vi.fn(),
@@ -112,6 +113,27 @@ describe('open sections, signed out', () => {
     expect(api.orgProfile.get).not.toHaveBeenCalled()
     expect(api.subscribeToTable).not.toHaveBeenCalled()
     expect(api.watchlists.getAll).not.toHaveBeenCalled()
+  })
+
+  it('an unusual group says how much of its week arrived on one day', async () => {
+    // The page takes the group from the loaded list before it looks one up
+    const unusual = { ...ACTOR, surge: true, surge_window_end: '2026-12-28' }
+    api.threatActors.getAll.mockResolvedValue({ data: [unusual], count: 1, error: null })
+    api.threatActors.getByIdOrName.mockResolvedValue({ data: unusual, error: null })
+    api.publicClaims.datesForActor.mockResolvedValue([
+      ...Array.from({ length: 5 }, () => ({ discovered_date: '2026-12-22' })),
+      { discovered_date: '2026-12-24' },
+      { discovered_date: '2026-12-28' },
+    ])
+    at('/actors/a1', '/actors/:actorKey', <ThreatActors />)
+
+    expect(
+      (await screen.findAllByText(/5 of 7 claims in the 7 days to 28 Dec arrived on 22 Dec/)).length
+    ).toBeGreaterThan(0)
+    expect(api.publicClaims.datesForActor).toHaveBeenCalledWith('a1', {
+      from: '2026-12-22',
+      to: '2026-12-28',
+    })
   })
 
   it('indicators open on search only, with no export, and search a value passed in', async () => {

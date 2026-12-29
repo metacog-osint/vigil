@@ -4,12 +4,14 @@
  */
 import { TrendBadge, Timeline, CorrelationPanel, ActorProfilePanel } from '../../components'
 import { glossaryUrl, techniqueHint } from '../../lib/plainTerms'
+import { dayLabel } from '../../components/site/format'
 
 export function ActorDetailPanel({
   actor,
   onClose,
   timelineEvents = [],
   relatedActors = [],
+  largestDay = null,
   onSelectActor,
   isMobile = false,
   publicView = false,
@@ -34,6 +36,12 @@ export function ActorDetailPanel({
             <span className="text-gray-400 ml-1">{actor.incidents_prev_7d || 0}</span>
           </div>
         </div>
+        {largestDay && (
+          <div className="text-xs text-gray-400 mt-1">
+            Unusual for this group. {largestDay.count} of {largestDay.total} claims in the 7 days to{' '}
+            {dayLabel(actor.surge_window_end)} arrived on {dayLabel(largestDay.date)}.
+          </div>
+        )}
         {actor.incident_velocity > 0 && (
           <div className="text-xs text-gray-400 mt-1">
             Velocity: {actor.incident_velocity} incidents/day
