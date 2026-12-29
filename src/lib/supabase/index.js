@@ -24,6 +24,7 @@
  * - alerts.js: CISA alerts
  * - malwareSamples.js: Malware sample queries
  * - syncLog.js: Data sync logging
+ * - feedHealth.js: When each source last changed and was last checked
  * - dashboard.js: Dashboard statistics
  * - aiSummaries.js: AI-generated summaries
  * - orgProfile.js: Organization profile
@@ -94,6 +95,7 @@ export { unifiedEvents } from './unifiedEvents'
 export { alerts } from './alerts'
 export { malwareSamples } from './malwareSamples'
 export { syncLog } from './syncLog'
+export { feedHealth } from './feedHealth'
 export { dataSources } from './dataSources'
 export { threatHunts } from './threatHunts'
 

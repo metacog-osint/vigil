@@ -156,6 +156,10 @@ export function hoursSince(minutes) {
  * be a claim this view cannot back.
  */
 export function dataAge(f) {
+  if (f.source_last_modified) {
+    const day = String(f.source_last_modified).slice(0, 10)
+    return `source last changed ${day}${f.last_run_unchanged ? ', unchanged at the last check' : ''}`
+  }
   if (!f.snapshot_version && !f.snapshot_published) return null
   const version = f.snapshot_version ? `snapshot ${f.snapshot_version}` : 'snapshot'
   return f.snapshot_published ? `${version}, published ${f.snapshot_published}` : version
@@ -250,7 +254,8 @@ async function main() {
   const query =
     'select=feed_id,critical,state,last_status,last_error,minutes_since_success,' +
     'expected_interval_minutes,snapshot_version,snapshot_published,' +
-    'stall_after_minutes,minutes_since_new,stalled,new_counted_since' +
+    'stall_after_minutes,minutes_since_new,stalled,new_counted_since,' +
+    'last_run_unchanged,source_last_modified' +
     '&critical=is.true&order=feed_id'
 
   let feeds
@@ -292,7 +297,10 @@ async function main() {
   try {
     kev = kevRemovals(await readKevState(url, key))
   } catch (e) {
-    kev = { problems: [`The KEV removal check could not read Vigil's data: ${e.message}`], notes: [] }
+    kev = {
+      problems: [`The KEV removal check could not read Vigil's data: ${e.message}`],
+      notes: [],
+    }
   }
 
   const summary = [
@@ -302,7 +310,11 @@ async function main() {
       ? [
           ...(ours.length ? ['**Broken in Vigil:**', '', ...ours.map(describe), ''] : []),
           ...(theirs.length
-            ? ['**Source down (outside Vigil; the feed recovers when the source does):**', '', ...theirs.map(describe)]
+            ? [
+                '**Source down (outside Vigil; the feed recovers when the source does):**',
+                '',
+                ...theirs.map(describe),
+              ]
             : []),
         ].join('\n')
       : `All ${feeds.length} critical feeds are running.`,
@@ -337,11 +349,15 @@ async function main() {
   if (broken.length) {
     const why = [
       ours.length ? `${ours.length} broken in Vigil` : null,
-      theirs.length ? `${theirs.length} because the source is down (${theirs.map((f) => f.feed_id).join(', ')}), outside Vigil` : null,
+      theirs.length
+        ? `${theirs.length} because the source is down (${theirs.map((f) => f.feed_id).join(', ')}), outside Vigil`
+        : null,
     ]
       .filter(Boolean)
       .join('; ')
-    console.error(`::error::${broken.length} critical feed(s) not running: ${why}. See the job summary.`)
+    console.error(
+      `::error::${broken.length} critical feed(s) not running: ${why}. See the job summary.`
+    )
   }
   if (broken.length || kev.problems.length) process.exit(1)
 }

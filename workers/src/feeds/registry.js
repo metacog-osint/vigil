@@ -57,7 +57,6 @@ import { ingestMITRE } from './mitre.js'
 import { ingestMitreAtlas } from './mitre-atlas.js'
 
 // Network and malware intelligence
-import { ingestBGPStream } from './bgpstream.js'
 import { enrichCensys, CENSYS_BATCH } from './censys.js'
 import { ingestAnyRun } from './anyrun.js'
 
@@ -410,13 +409,6 @@ export const JOBS = [
     cost: 24,
     intervalMinutes: DAY,
     run: (db, env) => ingestMISPGalaxy(db, env),
-  },
-  {
-    id: 'bgpstream',
-    priority: 4,
-    cost: 4,
-    intervalMinutes: DAY,
-    run: (db, env) => ingestBGPStream(db, env),
   },
   {
     id: 'anyrun-trends',
