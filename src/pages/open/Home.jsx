@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { publicClaims, publicHome } from '../../lib/supabase'
 import { fmt } from '../../lib/time'
 import { useDemo } from '../../contexts/DemoContext'
+import { productLabel } from '../../lib/productLabel'
 import {
   addDays,
   countWord,
@@ -11,16 +12,6 @@ import {
   listJoin,
   windowCounts,
 } from '../../components/site/format'
-
-/** The KEV row's product, without repeating the vendor when the product already starts with it. */
-function productLabel(v) {
-  const vendor = v.vendor || ''
-  const product = v.product || ''
-  if (!vendor) return product
-  return product.toLowerCase().startsWith(vendor.toLowerCase())
-    ? product
-    : `${vendor} ${product}`.trim()
-}
 
 async function load() {
   const summary = await publicHome.summary()
@@ -275,8 +266,8 @@ export default function Home() {
           <p className="note">Claims data as of {fmt(summary.dataAsOf, { year: true })}.</p>
         )}
         <p className="note">
-          Everything above is open to everyone. An account adds watchlists, alerts and exports:{' '}
-          <Link to="/auth?mode=register">create one</Link>, or{' '}
+          Everything above is open to everyone. Accounts add watchlists, alerts and exports, but new
+          accounts are closed for now. You can{' '}
           <button type="button" className="tool-link" onClick={enterDemoMode}>
             explore a demo with sample data
           </button>

@@ -2,7 +2,7 @@
  * Demo Mode Banner
  *
  * Shown at the top of the screen when viewing the interactive demo.
- * Includes CTA to sign up for a real account.
+ * Offers sign-in for people who have an account. New accounts are closed.
  */
 
 import { useNavigate } from 'react-router-dom'
@@ -44,8 +44,8 @@ export default function DemoBanner({ className = '' }) {
             DEMO MODE
           </span>
           <span className="text-sm text-gray-300">
-            You&apos;re viewing <span className="text-white font-medium">sample data</span> — Sign
-            up to see real threat intelligence
+            You&apos;re viewing <span className="text-white font-medium">sample data</span>. New
+            accounts are closed for now.
           </span>
         </div>
 
@@ -54,7 +54,7 @@ export default function DemoBanner({ className = '' }) {
             onClick={exitDemoMode}
             className="px-4 py-1.5 bg-cyber-accent text-black text-sm font-semibold rounded-lg hover:bg-cyber-accent/90 transition-colors"
           >
-            Create Free Account
+            Sign In
           </button>
           <button
             onClick={handleExitDemo}

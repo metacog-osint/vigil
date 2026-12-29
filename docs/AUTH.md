@@ -64,7 +64,7 @@ function App() {
 | Route | Component | Description |
 |-------|-----------|-------------|
 | `/` | Landing | Marketing landing page |
-| `/auth` | Auth | Login/register page |
+| `/auth` | Auth | Sign-in page. `?mode=register` says that new accounts are closed |
 | `/login` | Redirect | Redirects to `/auth` |
 | `/register` | Redirect | Redirects to `/auth?mode=register` |
 

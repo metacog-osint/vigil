@@ -143,7 +143,7 @@ function PublicLayout() {
   // Other addresses are left alone: the Not found page sets its own title.
   useEffect(() => {
     const registering = pathname === '/auth' && search.includes('mode=register')
-    const title = registering ? 'Create account | Vigil' : publicTitle(pathname)
+    const title = registering ? 'New accounts are closed | Vigil' : publicTitle(pathname)
     if (title) document.title = title
     // A group's page is served with the home page's address in its head; it has its own.
     const address = `https://vigil.theintelligence.company${pathname}`
