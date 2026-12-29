@@ -30,12 +30,12 @@
  * A test asserts that absence, because the obvious next commit is the one that
  * adds `getBestValue()`.
  *
- * ## Nothing here is verified
+ * ## Not every figure is verified
  *
- * Every seeded value carries `verification = 'carried_forward'`: read from a
- * compilation, not checked against its primary source. `getCoverage().verified`
- * is the honest headline and it is currently zero. A caller must not present a
- * carried-forward figure as an established one.
+ * A value entered from a compilation carries `verification = 'carried_forward'`
+ * until someone reads it at its source, and `getCoverage().verified` counts the
+ * ones that have been read. A caller must not present a carried-forward figure
+ * as an established one.
  */
 
 import { supabase } from './client'
