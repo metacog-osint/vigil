@@ -207,11 +207,44 @@ describe('the page does not resolve anything itself', () => {
 describe('nothing here reads as established', () => {
   it('warns that no figure has been checked at source, before any figure', async () => {
     render(<ContestedClaims />)
-    expect(screen.getByText(/Nothing on this page has been checked at source/)).toBeInTheDocument()
+    // Until the counts arrive the page must not claim that any were checked.
+    expect(screen.getByText(/Not every figure here may have been checked/)).toBeInTheDocument()
 
-    // Let the load settle so the assertion above is known to have run before
-    // any figure reached the screen, not merely alongside one.
-    await screen.findByText(/3 values · 1 origin/)
+    const warning = await screen.findByText(/Nothing on this page has been checked at source/)
+    const first = await screen.findByText(/3 values · 1 origin/)
+    expect(warning.compareDocumentPosition(first)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('counts the checked figures once some have been read, and links to their sources', async () => {
+    getCoverage.mockResolvedValue({
+      data: { claims: 8, values: 18, repetitions: 4, verified: 15, echoClaims: 3, untiered: 1 },
+      error: null,
+    })
+    getAllValues.mockResolvedValue({
+      data: [
+        {
+          ...VALUES[0],
+          verification: 'verified',
+          verified_on: '2026-12-28',
+          citation: 'Scams report, 13 January 2026',
+          source_url: 'https://example.com/scams',
+          notes: 'At least $14 billion received on-chain.',
+        },
+        ...VALUES.slice(1),
+      ],
+      error: null,
+    })
+
+    render(<ContestedClaims />)
+    expect(await screen.findByText(/15 of the 18 figures on this page/)).toBeInTheDocument()
+    expect(screen.queryByText(/Nothing on this page has been checked/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Scams report, 13 January 2026' })).toHaveAttribute(
+      'href',
+      'https://example.com/scams'
+    )
+    expect(screen.getByText('At least $14 billion received on-chain.')).toBeInTheDocument()
+    // A figure with no source address keeps its citation as plain text.
+    expect(screen.queryByRole('link', { name: 'endnote [53]' })).not.toBeInTheDocument()
   })
 
   it('renders a failed count as an em dash rather than zero', async () => {
