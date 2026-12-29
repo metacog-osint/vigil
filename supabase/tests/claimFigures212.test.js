@@ -10,7 +10,7 @@ const FILE = '212_claim_figures_checked_at_source.sql'
 
 const SCHEMA = `
   create table source_licences (source_id text primary key);
-  insert into source_licences values ('ofac'), ('ransomlook');
+  insert into source_licences values ('ofac'), ('sec-edgar'), ('cisa');
   create table data_quality_findings (
     check_name text, subject text, severity text, status text, details jsonb,
     resolved_at timestamptz, last_seen timestamptz default now(),
