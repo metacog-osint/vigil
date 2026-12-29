@@ -355,10 +355,10 @@ export function DemoProvider({ children }) {
     navigate('/')
   }, [navigate])
 
-  // Exit demo mode and go to registration
+  // Exit demo mode and go to sign-in
   const exitDemoMode = useCallback(() => {
     setIsDemoMode(false)
-    navigate('/auth?mode=register')
+    navigate('/auth')
   }, [navigate])
 
   // Just clear demo mode state (no navigation)
