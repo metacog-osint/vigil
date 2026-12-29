@@ -19,6 +19,7 @@ import {
   useActorSort,
   useActorIncidents,
   useRelatedActors,
+  useLargestDay,
   useSavedFilters,
 } from './actors'
 import ActorDetailPanel from './actors/ActorDetailPanel'
@@ -74,6 +75,7 @@ export default function ThreatActors() {
   const { sortedActors, sortConfig, setSortConfig } = useActorSort(actors, riskScores)
   const { timelineEvents } = useActorIncidents(selectedActor)
   const relatedActors = useRelatedActors(selectedActor)
+  const largestDay = useLargestDay(selectedActor)
   const savedFiltersHook = useSavedFilters()
 
   // Where a group is assessed to operate from - not where it attacks. The two
@@ -651,6 +653,7 @@ export default function ThreatActors() {
             actor={selectedActor}
             onClose={() => selectActor(null)}
             timelineEvents={timelineEvents}
+            largestDay={largestDay}
             relatedActors={relatedActors}
             onSelectActor={selectActor}
             publicView={!signedIn}
@@ -664,6 +667,7 @@ export default function ThreatActors() {
           actor={selectedActor}
           onClose={() => selectActor(null)}
           timelineEvents={timelineEvents}
+          largestDay={largestDay}
           relatedActors={relatedActors}
           onSelectActor={selectActor}
           isMobile={true}

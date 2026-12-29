@@ -22,6 +22,7 @@ const api = vi.hoisted(() => ({
         days7d: 3,
         usualWeek: 3.25,
         newGroup: false,
+        windowEnd: '2026-12-13',
         flaggedAt: '2026-12-10T00:15:00Z',
       },
       {
@@ -79,6 +80,8 @@ describe('overview page', () => {
       screen.getByText('Claims, 7 days to 13 Dec; 1 in the 7 days before').nextSibling.textContent
     ).toBe('2')
     expect(screen.getByText('about 3.3')).toBeInTheDocument()
+    expect(screen.getByText('1 of 1 on 7 Dec')).toBeInTheDocument()
+    expect(screen.getByText('Not available')).toBeInTheDocument()
     expect(screen.getByText('New group')).toBeInTheDocument()
     expect(screen.getAllByText('10 Dec')).toHaveLength(2)
     expect(screen.getByText('example[.]com')).toBeInTheDocument()

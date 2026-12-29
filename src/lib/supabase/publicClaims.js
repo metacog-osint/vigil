@@ -88,6 +88,17 @@ export const publicClaims = {
     return this.list({ actorId, limit, days })
   },
 
+  /** The dates of one group's claims from `from` to `to`, both included. Null if the read fails. */
+  async datesForActor(actorId, { from, to }) {
+    const { data, error } = await claims('discovered_date')
+      .eq('actor_id', actorId)
+      .gte('discovered_date', from)
+      .lte('discovered_date', to)
+      .limit(READ_SIZE)
+    // A full page may be cut short, and a share of part of a week would be wrong
+    return error || data.length === READ_SIZE ? null : data
+  },
+
   /**
    * Every claim's date and group from `from` (inclusive) to `to` (exclusive),
    * read in pages. Returns null if any page fails: a partial read would be a

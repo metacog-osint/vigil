@@ -18,6 +18,7 @@ import useDemoData from '../../hooks/useDemoData'
 import { useSignedIn } from '../../hooks/useSignedIn'
 import { publicActor } from '../../lib/publicActor'
 import { defang } from '../../lib/defang'
+import { largestDay, weekStart } from '../../lib/largestDay'
 
 export function useActorData(filters) {
   const { search, sectorFilter, trendFilter, typeFilter, statusFilter, originCountryFilter } =
@@ -328,6 +329,29 @@ export function useActorIncidents(selectedActor) {
   }))
 
   return { actorIncidents, timelineEvents }
+}
+
+/** For a group marked unusual, the day most of its week's claims arrived on; null for any other group. */
+export function useLargestDay(selectedActor) {
+  const [largest, setLargest] = useState(null)
+  const id = selectedActor?.surge ? selectedActor.id : null
+  const end = selectedActor?.surge_window_end
+
+  useEffect(() => {
+    let live = true
+    setLargest(null)
+    if (id && end) {
+      publicClaims
+        .datesForActor(id, { from: weekStart(end), to: end })
+        .then((rows) => live && setLargest(largestDay(rows, end)))
+        .catch(() => {})
+    }
+    return () => {
+      live = false
+    }
+  }, [id, end])
+
+  return largest
 }
 
 export function useRelatedActors(selectedActor) {
