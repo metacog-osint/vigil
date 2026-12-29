@@ -292,7 +292,7 @@ async function main() {
   try {
     kev = kevRemovals(await readKevState(url, key))
   } catch (e) {
-    kev = { problems: [`The KEV removal check could not read Vigil's data: ${e.message}`], known: [], notes: [] }
+    kev = { problems: [`The KEV removal check could not read Vigil's data: ${e.message}`], notes: [] }
   }
 
   const summary = [
@@ -332,7 +332,6 @@ async function main() {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`)
   }
 
-  for (const text of kev.known) console.error(`::warning::${text}`)
   for (const text of kev.problems) console.error(`::error::${text}`)
 
   if (broken.length) {
