@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Writes src/styles/tic-palette.css: the suite's light and dark colours, and a value for every Tailwind colour
  * class the app uses, so pages written for the old dark-only theme follow the reader's theme without editing

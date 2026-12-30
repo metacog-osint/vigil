@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /* eslint-disable no-console */
 /**
  * Re-tag RansomLook claims' victim_sector with the whole-word rule (migration 201).
