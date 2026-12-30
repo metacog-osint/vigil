@@ -70,7 +70,9 @@ try {
       </div>
       <p class="og-title">What ransomware groups claim, and what is being exploited</p>
       <p class="og-date">Drawn from the page on ${date}. Claims are unverified.</p>
-      <p class="og-note">Each column counts 7 days. The dashed line is the usual week.${caveat ? ` ${caveat[0].replace(/,$/, '')}` : ''}</p>`
+      <p class="og-note">Each column counts 7 days. The dashed line is the usual week.</p>`
+    // Added as text, so that nothing read from the page is parsed as HTML.
+    if (caveat) card.querySelector('.og-note').append(` ${caveat[0]}`)
     card.append(section)
     document.querySelector('.vg').append(card)
   }, drawn)

@@ -77,11 +77,11 @@ describe('overview page', () => {
     )
     expect(api.publicHome.kevSince).toHaveBeenCalledWith('2026-12-07')
     expect(screen.getByText(/^Claims data as of/).closest('.tic-reading')).not.toBeNull()
+    const chart = await screen.findByRole('slider', { name: /^Claims per week/ })
     expect(api.publicClaims.datesAndGroups).toHaveBeenCalledWith({
       from: '2026-09-14',
       to: '2026-12-14',
     })
-    const chart = await screen.findByRole('slider', { name: /^Claims per week/ })
     expect(chart).toHaveAttribute('aria-valuetext', '2 claims, 7 Dec to 13 Dec 2026')
     fireEvent.keyDown(chart, { key: 'ArrowLeft' })
     expect(chart).toHaveAttribute('aria-valuetext', '1 claim, 30 Nov to 6 Dec 2026')
