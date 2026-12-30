@@ -50,10 +50,12 @@ const BASE = 'https://raw.githubusercontent.com/Jam0k/Ransomware-Intel/main/data
  * source (victim_country_source), which migration 200 gives its own licence row:
  *
  *   daily ('90d')      the free file on main, now about 10 to 25 victims a day.
- *                      Labelled threatcluster-terms-20261122: not sellable.
+ *                      Labelled threatcluster-terms-20261122: not cleared for
+ *                      commercial use.
  *   backfill           the 365-day file as committed in the last GPL-3.0 commit,
  *   ('gpl-365d')       pinned by full sha so nothing later can reach it. Labelled
- *                      threatcluster-gpl-20261121: sellable. Run once, by hand:
+ *                      threatcluster-gpl-20261121: cleared for commercial
+ *                      use. Run once, by hand:
  *                      {"window":"gpl-365d"}. There is deliberately no way to
  *                      name another commit.
  *

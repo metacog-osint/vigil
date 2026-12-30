@@ -15,7 +15,7 @@
  * calls.
  *
  * All three are US state public records, so unlike ETDA there is no licence
- * constraint - these are sellable.
+ * constraint - these are cleared for commercial use.
  */
 
 export async function ingestStateBreachNotices(_db, env) {

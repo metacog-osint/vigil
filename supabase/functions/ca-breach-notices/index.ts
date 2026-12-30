@@ -55,12 +55,13 @@ export interface BreachRow {
 function decode(s: string): string {
   return s
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&#039;|&apos;|&#8217;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&nbsp;/g, ' ')
+    // Last, so "&amp;lt;" stays "&lt;" rather than becoming "<".
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim()
 }
