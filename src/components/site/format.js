@@ -29,6 +29,9 @@ export function epssLabel(score) {
   return v >= 0.095 ? `${Math.round(v * 100)}%` : `${(v * 100).toFixed(1)}%`
 }
 
+/** A usual week as the feed prints it: whole from 10 up, one decimal below. */
+export const usualLabel = (n) => String(n >= 10 ? Math.round(n) : Math.round(n * 10) / 10)
+
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 /** 2 -> 'Two'; numbers past ten stay figures. */
 export const countWord = (n) => WORDS[n] ?? String(n)

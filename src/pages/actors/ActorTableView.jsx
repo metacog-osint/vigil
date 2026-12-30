@@ -17,6 +17,7 @@ import {
   STATUS_FILTER_OPTIONS,
 } from './ActorConstants'
 import { FoldWindow } from '../../components/common'
+import { usualLabel } from '../../components/site/format'
 
 export function ActorTableView({
   actors,
@@ -214,7 +215,7 @@ export function ActorTableView({
                       actor.trend_status === 'ESCALATING'
                         ? actor.surge_new_group
                           ? `${actor.surge_claims_7d ?? actor.incidents_7d} claims in the 7 days to ${actor.surge_window_end ?? 'yesterday'}, with none in the 8 weeks before. Unusual, not a warning.`
-                          : `${actor.surge_claims_7d ?? actor.incidents_7d} claims in the 7 days to ${actor.surge_window_end ?? 'yesterday'}, against about ${Number(actor.surge_baseline_mean ?? 0).toFixed(1)} a week in the 8 weeks before. Unusual for this group, not a warning.`
+                          : `${actor.surge_claims_7d ?? actor.incidents_7d} claims in the 7 days to ${actor.surge_window_end ?? 'yesterday'}, against about ${usualLabel(Number(actor.surge_baseline_mean ?? 0))} a week in the 8 weeks before. Unusual for this group, not a warning.`
                         : actor.trend_status === 'DECLINING'
                           ? `Activity decreased vs previous week.`
                           : 'Not unusual for this group this week.'
