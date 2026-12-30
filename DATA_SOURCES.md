@@ -76,6 +76,10 @@ it loaded before then keep `source = 'ransomwatch'`.
 
 **Why ThreatCluster was added.** Ransomware.live was the only source that ever
 supplied `victim_country` — 11,256 of 11,317 — and it stopped on 29 May 2026.
+RansomLook adds a group's older posts when it starts to follow that group, under the dates the group
+posted them. The hourly read of `/api/recent` holds only the latest 100 posts by date, so the run in the
+04 UTC hour reads `/api/last/90` instead and stores what the hourly reads never saw.
+
 RansomLook returns no country field on any public endpoint (`/api/recent` and
 `/api/posts` both checked). So the field did not decay; its single supplier went
 away, and that supplier is the one whose licence is restricted to personal use.
