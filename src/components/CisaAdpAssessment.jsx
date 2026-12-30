@@ -23,7 +23,8 @@ export function adpLine(row, isKev) {
   if (!row) return null
   const what = EXPLOITATION[row.exploitation] || `exploitation ${row.exploitation}`
   const when = row.assessed_at ? ` (assessed ${fmt(row.assessed_at, { year: true })})` : ''
-  const kev = row.exploitation === 'active' && !isKev ? "; not in Vigil's copy of CISA's KEV catalog" : ''
+  const kev =
+    row.exploitation === 'active' && !isKev ? "; not in Vigil's copy of CISA's KEV catalog" : ''
   return `CISA's ADP assessment: ${what}${when}${kev}`
 }
 
