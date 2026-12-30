@@ -81,7 +81,7 @@ export default async function handler(request) {
         .eq('id', iocId)
         .single()
 
-      if (error || !row) {
+      if (error || !row || row.excluded_reason) {
         return errorResponse('IOC not found', 404, getCorsHeaders(origin))
       }
 
@@ -108,7 +108,7 @@ export default async function handler(request) {
         return errorResponse('Failed to lookup IOC', 500, getCorsHeaders(origin))
       }
 
-      const data = await attachActorNames(supabase, rows)
+      const data = await attachActorNames(supabase, rows.filter((r) => !r.excluded_reason))
 
       const response = jsonResponse({
         data,
@@ -189,7 +189,7 @@ export default async function handler(request) {
       return errorResponse('Failed to fetch IOCs', 500, getCorsHeaders(origin))
     }
 
-    const data = await attachActorNames(supabase, rows)
+    const data = await attachActorNames(supabase, rows.filter((r) => !r.excluded_reason))
 
     const response = jsonResponse({
       data,

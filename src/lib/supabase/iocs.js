@@ -4,6 +4,7 @@
  */
 
 import { supabase } from './client'
+import { dropExcluded, dropExcludedById, withoutExcluded } from './excluded'
 
 /**
  * Detect the type of IOC based on value pattern
@@ -71,7 +72,7 @@ export const iocs = {
       query = query.eq('confidence', confidence)
     }
 
-    return query
+    return withoutExcluded(await query)
   },
 
   /**
@@ -96,7 +97,7 @@ export const iocs = {
     if (error) return { data: null, error }
 
     return {
-      data: (data || []).map((row) => ({
+      data: (await dropExcludedById(data)).map((row) => ({
         ...row,
         // Shape kept for callers that read ioc.threat_actor
         threat_actor: row.actor_names?.length ? { name: row.actor_names[0] } : null,
@@ -106,16 +107,18 @@ export const iocs = {
   },
 
   async getByActor(actorId, limit = 50) {
-    return supabase
+    const query = supabase
       .from('iocs')
       .select('*')
       .eq('actor_id', actorId)
       .order('last_seen_at', { ascending: false })
       .limit(limit)
+
+    return withoutExcluded(await query)
   },
 
   async getRecent(limit = 100) {
-    return supabase
+    const query = supabase
       .from('iocs')
       .select(
         `
@@ -125,6 +128,8 @@ export const iocs = {
       )
       .order('created_at', { ascending: false })
       .limit(limit)
+
+    return withoutExcluded(await query)
   },
 
   /**
@@ -134,12 +139,14 @@ export const iocs = {
    * requests have, and fails.
    */
   async getRecentlySeen(limit = 50) {
-    return supabase
+    const query = supabase
       .from('iocs')
       .select('*')
       .not('last_seen_at', 'is', null)
       .order('last_seen_at', { ascending: false })
       .limit(limit)
+
+    return withoutExcluded(await query)
   },
 
   async quickLookup(value) {
@@ -170,14 +177,14 @@ export const iocs = {
     }
 
     const results = await Promise.all(promises)
+    const matched = dropExcluded(results[0].data)
 
     return {
-      iocs: results[0].data || [],
+      iocs: matched,
       malware: results[1].data || [],
       vulnerabilities: results[2]?.data || [],
       type,
-      found:
-        results[0].data?.length > 0 || results[1].data?.length > 0 || results[2]?.data?.length > 0,
+      found: matched.length > 0 || results[1].data?.length > 0 || results[2]?.data?.length > 0,
     }
   },
 

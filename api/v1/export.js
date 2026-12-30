@@ -340,7 +340,10 @@ export default async function handler(request) {
     } else if (dataType === 'actors') {
       data = rows.map(shapeActor)
     } else if (dataType === 'iocs') {
-      data = await attachActorNames(supabase, rows)
+      data = await attachActorNames(
+        supabase,
+        rows.filter((r) => !r.excluded_reason)
+      )
     }
 
     // Format data
