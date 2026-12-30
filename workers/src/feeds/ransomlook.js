@@ -58,7 +58,8 @@ export async function readPosts(now = new Date()) {
   return { posts: await fetchPosts(RANSOMLOOK_API, SOURCE_TIMEOUT_MS), windowDays: null, windowError }
 }
 
-export async function ingestRansomlook(supabase, now = new Date()) {
+// The registry calls every feed as (db, env), so the clock, which only tests set, comes third.
+export async function ingestRansomlook(supabase, _env, now = new Date()) {
   console.log('Starting Ransomlook ingestion...')
 
   let added = 0
