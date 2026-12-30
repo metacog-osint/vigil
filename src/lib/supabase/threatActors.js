@@ -17,6 +17,13 @@ export function searchFilter(search) {
   return `name.ilike.${quoted(like)},aliases.cs.{${quoted(search)}}`
 }
 
+/**
+ * Where a group is read from. Without an account that is `threat_actors_open` (217), which leaves out
+ * the technique list, and the text of a group whose source may not be served again. The table itself
+ * gives a signed-out reader only its plain columns (218), so `select('*')` on it is refused.
+ */
+const actorTable = (open) => (open ? 'threat_actors_open' : 'threat_actors')
+
 export const threatActors = {
   async getAll(options = {}) {
     const {
@@ -29,10 +36,11 @@ export const threatActors = {
       status = '',
       originCountry = '',
       targetCountry = '',
+      open = false,
     } = options
 
     let query = supabase
-      .from('threat_actors')
+      .from(actorTable(open))
       .select('*', { count: 'exact' })
       .order('incident_velocity', { ascending: false, nullsFirst: true })
       .order('last_seen', { ascending: false, nullsFirst: false })
@@ -116,16 +124,16 @@ export const threatActors = {
    * miss. Returns { data: null } for an unknown key; not finding a group is
    * an answer, not an error.
    */
-  async getByIdOrName(key) {
+  async getByIdOrName(key, { open = false } = {}) {
     if (!key) return { data: null, error: null }
 
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)
     if (isUuid) {
-      return supabase.from('threat_actors').select('*').eq('id', key).maybeSingle()
+      return supabase.from(actorTable(open)).select('*').eq('id', key).maybeSingle()
     }
 
     const byName = await supabase
-      .from('threat_actors')
+      .from(actorTable(open))
       .select('*')
       .ilike('name', key)
       .limit(1)
@@ -133,7 +141,7 @@ export const threatActors = {
     if (byName.error || byName.data) return byName
 
     return supabase
-      .from('threat_actors')
+      .from(actorTable(open))
       .select('*')
       .contains('aliases', [key])
       .limit(1)
@@ -205,15 +213,15 @@ export const threatActors = {
     const [escalating, stable, declining] = await Promise.all([
       supabase
         .from('threat_actors')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('trend_status', 'ESCALATING'),
       supabase
         .from('threat_actors')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('trend_status', 'STABLE'),
       supabase
         .from('threat_actors')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         .eq('trend_status', 'DECLINING'),
     ])
 

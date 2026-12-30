@@ -130,7 +130,7 @@ export default function ThreatActors() {
     if (resolvedKey.current === actorKey) return
 
     let cancelled = false
-    threatActors.getByIdOrName(actorKey).then(({ data, error }) => {
+    threatActors.getByIdOrName(actorKey, { open: !signedIn }).then(({ data, error }) => {
       if (cancelled) return
       resolvedKey.current = actorKey
       setSelectedActor((signedIn ? data : publicActor(data)) || null)

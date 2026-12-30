@@ -20,7 +20,7 @@ export const dashboard = {
     // Run queries in parallel
     const [actorCount, incidentCount30d, incidentCountTotal, kevCount, iocCount] =
       await Promise.all([
-        supabase.from('threat_actors').select('*', { count: 'estimated', head: true }),
+        supabase.from('threat_actors').select('id', { count: 'estimated', head: true }),
         supabase
           .from('incidents')
           .select('*', { count: 'exact', head: true })
