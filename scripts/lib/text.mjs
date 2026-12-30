@@ -9,16 +9,26 @@ export function decodeEntities(text) {
     .replace(/&amp;/g, '&')
 }
 
-/** Remove style and script blocks, then every tag, until nothing more changes. */
+/** The text of an HTML string: every tag goes, and so does all that a style or script block holds. */
 export function stripHtml(html) {
-  let text = html
-  let before
-  do {
-    before = text
-    text = text
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, '')
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, '')
-      .replace(/<[^>]+>/g, '')
-  } while (text !== before)
+  const lower = html.toLowerCase()
+  let text = ''
+  let at = 0
+  while (at < html.length) {
+    const open = html.indexOf('<', at)
+    const close = open < 0 ? -1 : html.indexOf('>', open)
+    if (close < 0) {
+      text += html.slice(at)
+      break
+    }
+    text += html.slice(at, open)
+    at = close + 1
+    const block = /^(style|script)\b/.exec(lower.slice(open + 1, close))?.[1]
+    if (block) {
+      const end = lower.indexOf(`</${block}`, at)
+      const endClose = end < 0 ? -1 : html.indexOf('>', end)
+      at = endClose < 0 ? html.length : endClose + 1
+    }
+  }
   return text.replace(/\s+/g, ' ').trim()
 }
