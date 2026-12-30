@@ -34,10 +34,8 @@
  * - notifications.js: User notifications
  * - alertRules.js: User alert rules
  * - threatHunts.js: Threat hunt guides
- * - sharedWatchlists.js: Team watchlists
  * - assets.js: Attack surface monitoring
  * - vendors.js: Third-party vendor risk management
- * - escalationPolicies.js: Alert escalation and on-call schedules
  */
 
 // Core
@@ -98,19 +96,6 @@ export { syncLog } from './syncLog'
 export { feedHealth } from './feedHealth'
 export { dataSources } from './dataSources'
 export { threatHunts } from './threatHunts'
-
-// Team collaboration
-export { teams } from './teams'
-export { sharedWatchlists } from './sharedWatchlists'
-
-// Escalation & On-call
-export {
-  escalationPolicies,
-  escalationLevels,
-  escalationTargets,
-  oncallSchedules,
-  alertEscalations,
-} from './escalationPolicies'
 
 // Attack surface monitoring
 export {

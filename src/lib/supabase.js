@@ -39,9 +39,6 @@ export { profiles } from './supabase/profiles'
 // live here drifted from ./supabase/dashboard and kept its own `|| 0` bug.
 export { dashboard } from './supabase/dashboard'
 
-// Likewise one implementation of the team watchlists, not two. The copy that
-// lived here queried shared_watchlists, a table that has never existed.
-export { sharedWatchlists } from './supabase/sharedWatchlists'
 export { landing } from './supabase/landing'
 
 // One implementation of the actor queries, not two: the copy that used to
@@ -132,10 +129,6 @@ export { notifications } from './supabase/notifications'
 export { alertRules } from './supabase/alertRules'
 
 export { threatHunts } from './supabase/threatHunts'
-
-// ============================================
-// TEAMS & COLLABORATION
-export { teams } from './supabase/teams'
 
 // ============================================
 // CONTESTED CLAIMS

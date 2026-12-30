@@ -28,11 +28,7 @@ const routeLabels = {
   help: 'Help',
   'api-docs': 'API Docs',
   'audit-logs': 'Audit Logs',
-  status: 'Status',
-  webhooks: 'Webhooks',
   vendors: 'Vendors',
-  benchmarks: 'Benchmarks',
-  chat: 'Chat Integrations',
   ops: 'Operations',
   'advanced-search': 'Advanced Search',
 }

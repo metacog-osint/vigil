@@ -3,8 +3,8 @@
  *
  * Unified settings experience with sub-navigation for:
  * - General settings
- * - Integrations (Webhooks, Chat, Vendors)
- * - Admin (Audit Logs, Status, Benchmarks, Ops)
+ * - Vendors and API documentation
+ * - Admin (Audit Logs, Ops)
  */
 import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
@@ -13,13 +13,9 @@ import { clsx } from 'clsx'
 
 // Import existing pages as content components
 import SettingsContent from './settings/SettingsContent'
-import WebhooksContent from './settings/WebhooksContent'
-import ChatContent from './settings/ChatContent'
 import VendorsContent from './settings/VendorsContent'
 import ApiDocsContent from './settings/ApiDocsContent'
 import AuditLogsContent from './settings/AuditLogsContent'
-import StatusContent from './settings/StatusContent'
-import BenchmarksContent from './settings/BenchmarksContent'
 import OpsContent from './settings/OpsContent'
 
 const TABS = [
@@ -39,34 +35,6 @@ const TABS = [
           strokeLinejoin="round"
           strokeWidth={2}
           d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: 'webhooks',
-    name: 'Webhooks',
-    icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: 'chat',
-    name: 'Chat Bots',
-    icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
         />
       </svg>
     ),
@@ -117,34 +85,6 @@ const ADMIN_TABS = [
     ),
   },
   {
-    id: 'status',
-    name: 'Status',
-    icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: 'benchmarks',
-    name: 'Benchmarks',
-    icon: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-        />
-      </svg>
-    ),
-  },
-  {
     id: 'ops',
     name: 'Operations',
     icon: (
@@ -167,9 +107,17 @@ const ADMIN_TABS = [
   },
 ]
 
+const TAB_IDS = new Set([...TABS, ...ADMIN_TABS].map((t) => t.id))
+
+/** The tab an address asks for, or General when it names one that is not here. */
+function tabFromAddress(searchParams) {
+  const tab = searchParams.get('tab')
+  return TAB_IDS.has(tab) ? tab : 'general'
+}
+
 export default function SettingsLayout() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'general')
+  const [activeTab, setActiveTab] = useState(() => tabFromAddress(searchParams))
   const { profile } = useAuth()
 
   // Check if user is admin (simplified check)
@@ -246,13 +194,9 @@ export default function SettingsLayout() {
       {/* Main Content */}
       <div className="flex-1 min-w-0">
         {activeTab === 'general' && <SettingsContent />}
-        {activeTab === 'webhooks' && <WebhooksContent />}
-        {activeTab === 'chat' && <ChatContent />}
         {activeTab === 'vendors' && <VendorsContent />}
         {activeTab === 'api' && <ApiDocsContent />}
         {activeTab === 'audit' && <AuditLogsContent />}
-        {activeTab === 'status' && <StatusContent />}
-        {activeTab === 'benchmarks' && <BenchmarksContent />}
         {activeTab === 'ops' && <OpsContent />}
       </div>
     </div>

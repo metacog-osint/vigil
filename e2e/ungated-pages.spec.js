@@ -33,11 +33,6 @@ const PAGES = [
   ['/audit-logs', null],
   ['/reports', 'Scheduled Reports'],
   ['/api-docs', 'API Documentation'],
-  ['/status', 'System Status'],
-  ['/benchmarks', null],
-  // The route is /chat. '/chat-integrations' is not one: it redirected to the
-  // dashboard, so this checked the dashboard and passed only mid-redirect.
-  ['/chat', 'Chat Integrations'],
 ]
 
 test.describe('Previously gated pages render', () => {
