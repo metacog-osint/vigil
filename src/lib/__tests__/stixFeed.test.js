@@ -256,7 +256,7 @@ describe("the sources' voice", () => {
     const b = await build()
     const note = ofType(b, 'note').find((n) => n.abstract.startsWith("CISA's ADP"))
     expect(note.authors).toEqual(['CISA'])
-    expect(note.content).toContain("Not in CISA's KEV catalog")
+    expect(note.content).toContain("Not in Vigil's copy of CISA's KEV catalog")
   })
 
   it('reports what it lists against the database count', async () => {

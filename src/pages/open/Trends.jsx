@@ -2,8 +2,8 @@
  * Trends, open without an account.
  *
  * Claim counts come from RansomLook's claims only (publicClaims), over
- * complete UTC days, read in pages so a window over 1,000 claims is counted in
- * full. Panels built on Ransomware.live's technique lists, and the sector
+ * complete days, read in pages so a window over 1,000 claims is counted in
+ * full. A day is RansomLook's calendar day (Paris time), not a UTC day. Panels built on Ransomware.live's technique lists, and the sector
  * chart, which few claims carry, are on the signed-in page only.
  */
 import { useEffect, useState } from 'react'
@@ -61,7 +61,8 @@ export default function Trends() {
         <div>
           <h1 className="text-2xl font-bold text-white">Trends</h1>
           <p className="text-gray-300 text-sm mt-2 max-w-3xl">
-            Leak-site claims RansomLook recorded, by the UTC day they were first seen. The week card
+            Leak-site claims RansomLook recorded, by the day RansomLook first saw them. Its days
+            follow Paris time, so each one starts one or two hours before the UTC day. The week card
             compares the last 7 complete days with the 7 before them. A rise in claims is a rise in
             what groups posted, which is not the same as a rise in attacks.
           </p>

@@ -105,13 +105,14 @@ export const COVERAGE = [
       {
         name: 'CISA ICS advisories',
         job: 'cisa-ics',
-        what: 'industrial control system advisories',
+        what: 'industrial control system advisories, without the medical device series',
       },
       { name: 'CERT-FR', job: 'certfr-alerts', what: 'CERT-FR’s alerts to act now' },
       { name: 'FinCEN', job: 'fincen-advisories', what: 'FinCEN’s alerts and advisories' },
       { name: 'OFAC', job: 'ofac-sdn', what: 'the Specially Designated Nationals list' },
     ],
     gaps: [
+      'CISA publishes its medical device advisories (numbered ICSMA) as a separate series. Vigil does not read that series.',
       'Attributions by other governments are not read unless they co-sign a CISA or NCSC-UK publication.',
       'Every attribution in Vigil is a source’s claim, shown with that source. Vigil makes no attribution of its own.',
     ],

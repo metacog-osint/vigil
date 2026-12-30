@@ -11,7 +11,7 @@ describe("CISA's ADP line on the vulnerability panel (176)", () => {
   it('says active, with the date, and marks a CVE KEV does not list', () => {
     const line = adpLine(row('active'), false)
     expect(line).toMatch(
-      /^CISA's ADP assessment: exploitation active \(assessed .*2026.*\); not in CISA's KEV catalog$/
+      /^CISA's ADP assessment: exploitation active \(assessed .*2026.*\); not in Vigil's copy of CISA's KEV catalog$/
     )
     expect(adpLine(row('active'), true)).not.toMatch(/KEV/)
   })
