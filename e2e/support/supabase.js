@@ -97,6 +97,9 @@ const ROWS = {
   ],
 }
 
+// Signed-out group pages read the view (217), which gives the same rows.
+ROWS.threat_actors_open = ROWS.threat_actors
+
 /** The table a PostgREST url is addressing, or null for an rpc. */
 function tableOf(url) {
   const match = url.match(/\/rest\/v1\/([a-zA-Z0-9_]+)/)
