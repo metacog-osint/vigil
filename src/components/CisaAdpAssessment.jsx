@@ -3,7 +3,8 @@
  *
  * Its own line, never a KEV label: CISA rating exploitation "active" is CISA's assessment of
  * reliable public evidence, which is not the same thing as a KEV listing. Where the CVE is not in
- * CISA's KEV catalog the line says so, because that is the case this source adds.
+ * CISA's KEV catalog the line says so, because that is the case this source adds. It says "Vigil's
+ * copy" because that copy is up to 6 hours old, and CISA can list a CVE in between.
  */
 import { useEffect, useState } from 'react'
 import { vulnerabilities } from '../lib/supabase'
@@ -22,7 +23,7 @@ export function adpLine(row, isKev) {
   if (!row) return null
   const what = EXPLOITATION[row.exploitation] || `exploitation ${row.exploitation}`
   const when = row.assessed_at ? ` (assessed ${fmt(row.assessed_at, { year: true })})` : ''
-  const kev = row.exploitation === 'active' && !isKev ? "; not in CISA's KEV catalog" : ''
+  const kev = row.exploitation === 'active' && !isKev ? "; not in Vigil's copy of CISA's KEV catalog" : ''
   return `CISA's ADP assessment: ${what}${when}${kev}`
 }
 

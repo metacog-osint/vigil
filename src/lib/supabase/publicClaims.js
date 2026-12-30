@@ -151,7 +151,7 @@ export const publicClaims = {
     return rows.map((row) => shape(row, names))
   },
 
-  /** Claims per day for the last `days` complete UTC days, quiet days included as 0. */
+  /** Claims per day for the last `days` complete days (RansomLook's calendar day), quiet days included as 0. */
   async dailyCounts(days = 30) {
     const rows = await this.datesAndGroups({ from: dateDaysAgo(days), to: dateDaysAgo(0) })
     if (!rows) return null
@@ -176,7 +176,7 @@ export const publicClaims = {
       .sort((a, b) => b.claims - a.claims || a.name.localeCompare(b.name))
   },
 
-  /** The last 7 complete UTC days against the 7 before them, in the shape the trend card reads. */
+  /** The last 7 complete days (RansomLook's calendar day) against the 7 before them, in the shape the trend card reads. */
   async weekOverWeek(windowDays = 7) {
     const count = (from, to) =>
       claims('incident_id', { count: 'exact', head: true })

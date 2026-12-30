@@ -53,7 +53,7 @@ export default function CirclSightings({ cveId, isKev, demo = false }) {
   return (
     <div className="p-2 bg-gray-800/40 border border-gray-700/50 rounded">
       <div className="text-xs text-gray-200 font-medium">
-        Reported exploited{isKev ? '' : "; not in CISA's KEV catalog"}
+        Reported exploited{isKev ? '' : "; not in Vigil's copy of CISA's KEV catalog"}
       </div>
       {groupSightings(state.rows).map((group) => (
         <div key={group.key} className="text-xs text-gray-400 mt-1">

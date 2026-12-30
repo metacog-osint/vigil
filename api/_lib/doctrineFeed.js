@@ -203,12 +203,14 @@ const stateAgSource = (d) => ({
     : 'State attorney general',
   url: d.filing_url || undefined,
 })
-// VG-IND-1 since migration 179: the last 7 complete UTC days against the group's own 8 weeks before
+// VG-IND-1 since migration 179: the last 7 complete days against the group's own 8 weeks before. A day is
+// RansomLook's calendar day, which follows Paris time and so starts one or two hours before the UTC day
 // (negative binomial, p < 0.01, at least 5 claims on at least 3 days). Until 179 it was 077's
 // "more than 1.25x the week before", which flagged 17 groups a day (backtest in 179's header).
 const BASE_GROUP = {
   id: 'vigil-actor-8wk',
-  window: "the group's own 8 weeks before the last 7 complete UTC days",
+  window:
+    "the group's own 8 weeks before the last 7 complete days, by RansomLook's calendar day (Paris time)",
   type: 'rolling',
   version: '179',
 }
@@ -288,7 +290,7 @@ const onceAt = (id, at, precision = null) => ({
 })
 
 /**
- * The seven complete UTC days a surge counts, from the last day. Day precision: event_end is that day's start and
+ * The seven complete days a surge counts (RansomLook's calendar days), from the last day. Day precision: event_end is that day's start and
  * covers the whole day. When the group's surge was first flagged is stored from migration 196 on (surge_flagged_at);
  * a surge flagged before then, or with no stamp, states last_change 'none' with no time rather than a guess (the
  * kit's word for an item already there when the record began; contract revision 2.2 requires last_change).
@@ -405,7 +407,7 @@ export function subjectOf(v) {
  * Each lane names the Vigil feeds (feed_health.feed_id) it rests on. `vigil` is Vigil's own
  * computation, the surge groups (179) and the summary: it rests on the claims and on the hourly trend
  * recompute, and is only as good as the worse of the two. The state attorney-general lanes all come
- * from one job.
+ * from one job, so they carry no last_new: the job's time says nothing about any one registry.
  */
 export const HEALTH_LANES = {
   ransomlook: ['ransomlook'],
@@ -419,6 +421,8 @@ export const HEALTH_LANES = {
   ...Object.fromEntries(Object.keys(STATE_AG).map((id) => [id, ['state-breach-notices']])),
   vigil: ['ransomlook', 'data-quality'],
 }
+/** A job that more than one source lane rests on alone. */
+const SHARED_JOBS = new Set(['state-breach-notices'])
 export const HEALTH_FEEDS = [...new Set(Object.values(HEALTH_LANES).flat())]
 const READ_STATES = new Set(['fresh', 'late'])
 const STATE_RANK = { fresh: 0, late: 1, degraded: 2, stalled: 2, stale: 3, never: 4 }
@@ -485,6 +489,11 @@ export function healthBlock(rows) {
     }
     if (entries.length > 1 && unread) {
       entry.detail = `${id}: ${entry.detail || `state ${entry.state}, last status ${entry.last_status ?? 'none'}`}`
+    }
+    if (SHARED_JOBS.has(id)) {
+      delete entry.last_new
+      delete entry.stall_after_hours
+      if (entry.detail) entry.detail = `${id}, one job for every state registry: ${entry.detail}`
     }
     out[lane] = { ...entry, feeds }
   }
@@ -774,9 +783,10 @@ export function buildFeed(
     )
   }
 
-  // CISA's ADP assessment (176): its own line, never labelled KEV. "Not in CISA's KEV catalog"
-  // only where Vigil's copy of the catalog says so (in_kev false); the cisa-kev lane's health says
-  // whether that copy is current.
+  // CISA's ADP assessment (176): its own line, never labelled KEV. A CVE that Vigil's copy of the
+  // catalog lacks (in_kev false) is said to be missing from that copy, never from CISA's catalog: the
+  // copy is up to 6 hours old, and CISA can add a CVE in between. The cisa-kev lane's health says when
+  // the copy was read. The title carries no time, so it does not change at every read.
   for (const a of adp) {
     const named = Boolean(a.vendor || a.product || a.description)
     const subject = named ? subjectOf(a) : null
@@ -786,7 +796,7 @@ export function buildFeed(
         ...base,
         id: `vigil:adp:${a.cve_id}`,
         ...onceAt(`vigil:adp:${a.cve_id}`, utc(a.assessed_at)),
-        title: `CISA's ADP assessment of ${a.cve_id}${subject && subject !== a.cve_id ? ` (${subject})` : ''}: exploitation active (assessed ${plain(a.assessed_at)})${notKev ? "; not in CISA's KEV catalog" : ''}`,
+        title: `CISA's ADP assessment of ${a.cve_id}${subject && subject !== a.cve_id ? ` (${subject})` : ''}: exploitation active (assessed ${plain(a.assessed_at)})${notKev ? "; not in Vigil's copy of CISA's KEV catalog" : ''}`,
         tier: 'routine',
         status_class: 'reported',
         us_person_data: named ? 'organizations' : 'none',
@@ -940,7 +950,7 @@ export function buildFeed(
             "CVEs CISA's ADP assessed as exploitation active",
           ],
           scope: `since ${since(start.adp)}`,
-          detail: `${num(adpNotKev)} not in KEV`,
+          detail: `${num(adpNotKev)} not in Vigil's copy of KEV`,
           part: latest,
         }),
         figure({

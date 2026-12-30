@@ -236,7 +236,7 @@ describe('doctrineFeed', () => {
       'Vigil, 30 Oct 2026: 1 group with unusual claims; ' +
         '3 leak-site claims since 28 Oct (1 placed on the map); ' +
         '3 KEV additions since 23 Oct (1 meets the EPSS alert); ' +
-        "2 CVEs CISA's ADP assessed as exploitation active since 23 Oct (1 not in KEV); " +
+        "2 CVEs CISA's ADP assessed as exploitation active since 23 Oct (1 not in Vigil's copy of KEV); " +
         '1 CISA ICS advisory published since 23 Oct; ' +
         '2 breach notices filed since 23 Oct'
     )
@@ -393,7 +393,8 @@ describe('doctrineFeed', () => {
     expect(akira.title).not.toMatch(/escalat|1\.25x/)
     expect(akira.baseline_ref).toEqual({
       id: 'vigil-actor-8wk',
-      window: "the group's own 8 weeks before the last 7 complete UTC days",
+      window:
+        "the group's own 8 weeks before the last 7 complete days, by RansomLook's calendar day (Paris time)",
       type: 'rolling',
       version: '179',
     })
@@ -704,7 +705,7 @@ describe('doctrineFeed', () => {
       "CISA's ADP assessment of CVE-2026-0001 (Acme Gateway): exploitation active (assessed 29 Oct 2026)"
     )
     expect(unlisted.title).toBe(
-      "CISA's ADP assessment of CVE-2026-0009: exploitation active (assessed 27 Oct 2026); not in CISA's KEV catalog"
+      "CISA's ADP assessment of CVE-2026-0009: exploitation active (assessed 27 Oct 2026); not in Vigil's copy of CISA's KEV catalog"
     )
     for (const p of [listed, unlisted]) {
       expect(p.title).not.toMatch(/added to CISA's KEV/)
@@ -749,7 +750,7 @@ describe('doctrineFeed', () => {
     expect(title).toContain(
       "140 CVEs CISA's ADP assessed as exploitation active since 23 Oct (the latest 2 in this feed)"
     )
-    expect(title).not.toContain('not in KEV')
+    expect(title).not.toContain('copy of KEV')
     const failed = summaryTitle(
       buildFeed({ ...rows(), counts: { ...rows().counts, adp: null } }, NOW)
     )
@@ -882,6 +883,27 @@ describe('the health block (migration 163)', () => {
     const h = health()
     expect(h['cisa-kev']).not.toHaveProperty('last_new')
     expect(h['cisa-kev']).not.toHaveProperty('stall_after_hours')
+  })
+
+  it('gives no last_new on the state lanes, which share one job, and names that job in a stall', () => {
+    const watched = (stalled) =>
+      healthBlock(
+        healthRows().map((r) =>
+          r.feed_id === 'state-breach-notices' ? { ...r, stall_after_minutes: 10080, stalled } : r
+        )
+      )
+    for (const lane of Object.keys(STATE_AG)) {
+      const ok = watched(false)[lane]
+      expect(ok).not.toHaveProperty('last_new')
+      expect(ok).not.toHaveProperty('stall_after_hours')
+      expect(ok.last_ok).toBe('2026-10-29T17:47:03Z')
+      const stalled = watched(true)[lane]
+      expect(stalled.state).toBe('stalled')
+      expect(stalled).not.toHaveProperty('last_new')
+      expect(stalled.detail).toMatch(
+        /^state-breach-notices, one job for every state registry: Runs, but has added no record since/
+      )
+    }
   })
 
   it('reads a feed the database did not return as never, not as fine', () => {

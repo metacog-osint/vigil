@@ -27,8 +27,9 @@ how many it names: a group whose name only a restricted source supplied is count
 fails reads "count unavailable", never a number.
 
 **Groups with unusual claims** (VG-IND-1, migration 179, 19 Nov 2026): an active group whose victims claimed in the
-last 7 complete UTC days, at least 5 of them on at least 3 different days, are unusual against the group's own 8
-weeks before (negative binomial, p < 0.01). Tier `anomaly`: unusual against Vigil's own baseline, never a warning.
+last 7 complete days, at least 5 of them on at least 3 different days, are unusual against the group's own 8
+weeks before (negative binomial, p < 0.01). A day is RansomLook's calendar day, which follows Paris time and starts
+one or two hours before the UTC day, so a post made just before midnight UTC counts on the next day. Tier `anomaly`: unusual against Vigil's own baseline, never a warning.
 `measures` carry `victims_7d`, `posting_days_7d`, `window_end`, `baseline_mean_per_week`, `baseline_weeks` (8),
 `p_value` and `new_group` (no claims in the 8 weeks, so no baseline, and the title says so). When the week's
 RansomLook claims can be read, the title also says how many arrived on the largest day, and `measures` carry
@@ -42,7 +43,9 @@ carry. A lane is an item's first source id: `ransomlook`, `cisa-kev`, `cisa-ics`
 `stale`, `never`, or `stalled`: the job runs and has added nothing for longer than it does when working), `last_ok`,
 `checked_at`, `last_status` and `feeds` (the Vigil jobs it rests on, `feed_health.feed_id`); a feed watched for
 stalls adds `last_new` and `stall_after_hours`, and a stalled one a `detail`. `vigil` takes the worse of
-`ransomlook` and `data-quality`. COP's suite ledger counts a lane read when `last_ok` equals `checked_at` and the
+`ransomlook` and `data-quality`. The state attorney-general lanes all rest on one job, `state-breach-notices`, so they
+carry no `last_new` or `stall_after_hours`: the job's time says nothing about any one registry.
+COP's suite ledger counts a lane read when `last_ok` equals `checked_at` and the
 state is fresh or late, so items of a failed or stalled source do not end. While RansomLook is stalled the summary
 ends with a caveat that the claim count may be incomplete. If `feed_health` cannot be read the block is left out and
 the feed is otherwise unchanged.
@@ -72,7 +75,8 @@ cached for 15 minutes. Built by `api/_lib/stixFeed.js`; tested in `src/lib/__tes
 - **Claims are claims.** A claim is a note, never a `targets` relationship, and says the group's claim is unverified.
   Leak-site addresses and `raw_data` are not included.
 - **KEV means CISA's catalog.** Only a CVE in that catalog carries the KEV reference. An ADP rating of a CVE outside
-  it says "Not in CISA's KEV catalog".
+  it says "Not in Vigil's copy of CISA's KEV catalog", because Vigil reads the catalog every 6 hours and CISA can add a
+  CVE in between. The GeoJSON feed says the same, and `health.cisa-kev.last_ok` there is the time of the last read.
 - **Ids are stable.** The same CVE, claim, group or organization name keeps its STIX id between builds.
 - This is a static bundle, not a TAXII server. The tables from migration 046 are not used.
 

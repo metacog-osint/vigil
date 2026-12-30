@@ -7,7 +7,7 @@
       "id": "VG-IND-1",
       "text": "An extortion group's claims are unusual for it",
       "series": "threat_actors.surge (apply_actor_surges, migration 179)",
-      "rule": "in the last 7 complete UTC days, >= 5 victims claimed on >= 3 different days, and P(X >= that count) < 0.01 under a negative binomial with the mean (at least 1 a week) and variance (at least the mean) of the group's weekly counts over the 8 weeks before; placeholders left out; active groups only. A group with no claims in those 8 weeks is marked as having no baseline",
+      "rule": "in the last 7 complete days, by RansomLook's calendar day (Paris time, one or two hours ahead of UTC), >= 5 victims claimed on >= 3 different days, and P(X >= that count) < 0.01 under a negative binomial with the mean (at least 1 a week) and variance (at least the mean) of the group's weekly counts over the 8 weeks before; placeholders left out; active groups only. A group with no claims in those 8 weeks is marked as having no baseline",
       "baseline": "the group's own 8 weeks before the window (rolling)",
       "revised": "2026-11-19: migration 179 replaced 077's '>= 3 victims and > 1.25x the 7 days before', which flagged 17.1 groups a day (26 Aug - 19 Nov 2026) against 1.0 for this rule; backtest in 179's header",
       "gentry": {"predictive": true, "diagnostic": false, "unambiguous": true, "collectable": true}

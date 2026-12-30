@@ -10,10 +10,11 @@ in the terms of The Intelligence Company's doctrine kit (`doctrine/kit/`).
   under the rule below (VG-IND-1); DECLINING is migration 077's rule (at least 3 victims the week before and under
   0.75 times that this week), INACTIVE no claim in 30 days, STABLE everything else, including a rise that is not
   unusual for the group.
-- **Unusual claims (VG-IND-1):** a group's claims in the last 7 complete UTC days against its own 8 weeks before
+- **Unusual claims (VG-IND-1):** a group's claims in the last 7 complete days against its own 8 weeks before
   (`apply_actor_surges`, migration 179): at least 5 victims on at least 3 different days, and a count that a negative
   binomial fitted to the group's weekly counts puts below 1 in 100. A group that always posts in
-  bursts is judged against its own bursts. Claims from one day alone never meet the rule, but one large batch with a
+  bursts is judged against its own bursts. A day here is RansomLook's calendar day, which follows Paris time and starts
+  one or two hours before the UTC day. Claims from one day alone never meet the rule, but one large batch with a
   few claims on two other days does. A group with no claims in the 8 weeks has no baseline,
   and the feed says so.
 - **Largest day (VG-IND-3):** for each group with unusual claims, how many of the week's RansomLook claims arrived on

@@ -210,7 +210,9 @@ export async function buildStixBundle(
       r.automatable ? `Automatable: ${r.automatable}.` : null,
       r.technical_impact ? `Technical impact: ${r.technical_impact}.` : null,
       `Assessed ${day(at)}.`,
-      inKev ? "Also in CISA's KEV catalog." : "Not in CISA's KEV catalog.",
+      inKev
+        ? "Also in CISA's KEV catalog."
+        : "Not in Vigil's copy of CISA's KEV catalog, which Vigil reads every 6 hours.",
     ]
       .filter(Boolean)
       .join(' ')
