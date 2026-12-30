@@ -3,7 +3,8 @@
  *
  * 136 families, 21,790 transactions and 11,178 addresses, imported by the
  * ransomwhere-archive Edge Function (migration 152). CC BY 4.0, which makes it
- * the one ransom-payment source Vigil holds that may be sold, with attribution.
+ * the one ransom-payment source Vigil holds that is cleared for commercial use,
+ * with attribution.
  * It was in the database from 4 October and nothing rendered it.
  *
  * Three rules, each one a commit away from being undone:

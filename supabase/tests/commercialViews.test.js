@@ -1,16 +1,17 @@
 // @vitest-environment node
 /**
- * threat_actors_commercial (migrations 160 and 162): which actors anything
- * resold may name, and how it answers a lookup.
+ * threat_actors_commercial (migrations 160 and 162): which actors the
+ * commercial-use views may name, and how they answer a lookup.
  *
- * The rule: an actor appears when a sellable source lists it, or when a
- * sellable source reports a claim by it. An actor only a NonCommercial source
+ * The rule: an actor appears when a cleared source lists it, or when a
+ * cleared source reports a claim by it. A cleared source is one whose licence
+ * allows commercial use. An actor only a NonCommercial source
  * names is left out, because its name is that source's work.
  *
  * The plan test exists because of a real failure. /api/feed asks for a list of
  * actors by id as anon, which Supabase stops at 3 seconds. 160 tested "listed
- * by its claims" against the set of every actor with a sellable claim, built
- * from all 41,053 claims whenever one requested actor lacked a sellable source
+ * by its claims" against the set of every actor with a cleared claim, built
+ * from all 41,053 claims whenever one requested actor lacked a cleared source
  * of its own: 2,767 ms for the feed's 33 ids, and a 503 on 31 October 2026.
  * 162 checks only the actors asked for.
  */
@@ -113,15 +114,15 @@ const listed = async (ids) =>
   )
 
 describe('threat_actors_commercial: who may be named', () => {
-  it('lists an actor a sellable source names, however the source id is spelt', async () => {
+  it('lists an actor a cleared source names, however the source id is spelt', async () => {
     expect(await listed([id.listed])).toEqual({ [id.listed]: 'source' })
   })
 
-  it('lists an actor a NonCommercial source names when a sellable source reports its claims', async () => {
+  it('lists an actor a NonCommercial source names when a cleared source reports its claims', async () => {
     expect(await listed([id.claimedClean])).toEqual({ [id.claimedClean]: 'claims' })
   })
 
-  it('counts a claim two sources reported when one of them may be sold', async () => {
+  it('counts a claim two sources reported when one of them is cleared', async () => {
     expect(await listed([id.shared])).toEqual({ [id.shared]: 'claims' })
   })
 

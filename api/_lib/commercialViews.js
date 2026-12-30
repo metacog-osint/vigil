@@ -1,7 +1,7 @@
 /**
  * What the keyed API may serve about claims and groups.
  *
- * An API key belongs to a paid tier, so /api/v1 reads claims and group names from the
+ * Callers may reuse what the API returns, so /api/v1 reads claims and group names from the
  * *_commercial views (migrations 160 and 162), as the public feeds do. The views leave out a
  * claim that no cleared source reported and withhold the fields a restricted source supplied;
  * source_licences decides which sources are cleared. Nothing here reads incidents or

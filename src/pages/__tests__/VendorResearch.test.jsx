@@ -379,7 +379,7 @@ describe('the page around the reports', () => {
     renderPage()
     expect(await screen.findByText('377')).toBeInTheDocument()
     expect(screen.getByText(/27 not yet ruled on/)).toBeInTheDocument()
-    expect(screen.getByText(/registered as not sellable/)).toBeInTheDocument()
+    expect(screen.getByText(/registered as not cleared for commercial use/)).toBeInTheDocument()
     expect(screen.getByText(/Showing 1–2 of 377 reports/)).toBeInTheDocument()
   })
 
