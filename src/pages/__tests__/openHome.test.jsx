@@ -1,6 +1,6 @@
-/** The overview page: the reading, tiles and tables come from the public reads. */
+/** The overview page: the reading, chart and tables come from the public reads. */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { DemoProvider } from '../../contexts/DemoContext'
 import Home from '../open/Home'
@@ -63,7 +63,7 @@ const api = vi.hoisted(() => ({
 vi.mock('../../lib/supabase', () => api)
 
 describe('overview page', () => {
-  it('reads the day, the unusual groups and the KEV listings into one sentence and four tiles', async () => {
+  it('reads the day, the unusual groups and the KEV listings into one sentence, with the weekly chart below', async () => {
     render(
       <MemoryRouter>
         <DemoProvider>
@@ -76,9 +76,16 @@ describe('overview page', () => {
       /28 new victim claims on 13 Dec 2026, from 13 groups; Qilin posted the most \(5\)\. Two groups are unusual against their own last 8 weeks: braincipher and pear\. CISA has listed 1 more exploited vulnerabilities since 7 Dec\. Claims are unverified\./
     )
     expect(api.publicHome.kevSince).toHaveBeenCalledWith('2026-12-07')
-    expect(
-      screen.getByText('Claims, 7 days to 13 Dec; 1 in the 7 days before').nextSibling.textContent
-    ).toBe('2')
+    expect(screen.getByText(/^Claims data as of/).closest('.tic-reading')).not.toBeNull()
+    expect(api.publicClaims.datesAndGroups).toHaveBeenCalledWith({
+      from: '2026-09-14',
+      to: '2026-12-14',
+    })
+    const chart = await screen.findByRole('slider', { name: /^Claims per week/ })
+    expect(chart).toHaveAttribute('aria-valuetext', '2 claims, 7 Dec to 13 Dec 2026')
+    fireEvent.keyDown(chart, { key: 'ArrowLeft' })
+    expect(chart).toHaveAttribute('aria-valuetext', '1 claim, 30 Nov to 6 Dec 2026')
+    expect(screen.getByText(/the cause is not known/)).toBeInTheDocument()
     expect(screen.getByText('about 3.3')).toBeInTheDocument()
     expect(screen.getByText('1 of 1 on 7 Dec')).toBeInTheDocument()
     expect(screen.getByText('Not available')).toBeInTheDocument()

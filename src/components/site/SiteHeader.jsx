@@ -34,7 +34,8 @@ export default function SiteHeader() {
         <div className="tools" role="group" aria-label="Settings">
           <TimeSettingsButton />
           <button type="button" className="tool-link" onClick={toggle}>
-            {isDark ? 'Light theme' : 'Dark theme'}
+            {isDark ? 'Light' : 'Dark'}
+            <span className="theme-word">&nbsp;theme</span>
           </button>
           <Link className="tool-link" to="/auth?mode=login">
             Sign in

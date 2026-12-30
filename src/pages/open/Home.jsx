@@ -5,13 +5,14 @@ import { fmt } from '../../lib/time'
 import { useDemo } from '../../contexts/DemoContext'
 import { largestDay } from '../../lib/largestDay'
 import { productLabel } from '../../lib/productLabel'
+import WeeklyClaims from '../../components/site/WeeklyClaims'
 import {
   addDays,
   countWord,
   dayLabel,
   epssLabel,
   listJoin,
-  windowCounts,
+  usualLabel,
 } from '../../components/site/format'
 
 async function load() {
@@ -25,8 +26,6 @@ async function load() {
     publicHome.kevSince(addDays(day, -6)),
     publicClaims.list({ days: 3, limit: 12 }),
   ])
-  const week = rows ? windowCounts(rows, addDays(day, -6), day) : null
-  const before = rows ? windowCounts(rows, addDays(day, -13), addDays(day, -7)) : null
   const unusual = surge?.map((g) => ({
     ...g,
     largest: largestDay(
@@ -37,8 +36,6 @@ async function load() {
   return {
     summary,
     day,
-    week,
-    before,
     surge: unusual ?? null,
     kev,
     newest: newest.error ? null : newest.data,
@@ -65,7 +62,7 @@ export default function Home() {
 
   const loading = state === null
   const failed = state?.failed
-  const { summary, day, week, before, surge, kev, newest } = state || {}
+  const { summary, day, surge, kev, newest } = state || {}
   const since = day ? addDays(day, -6) : null
   const top = summary?.top?.groups?.[0]?.name
 
@@ -73,7 +70,12 @@ export default function Home() {
     <>
       <h1 className="page">What ransomware groups claim, and what is being exploited</h1>
       <p className="tic-reading" aria-live="polite">
-        <span className="tic-reading-k">Today&apos;s reading</span>
+        <span className="tic-reading-k">
+          Today&apos;s reading
+          {summary?.dataAsOf && (
+            <span className="as-of">Claims data as of {fmt(summary.dataAsOf, { year: true })}</span>
+          )}
+        </span>
         {loading && 'Reading the latest figures.'}
         {failed &&
           'The latest figures could not be read just now. The sections below each try again on their own.'}
@@ -109,36 +111,7 @@ export default function Home() {
         )}
       </p>
 
-      {summary && (
-        <div className="tic-tiles">
-          <div className="tile">
-            <span className="k">
-              Claims first seen {dayLabel(day)}, from {summary.groups} groups
-            </span>
-            <span className="v">{summary.claims}</span>
-          </div>
-          {week && (
-            <div className="tile">
-              <span className="k">
-                Claims, 7 days to {dayLabel(day)}; {before.total} in the 7 days before
-              </span>
-              <span className="v">{week.total}</span>
-            </div>
-          )}
-          {surge && (
-            <div className="tile">
-              <span className="k">Groups posting more than their own usual</span>
-              <span className="v">{surge.length}</span>
-            </div>
-          )}
-          {kev && (
-            <div className="tile">
-              <span className="k">Added to CISA&apos;s exploited list since {dayLabel(since)}</span>
-              <span className="v">{kev.length}</span>
-            </div>
-          )}
-        </div>
-      )}
+      {day && <WeeklyClaims day={day} />}
 
       {surge && surge.length > 0 && (
         <section className="blk" aria-labelledby="h-u">
@@ -174,7 +147,7 @@ export default function Home() {
                   <td className="n">
                     {g.newGroup || g.usualWeek == null
                       ? 'New group'
-                      : `about ${Math.round(g.usualWeek * 10) / 10}`}
+                      : `about ${usualLabel(g.usualWeek)}`}
                   </td>
                   <td className="n">
                     {g.largest
@@ -286,9 +259,6 @@ export default function Home() {
           unusual when its last 7 days would be rare given its own previous 8 weeks. Leak-site
           addresses are never shown as links. <Link to="/coverage">What Vigil does not cover</Link>.
         </p>
-        {summary?.dataAsOf && (
-          <p className="note">Claims data as of {fmt(summary.dataAsOf, { year: true })}.</p>
-        )}
         <p className="note">
           Everything above is open to everyone. Accounts add watchlists, alerts and exports, but new
           accounts are closed for now. You can{' '}

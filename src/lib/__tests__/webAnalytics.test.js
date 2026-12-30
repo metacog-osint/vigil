@@ -30,6 +30,8 @@ describe('page view counter', () => {
     expect(tags[0]).toContain('src="https://static.cloudflareinsights.com/beacon.min.js"')
     const config = JSON.parse(tags[0].match(/data-cf-beacon='([^']+)'/)[1])
     expect(config.token).toMatch(/^[0-9a-f]{32}$/)
+    // One report per page load: section links would otherwise count as views
+    expect(config.spa).toBe(false)
   })
 
   it('may load and report under the security policy', () => {
