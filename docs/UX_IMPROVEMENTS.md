@@ -358,13 +358,6 @@ CREATE TABLE dashboard_layouts (
   layout JSONB,
   is_default BOOLEAN
 );
-
--- Team watchlists
-CREATE TABLE team_watchlists (
-  team_id UUID REFERENCES teams(id),
-  name TEXT,
-  description TEXT
-);
 ```
 
 ## Dashboard Data Fixes (v1.3.1)

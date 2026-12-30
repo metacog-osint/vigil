@@ -13,11 +13,7 @@ This document covers advanced Vigil features that are implemented but not covere
 2. [Custom IOC Lists](#custom-ioc-lists)
 3. [Threat Hunts](#threat-hunts)
 4. [Investigations](#investigations)
-5. [Benchmarking](#benchmarking)
-6. [Multi-Tenancy & White-Label](#multi-tenancy--white-label)
-7. [Team Collaboration](#team-collaboration)
-8. [API Key Management](#api-key-management)
-9. [Chat Integrations](#chat-integrations)
+5. [API Key Management](#api-key-management)
 
 ---
 
@@ -240,142 +236,6 @@ const full = await investigations.getWithDetails(invId)
 
 ---
 
-## Benchmarking
-
-**Files:** `src/pages/Benchmarks.jsx`, `src/lib/benchmarks.js`, `src/lib/benchmarking.js`
-
-Industry benchmarking and security metrics comparison.
-
-### Metrics Tracked
-
-- Incident counts by sector
-- Response times
-- Attack vector distribution
-- Threat actor activity
-- Vulnerability exposure
-
-### Usage
-
-```javascript
-import { benchmarks, benchmarking } from '../lib'
-
-// Get sector benchmarks
-const { data } = await benchmarks.getSectorBenchmarks('healthcare')
-
-// Generate benchmark report
-const report = await benchmarking.generateReport(orgProfile, {
-  sectors: ['healthcare'],
-  metrics: ['incident_count', 'response_time'],
-  period: '30d'
-})
-
-// Compare against industry
-const comparison = await benchmarking.compareToIndustry(orgMetrics, 'healthcare')
-```
-
----
-
-## Multi-Tenancy & White-Label
-
-**Files:** `src/lib/multitenancy.js`, `api/scim/`
-
-Enterprise multi-tenant and white-label deployment support.
-
-### Tenant Plans
-
-```javascript
-import { TENANT_PLANS, tenants } from '../lib/multitenancy'
-
-TENANT_PLANS.STANDARD      // Basic multi-tenant
-TENANT_PLANS.PROFESSIONAL  // Professional features
-TENANT_PLANS.ENTERPRISE    // Full enterprise
-TENANT_PLANS.WHITE_LABEL   // Full white-label
-```
-
-### Member Roles
-
-- **Owner** - Full control
-- **Admin** - Manage members and settings
-- **Member** - Standard access
-- **Viewer** - Read-only access
-
-### Usage
-
-```javascript
-// Get current tenant
-const { data: tenant } = await tenants.getCurrent()
-
-// Create tenant
-const newTenant = await tenants.create({
-  name: 'Acme Corp',
-  slug: 'acme-corp',
-  plan: 'enterprise'
-})
-
-// Manage branding
-await tenants.updateBranding(tenantId, {
-  primary_color: '#00ffd5',
-  logo_url: 'https://...',
-  company_name: 'Acme Security'
-})
-
-// Custom domain
-await tenants.addDomain(tenantId, 'security.acme.com')
-```
-
-### SCIM Provisioning
-
-Enterprise identity management via SCIM 2.0:
-
-```
-POST   /api/scim/v2/Users          # Create user
-GET    /api/scim/v2/Users/:id      # Get user
-PATCH  /api/scim/v2/Users/:id      # Update user
-DELETE /api/scim/v2/Users/:id      # Delete user
-GET    /api/scim/v2/Groups         # List groups
-```
-
----
-
-## Team Collaboration
-
-**Files:** `src/lib/supabase/teams.js`
-
-Team management and shared resources.
-
-### Usage
-
-```javascript
-import { teams } from '../lib/supabase'
-
-// Get user's teams
-const userTeams = await teams.getUserTeams(userId)
-
-// Create team
-const team = await teams.createTeam(userId, 'SOC Team', 'Security Operations')
-
-// Invite member
-await teams.inviteMember(teamId, {
-  email: 'analyst@company.com',
-  role: 'member'
-})
-
-// Shared watchlists
-await teams.createSharedWatchlist(teamId, {
-  name: 'Priority Actors',
-  description: 'Actors targeting our sector'
-})
-```
-
-### Team Member Roles
-
-- **Owner** - Can delete team, manage all settings
-- **Admin** - Can invite/remove members
-- **Member** - Can view and contribute
-- **Viewer** - Read-only access
-
----
-
 ## API Key Management
 
 **Files:** `src/lib/apiKeys.js`
@@ -420,50 +280,6 @@ await apiKeys.revoke(keyId)
 
 ---
 
-## Chat Integrations
-
-**Files:** `src/lib/chat.js`, `src/lib/chatBots.js`, `src/pages/ChatIntegrations.jsx`
-
-Integration with Slack, Microsoft Teams, and Discord.
-
-### Supported Platforms
-
-- **Slack** - Slash commands and webhooks
-- **Microsoft Teams** - Adaptive cards and connectors
-- **Discord** - Bot commands and webhooks
-
-### Usage
-
-```javascript
-import { chatIntegrations } from '../lib/chat'
-
-// Configure Slack integration
-await chatIntegrations.configure('slack', {
-  webhook_url: 'https://hooks.slack.com/...',
-  channel: '#security-alerts',
-  events: ['ransomware', 'kev', 'escalating']
-})
-
-// Send test message
-await chatIntegrations.sendTest('slack')
-
-// Get integration status
-const status = await chatIntegrations.getStatus('slack')
-```
-
-### Bot Commands
-
-Available in Slack/Teams/Discord:
-
-- `/vigil hunt <query>` - Search threat data
-- `/vigil actor <name>` - Get actor details
-- `/vigil cve <id>` - Get vulnerability info
-- `/vigil ioc <value>` - Check IOC
-- `/vigil summary` - Get threat summary
-- `/vigil help` - Show available commands
-
----
-
 ## Database Tables
 
 ### Assets Module
@@ -497,45 +313,6 @@ custom_iocs (
 )
 ```
 
-### Multi-Tenancy Module
-
-```sql
-tenants (
-  id, name, slug, plan, status,
-  settings, branding, custom_domain,
-  owner_id, created_at
-)
-
-tenant_members (
-  tenant_id, user_id, email, role,
-  status, invited_by, joined_at
-)
-
-tenant_domains (
-  id, tenant_id, domain, status,
-  verification_token, verified_at
-)
-```
-
-### Teams Module
-
-```sql
-teams (
-  id, name, slug, description,
-  owner_id, settings, created_at
-)
-
-team_members (
-  team_id, user_id, email, role,
-  joined_at, invited_by
-)
-
-team_watchlists (
-  id, team_id, name, description,
-  entity_type, entity_ids
-)
-```
-
 ---
 
 ## Route Reference
@@ -546,7 +323,4 @@ team_watchlists (
 | `/custom-iocs` | CustomIOCs.jsx | Custom IOC Lists |
 | `/threat-hunts` | ThreatHunts.jsx | Threat Hunting |
 | `/investigations` | Investigations.jsx | Case Management |
-| `/benchmarks` | Benchmarks.jsx | Industry Benchmarks |
-| `/settings/team` | TeamSettings.jsx | Team Management |
-| `/settings/integrations` | ChatIntegrations.jsx | Chat Setup |
 | `/settings/api-keys` | ApiKeys.jsx | API Key Management |

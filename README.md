@@ -161,7 +161,7 @@ Public feeds ──► Cloudflare Worker (cron) ──► Supabase Postgres ─�
 src/            React app, with lazy-loaded pages
   lib/supabase/   query modules, one per entity
   pages/          route pages
-api/            Vercel functions — REST API v1, SCIM, email
+api/            Vercel functions — REST API v1, feed, email
 workers/        Cloudflare Worker — 42 scheduled jobs (feeds and housekeeping)
 supabase/
   migrations/   more than 200 migrations; the reasoning is in the headers

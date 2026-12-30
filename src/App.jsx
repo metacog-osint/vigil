@@ -43,12 +43,8 @@ const Reports = lazy(() => import('./pages/Reports'))
 const Investigations = lazy(() => import('./pages/Investigations'))
 const Assets = lazy(() => import('./pages/Assets'))
 const AuditLogs = lazy(() => import('./pages/AuditLogs'))
-const Status = lazy(() => import('./pages/Status'))
-const Webhooks = lazy(() => import('./pages/Webhooks'))
 const Help = lazy(() => import('./pages/Help'))
 const Vendors = lazy(() => import('./pages/Vendors'))
-const Benchmarks = lazy(() => import('./pages/Benchmarks'))
-const ChatIntegrations = lazy(() => import('./pages/ChatIntegrations'))
 const Compare = lazy(() => import('./pages/Compare'))
 const Patterns = lazy(() => import('./pages/Patterns'))
 const AttackChains = lazy(() => import('./pages/AttackChains'))
@@ -78,7 +74,6 @@ import { useSessionManager } from './hooks/useSessionManager'
 import { useRouteTitle } from './hooks/useRouteTitle'
 
 // Contexts
-import { TenantProvider } from './contexts/TenantContext'
 import { ToastProvider } from './contexts/ToastContext'
 import { FocusModeProvider } from './hooks/useFocusMode'
 import { DemoProvider, useDemo } from './contexts/DemoContext'
@@ -310,183 +305,177 @@ function ProtectedApp() {
   }, [location.pathname])
 
   return (
-    <TenantProvider>
-      <ToastProvider>
-        <FocusModeProvider>
-          <div className="min-h-screen bg-cyber-darker flex flex-col">
-            {/* Demo mode banner: starts right of the fixed sidebar on desktop, which would cover its left end */}
-            <DemoBanner
-              className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'}`}
+    <ToastProvider>
+      <FocusModeProvider>
+        <div className="min-h-screen bg-cyber-darker flex flex-col">
+          {/* Demo mode banner: starts right of the fixed sidebar on desktop, which would cover its left end */}
+          <DemoBanner
+            className={`transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'}`}
+          />
+
+          <DemoWatermark />
+
+          <div className="flex flex-1">
+            {/* Sidebar */}
+            <Sidebar
+              isOpen={sidebarOpen}
+              onClose={() => setSidebarOpen(false)}
+              isCollapsed={sidebarCollapsed}
+              onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
             />
 
-            <DemoWatermark />
-
-            <div className="flex flex-1">
-              {/* Sidebar */}
-              <Sidebar
-                isOpen={sidebarOpen}
-                onClose={() => setSidebarOpen(false)}
-                isCollapsed={sidebarCollapsed}
-                onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-              />
-
-              {/* Main content. min-w-0 lets this flex item be narrower than its
+            {/* Main content. min-w-0 lets this flex item be narrower than its
                   widest child, so a wide table scrolls inside its own box
                   instead of pushing the whole page past the screen edge. */}
-              <div
-                className={`flex-1 min-w-0 flex flex-col min-h-screen transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'}`}
-              >
-                <Header
-                  onMenuClick={() => setSidebarOpen(true)}
-                  onSearchClick={() => setSearchOpen(true)}
-                  user={user}
-                  isOnline={isOnline}
-                />
+            <div
+              className={`flex-1 min-w-0 flex flex-col min-h-screen transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'}`}
+            >
+              <Header
+                onMenuClick={() => setSidebarOpen(true)}
+                onSearchClick={() => setSearchOpen(true)}
+                user={user}
+                isOnline={isOnline}
+              />
 
-                <main
-                  id="main-content"
-                  role="main"
-                  className="flex-1 p-4 lg:p-6 overflow-auto"
-                  tabIndex={-1}
-                >
-                  <ErrorBoundary name="PageContent" title="Page Error">
-                    <Suspense fallback={<PageLoader />}>
-                      <Routes>
-                        <Route path="/" element={<Dashboard />} />
-                        <Route path="/events" element={<Activity />} />
-                        <Route path="/actors" element={<ThreatActors />} />
-                        {/* The panel is the detail view; the url selects which */}
-                        <Route path="/actors/:actorKey" element={<ThreatActors />} />
-                        <Route
-                          path="/ransomware"
-                          element={<Navigate to="/events?view=ransomware" replace />}
-                        />
-                        <Route
-                          path="/incidents"
-                          element={<Navigate to="/events?view=ransomware" replace />}
-                        />
-                        <Route path="/vulnerabilities" element={<Vulnerabilities />} />
-                        <Route path="/advisories" element={<Advisories />} />
-                        <Route path="/research" element={<VendorResearch />} />
-                        <Route path="/sources" element={<Sources />} />
-                        <Route path="/coverage" element={<Coverage />} />
-                        <Route path="/iocs" element={<IOCs />} />
-                        <Route
-                          path="/bulk-search"
-                          element={<Navigate to="/iocs?tab=bulk" replace />}
-                        />
-                        <Route
-                          path="/custom-iocs"
-                          element={<Navigate to="/iocs?tab=custom" replace />}
-                        />
-                        <Route path="/advanced-search" element={<AdvancedSearch />} />
-                        <Route path="/techniques" element={<Techniques />} />
-                        <Route path="/watchlists" element={<Watchlists />} />
-                        <Route path="/alerts" element={<Alerts />} />
-                        <Route path="/trends" element={<TrendAnalysis />} />
-                        <Route path="/review" element={<ReviewQueue />} />
-                        <Route path="/review/reading" element={<ReviewReading />} />
-                        <Route path="/contested-claims" element={<ContestedClaims />} />
-                        <Route path="/financial-crime" element={<FinancialCrime />} />
-                        <Route path="/sanctions" element={<Sanctions />} />
-                        <Route path="/ransom-payments" element={<RansomPayments />} />
-                        <Route path="/disclosures" element={<Disclosures />} />
-                        <Route path="/upper-midwest" element={<UpperMidwest />} />
-                        <Route path="/threat-hunts" element={<ThreatHunts />} />
-                        <Route path="/api-docs" element={<ApiDocs />} />
-                        <Route path="/reports" element={<Reports />} />
-                        <Route path="/investigations" element={<Investigations />} />
-                        <Route path="/assets" element={<Assets />} />
-                        <Route path="/audit-logs" element={<AuditLogs />} />
-                        <Route path="/status" element={<Status />} />
-                        <Route path="/webhooks" element={<Webhooks />} />
-                        <Route path="/vendors" element={<Vendors />} />
-                        <Route path="/benchmarks" element={<Benchmarks />} />
-                        <Route path="/chat" element={<ChatIntegrations />} />
-                        <Route path="/compare" element={<Compare />} />
-                        <Route path="/help" element={<Help />} />
-                        <Route path="/settings" element={<SettingsLayout />} />
-                        <Route path="/ops" element={<OpsDashboard />} />
-                        <Route path="/patterns" element={<Patterns />} />
-                        <Route path="/attack-chains" element={<AttackChains />} />
-                        <Route path="/geographic-analysis" element={<GeographicAnalysis />} />
-                        {/* Redirect auth pages to dashboard if already logged in */}
-                        <Route path="/auth" element={<Navigate to="/" replace />} />
-                        <Route path="/login" element={<Navigate to="/" replace />} />
-                        <Route path="/register" element={<Navigate to="/" replace />} />
-                        {/* Sign-in, and the links in sign-up and OAuth mail, land here */}
-                        <Route path="/dashboard" element={<Navigate to="/" replace />} />
-                        {/*
+              <main
+                id="main-content"
+                role="main"
+                className="flex-1 p-4 lg:p-6 overflow-auto"
+                tabIndex={-1}
+              >
+                <ErrorBoundary name="PageContent" title="Page Error">
+                  <Suspense fallback={<PageLoader />}>
+                    <Routes>
+                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/events" element={<Activity />} />
+                      <Route path="/actors" element={<ThreatActors />} />
+                      {/* The panel is the detail view; the url selects which */}
+                      <Route path="/actors/:actorKey" element={<ThreatActors />} />
+                      <Route
+                        path="/ransomware"
+                        element={<Navigate to="/events?view=ransomware" replace />}
+                      />
+                      <Route
+                        path="/incidents"
+                        element={<Navigate to="/events?view=ransomware" replace />}
+                      />
+                      <Route path="/vulnerabilities" element={<Vulnerabilities />} />
+                      <Route path="/advisories" element={<Advisories />} />
+                      <Route path="/research" element={<VendorResearch />} />
+                      <Route path="/sources" element={<Sources />} />
+                      <Route path="/coverage" element={<Coverage />} />
+                      <Route path="/iocs" element={<IOCs />} />
+                      <Route
+                        path="/bulk-search"
+                        element={<Navigate to="/iocs?tab=bulk" replace />}
+                      />
+                      <Route
+                        path="/custom-iocs"
+                        element={<Navigate to="/iocs?tab=custom" replace />}
+                      />
+                      <Route path="/advanced-search" element={<AdvancedSearch />} />
+                      <Route path="/techniques" element={<Techniques />} />
+                      <Route path="/watchlists" element={<Watchlists />} />
+                      <Route path="/alerts" element={<Alerts />} />
+                      <Route path="/trends" element={<TrendAnalysis />} />
+                      <Route path="/review" element={<ReviewQueue />} />
+                      <Route path="/review/reading" element={<ReviewReading />} />
+                      <Route path="/contested-claims" element={<ContestedClaims />} />
+                      <Route path="/financial-crime" element={<FinancialCrime />} />
+                      <Route path="/sanctions" element={<Sanctions />} />
+                      <Route path="/ransom-payments" element={<RansomPayments />} />
+                      <Route path="/disclosures" element={<Disclosures />} />
+                      <Route path="/upper-midwest" element={<UpperMidwest />} />
+                      <Route path="/threat-hunts" element={<ThreatHunts />} />
+                      <Route path="/api-docs" element={<ApiDocs />} />
+                      <Route path="/reports" element={<Reports />} />
+                      <Route path="/investigations" element={<Investigations />} />
+                      <Route path="/assets" element={<Assets />} />
+                      <Route path="/audit-logs" element={<AuditLogs />} />
+                      <Route path="/vendors" element={<Vendors />} />
+                      <Route path="/compare" element={<Compare />} />
+                      <Route path="/help" element={<Help />} />
+                      <Route path="/settings" element={<SettingsLayout />} />
+                      <Route path="/ops" element={<OpsDashboard />} />
+                      <Route path="/patterns" element={<Patterns />} />
+                      <Route path="/attack-chains" element={<AttackChains />} />
+                      <Route path="/geographic-analysis" element={<GeographicAnalysis />} />
+                      {/* Redirect auth pages to dashboard if already logged in */}
+                      <Route path="/auth" element={<Navigate to="/" replace />} />
+                      <Route path="/login" element={<Navigate to="/" replace />} />
+                      <Route path="/register" element={<Navigate to="/" replace />} />
+                      {/* Sign-in, and the links in sign-up and OAuth mail, land here */}
+                      <Route path="/dashboard" element={<Navigate to="/" replace />} />
+                      {/*
                             Without this, an unmatched path signed in matched no
                             route and <main> rendered nothing at all: sidebar and
                             header intact, content blank. A visitor cannot tell
                             that apart from a page that failed to load.
                           */}
-                        <Route path="*" element={<NotFound signedIn />} />
-                      </Routes>
-                    </Suspense>
-                  </ErrorBoundary>
-                </main>
+                      <Route path="*" element={<NotFound signedIn />} />
+                    </Routes>
+                  </Suspense>
+                </ErrorBoundary>
+              </main>
 
-                <SiteFooter />
+              <SiteFooter />
 
-                {/* Offline indicator */}
-                {!isOnline && (
-                  <div className="fixed bottom-4 right-4 bg-yellow-900/90 text-yellow-200 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
-                    <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
-                    Offline - Using cached data
-                  </div>
-                )}
-              </div>
+              {/* Offline indicator */}
+              {!isOnline && (
+                <div className="fixed bottom-4 right-4 bg-yellow-900/90 text-yellow-200 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+                  <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                  Offline - Using cached data
+                </div>
+              )}
             </div>
-
-            {/* Search Modal */}
-            <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
-
-            {/* Keyboard Shortcuts Help Modal */}
-            <KeyboardShortcutsModal isOpen={helpOpen} onClose={() => setHelpOpen(false)} />
-
-            {/* Personalization Wizard - shows for first-time users, takes priority over tour */}
-            {(shouldShowPersonalization || showPersonalization) && (
-              <PersonalizationWizard
-                onComplete={() => {
-                  setShowPersonalization(false)
-                  dismissPersonalization()
-                }}
-                onSkip={() => {
-                  setShowPersonalization(false)
-                  dismissPersonalization()
-                }}
-              />
-            )}
-
-            {/* Onboarding Tour - only shows after personalization check completes and wizard is not needed */}
-            {!personalizationLoading && !shouldShowPersonalization && !showPersonalization && (
-              <OnboardingTour />
-            )}
-
-            {/* Terms Update Modal - blocks app until terms are accepted */}
-            {!termsLoading && needsTermsAcceptance && (
-              <TermsUpdateModal
-                termsVersion={termsVersion}
-                onAccept={handleAcceptTerms}
-                accepting={acceptingTerms}
-                error={termsError}
-              />
-            )}
-
-            {/* Session Warning Modal - shows before timeout */}
-            {showSessionWarning && warningInfo && (
-              <SessionWarningModal
-                minutes={warningInfo.minutes}
-                onExtend={extendSession}
-                onDismiss={dismissSessionWarning}
-              />
-            )}
           </div>
-        </FocusModeProvider>
-      </ToastProvider>
-    </TenantProvider>
+
+          {/* Search Modal */}
+          <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+
+          {/* Keyboard Shortcuts Help Modal */}
+          <KeyboardShortcutsModal isOpen={helpOpen} onClose={() => setHelpOpen(false)} />
+
+          {/* Personalization Wizard - shows for first-time users, takes priority over tour */}
+          {(shouldShowPersonalization || showPersonalization) && (
+            <PersonalizationWizard
+              onComplete={() => {
+                setShowPersonalization(false)
+                dismissPersonalization()
+              }}
+              onSkip={() => {
+                setShowPersonalization(false)
+                dismissPersonalization()
+              }}
+            />
+          )}
+
+          {/* Onboarding Tour - only shows after personalization check completes and wizard is not needed */}
+          {!personalizationLoading && !shouldShowPersonalization && !showPersonalization && (
+            <OnboardingTour />
+          )}
+
+          {/* Terms Update Modal - blocks app until terms are accepted */}
+          {!termsLoading && needsTermsAcceptance && (
+            <TermsUpdateModal
+              termsVersion={termsVersion}
+              onAccept={handleAcceptTerms}
+              accepting={acceptingTerms}
+              error={termsError}
+            />
+          )}
+
+          {/* Session Warning Modal - shows before timeout */}
+          {showSessionWarning && warningInfo && (
+            <SessionWarningModal
+              minutes={warningInfo.minutes}
+              onExtend={extendSession}
+              onDismiss={dismissSessionWarning}
+            />
+          )}
+        </div>
+      </FocusModeProvider>
+    </ToastProvider>
   )
 }
 

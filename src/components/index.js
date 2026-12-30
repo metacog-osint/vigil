@@ -153,14 +153,7 @@ export {
 // ============================================
 // SETTINGS COMPONENTS
 // ============================================
-export {
-  AlertRulesSection,
-  ApiKeysSection,
-  BrandingConfigSection,
-  IntegrationsSection,
-  SSOConfigSection,
-  TeamManagement,
-} from './settings'
+export { AlertRulesSection, ApiKeysSection, IntegrationsSection } from './settings'
 
 // ============================================
 // NAVIGATION & LAYOUT COMPONENTS

@@ -19,6 +19,13 @@ All notable changes to Vigil are documented in this file.
   a rule type, condition or entity Vigil cannot use is left out and listed, and the rest imports. The stock packs are
   validated in CI against the rule types and condition keys the alert engine evaluates.
 
+### Removed
+
+- The unused pages and code for teams, tenants and white-label branding, single sign-on, SCIM provisioning, chat
+  integrations, webhooks, on-call escalation, benchmarks and system status. `/status`, `/webhooks`, `/chat`,
+  `/benchmarks`, `/api/scim/users` and `/api/webhooks/test` no longer exist. Personal tools stay: watchlists, saved
+  searches, alert rules, alert delivery settings and API keys. The database is unchanged.
+
 ### Fixed
 
 - An address that is not a page answers with a 404 status and the Not found page. Before, every address answered 200

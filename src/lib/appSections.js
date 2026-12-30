@@ -15,9 +15,7 @@ export const APP_SECTIONS = new Set([
   'assets',
   'attack-chains',
   'audit-logs',
-  'benchmarks',
   'bulk-search',
-  'chat',
   'compare',
   'contested-claims',
   'custom-iocs',
@@ -39,7 +37,6 @@ export const APP_SECTIONS = new Set([
   'review',
   'sanctions',
   'settings',
-  'status',
   'techniques',
   'threat-hunts',
   'trends',
@@ -47,7 +44,6 @@ export const APP_SECTIONS = new Set([
   'vendors',
   'vulnerabilities',
   'watchlists',
-  'webhooks',
 ])
 
 /**

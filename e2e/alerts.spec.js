@@ -48,18 +48,6 @@ test.describe('Alert Configuration', () => {
   })
 
   test.describe('Webhook Configuration', () => {
-    test('should navigate to webhook settings', async ({ page }) => {
-      // Navigate to settings/webhooks
-      await openApp(page, '/settings')
-
-      // Look for webhooks section or tab
-      const webhooksTab = page.locator('text=Webhooks, button:has-text("Webhooks"), a:has-text("Webhooks")')
-      if ((await webhooksTab.count()) > 0) {
-        await webhooksTab.first().click()
-        await expect(page.locator('text=Webhook')).toBeVisible({ timeout: 5000 })
-      }
-    })
-
     test('should display webhook list', async ({ page }) => {
       await openApp(page, '/settings')
 

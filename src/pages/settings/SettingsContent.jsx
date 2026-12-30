@@ -11,8 +11,6 @@ import {
   AlertRulesSection,
   ApiKeysSection,
   IntegrationsSection,
-  SSOConfigSection,
-  BrandingConfigSection,
   PersonalizationWizard,
 } from '../../components'
 import { OrganizationProfileSummary } from '../../components/OrganizationProfileSetup'
@@ -111,22 +109,6 @@ export default function SettingsContent() {
           description="Connect Vigil to your SIEM, ticketing, and communication tools"
         >
           <IntegrationsSection userId={user?.id} />
-        </SettingSection>
-
-        {/* SSO/SAML Configuration */}
-        <SettingSection
-          title="Single Sign-On (SSO)"
-          description="Configure enterprise SSO with Okta, Azure AD, Google Workspace, or custom SAML"
-        >
-          <SSOConfigSection />
-        </SettingSection>
-
-        {/* White-Label Branding */}
-        <SettingSection
-          title="White-Label Branding"
-          description="Customize logos, colors, and branding for your organization"
-        >
-          <BrandingConfigSection />
         </SettingSection>
 
         {/* Organization Profile */}
