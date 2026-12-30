@@ -4,6 +4,7 @@
  */
 
 import { supabase } from './client'
+import { dropExcluded } from './excluded'
 
 export const unifiedEvents = {
   // Event type configuration
@@ -261,7 +262,7 @@ export const unifiedEvents = {
         .limit(limit)
       if (cutoffDate) q = q.gte('last_seen_at', cutoffDate)
       if (search) q = q.ilike('value', `%${search}%`)
-      queries.push(q.then((r) => ({ type: 'ioc', data: r.data || [], error: r.error })))
+      queries.push(q.then((r) => ({ type: 'ioc', data: dropExcluded(r.data), error: r.error })))
     }
 
     // Malware samples

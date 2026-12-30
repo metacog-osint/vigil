@@ -4,6 +4,7 @@
  */
 
 import { supabase } from './client'
+import { dropExcluded } from './excluded'
 
 /**
  * Asset types for monitoring
@@ -414,7 +415,7 @@ export async function checkAssetsAgainstIOCs(userId) {
       iocQuery = iocQuery.ilike('value', `%${asset.value}%`)
     }
 
-    const { data: iocMatches } = await iocQuery.limit(50)
+    const iocMatches = dropExcluded((await iocQuery.limit(50)).data)
 
     if (iocMatches?.length) {
       for (const ioc of iocMatches) {
