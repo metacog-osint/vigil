@@ -30,9 +30,9 @@ test.describe('Settings Page', () => {
       // Settings' own tabs, inside <main>. A page-wide 'nav a' picked up the house
       // bar's Programs links, which stay hidden until its menu is opened.
       const main = page.locator('main')
-      await main.getByRole('button', { name: 'Webhooks', exact: true }).click()
+      await main.getByRole('button', { name: 'API Docs', exact: true }).click()
 
-      await expect(main.getByRole('heading', { name: 'Webhooks', exact: true })).toBeVisible()
+      await expect(main.getByRole('heading', { name: 'API Documentation', exact: true })).toBeVisible()
     })
   })
 
@@ -40,7 +40,7 @@ test.describe('Settings Page', () => {
     // Profile and account forms belong to a signed-in account; demo mode has
     // none, so what Settings offers here is the workspace configuration.
     test('should offer the tabs that do not need an account', async ({ page }) => {
-      for (const name of ['General', 'Webhooks', 'API Docs']) {
+      for (const name of ['General', 'Vendors', 'API Docs']) {
         await expect(page.getByRole('button', { name, exact: true }).first()).toBeVisible()
       }
     })

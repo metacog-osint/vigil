@@ -236,14 +236,6 @@ You can add items to watchlists from:
 | **IOCs** | Hashes, IPs, domains, URLs |
 | **Techniques** | MITRE ATT&CK techniques |
 
-### Shared Watchlists (Teams)
-
-With a team, you can:
-- Create watchlists visible to all team members
-- Collaborate on tracking relevant threats
-- Share notes on watchlist items
-- See who added each item
-
 ### Notifications
 
 Enable notifications to get alerts when:

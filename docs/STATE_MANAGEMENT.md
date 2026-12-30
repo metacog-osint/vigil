@@ -11,7 +11,7 @@ This document outlines the state management patterns used in Vigil and provides 
 
 Vigil uses a layered approach to state management:
 
-1. **React Context** - Global application state (auth, tenant, toasts)
+1. **React Context** - Global application state (auth, toasts)
 2. **Local Component State** - UI state, form inputs, temporary data
 3. **Supabase Direct Calls** - Data fetching and mutations
 4. **URL State** - Filter parameters, pagination, view modes
@@ -24,17 +24,14 @@ Vigil uses a layered approach to state management:
 
 | Context | Location | Purpose |
 |---------|----------|---------|
-| `TenantContext` | `src/contexts/TenantContext.jsx` | Multi-tenant organization data |
 | `ToastContext` | `src/contexts/ToastContext.jsx` | Global notifications |
 
 ### Usage Pattern
 
 ```jsx
-import { useTenant } from '../contexts/TenantContext'
 import { useToast } from '../contexts/ToastContext'
 
 function MyComponent() {
-  const { tenant, loading: tenantLoading } = useTenant()
   const { showToast, showError, showSuccess } = useToast()
 
   // Use context values...

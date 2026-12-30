@@ -71,7 +71,7 @@ export default defineConfig(async ({ mode }) => {
     // Define production replacements
     define: {
       __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '0.0.0'),
-      // Version, commit and feed registry, shown in the footer and on /status
+      // Version, commit and feed registry, shown in the footer
       __VIGIL_BUILD__: JSON.stringify(await loadBuildInfo()),
     },
   }

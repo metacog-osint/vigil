@@ -44,11 +44,6 @@ export const AuditActions = {
   WEBHOOK_DELETED: 'webhook.deleted',
   WEBHOOK_TESTED: 'webhook.tested',
 
-  // SCIM operations
-  SCIM_USER_CREATED: 'scim.user_created',
-  SCIM_USER_UPDATED: 'scim.user_updated',
-  SCIM_USER_DELETED: 'scim.user_deleted',
-
   // Subscription operations
   SUBSCRIPTION_CREATED: 'subscription.created',
   SUBSCRIPTION_UPDATED: 'subscription.updated',

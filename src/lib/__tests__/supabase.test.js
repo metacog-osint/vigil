@@ -57,8 +57,6 @@ import {
   relevance,
   correlations,
   trendAnalysis,
-  teams,
-  sharedWatchlists,
 } from '../supabase'
 
 describe('supabase module', () => {
@@ -306,94 +304,6 @@ describe('supabase module', () => {
 
     it('should have getSectorTrends method', () => {
       expect(typeof trendAnalysis.getSectorTrends).toBe('function')
-    })
-  })
-
-  describe('teams', () => {
-    it('should have getUserTeams method', () => {
-      expect(typeof teams.getUserTeams).toBe('function')
-    })
-
-    it('should have createTeam method', () => {
-      expect(typeof teams.createTeam).toBe('function')
-    })
-
-    it('should have getTeam method', () => {
-      expect(typeof teams.getTeam).toBe('function')
-    })
-
-    it('should have updateTeam method', () => {
-      expect(typeof teams.updateTeam).toBe('function')
-    })
-
-    it('should have updateMemberRole method', () => {
-      expect(typeof teams.updateMemberRole).toBe('function')
-    })
-
-    it('should have removeMember method', () => {
-      expect(typeof teams.removeMember).toBe('function')
-    })
-
-    it('should have createInvitation method', () => {
-      expect(typeof teams.createInvitation).toBe('function')
-    })
-
-    it('should have acceptInvitation method', () => {
-      expect(typeof teams.acceptInvitation).toBe('function')
-    })
-
-    it('should have getPendingInvitations method', () => {
-      expect(typeof teams.getPendingInvitations).toBe('function')
-    })
-
-    it('should have cancelInvitation method', () => {
-      expect(typeof teams.cancelInvitation).toBe('function')
-    })
-
-    it('should have logActivity method', () => {
-      expect(typeof teams.logActivity).toBe('function')
-    })
-
-    it('should have getActivityLog method', () => {
-      expect(typeof teams.getActivityLog).toBe('function')
-    })
-  })
-
-  describe('sharedWatchlists', () => {
-    it('should have getTeamWatchlists method', () => {
-      expect(typeof sharedWatchlists.getTeamWatchlists).toBe('function')
-    })
-
-    it('should have getWatchlist method', () => {
-      expect(typeof sharedWatchlists.getWatchlist).toBe('function')
-    })
-
-    it('should have createWatchlist method', () => {
-      expect(typeof sharedWatchlists.createWatchlist).toBe('function')
-    })
-
-    it('should have updateWatchlist method', () => {
-      expect(typeof sharedWatchlists.updateWatchlist).toBe('function')
-    })
-
-    it('should have deleteWatchlist method', () => {
-      expect(typeof sharedWatchlists.deleteWatchlist).toBe('function')
-    })
-
-    it('should have getWatchlistItems method', () => {
-      expect(typeof sharedWatchlists.getWatchlistItems).toBe('function')
-    })
-
-    it('should have addItem method', () => {
-      expect(typeof sharedWatchlists.addItem).toBe('function')
-    })
-
-    it('should have removeItem method', () => {
-      expect(typeof sharedWatchlists.removeItem).toBe('function')
-    })
-
-    it('should have updateItemNotes method', () => {
-      expect(typeof sharedWatchlists.updateItemNotes).toBe('function')
     })
   })
 })
