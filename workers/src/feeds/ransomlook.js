@@ -8,6 +8,18 @@ import { inferSector } from '../lib/victimSector.js'
 const RANSOMLOOK_API = 'https://www.ransomlook.io/api/recent'
 const SOURCE_TIMEOUT_MS = 30_000
 
+// RansomLook dates a post by when the group published it, and adds a group's older posts when it
+// starts to follow that group, days or weeks later. The recent list holds the latest 100 posts by
+// that date, so those additions never appear in it: 36 of the 139 posts added that way between
+// 27 Sep and 29 Dec 2026 were never stored under their date. The run in this UTC hour therefore
+// reads every post of the last LATE_WINDOW_DAYS days, the longest window the site shows.
+export const LATE_READ_HOUR_UTC = 4
+export const LATE_WINDOW_DAYS = 90
+const RANSOMLOOK_WINDOW_API = `https://www.ransomlook.io/api/last/${LATE_WINDOW_DAYS}`
+const WINDOW_TIMEOUT_MS = 60_000
+// A post stored this many days after its date was added late, not found by the hourly read.
+const LATE_AFTER_DAYS = 3
+
 // Leak-site titles are written by the groups. Longer ones are cut, so one post
 // cannot fill a request or a page.
 export const MAX_TITLE_LENGTH = 300
@@ -16,27 +28,50 @@ export const MAX_TITLE_LENGTH = 300
 export const REPOST_WINDOW_DAYS = 30
 const DAY_MS = 86_400_000
 
-export async function ingestRansomlook(supabase) {
+async function fetchPosts(url, timeoutMs) {
+  const response = await fetch(url, {
+    headers: { 'User-Agent': 'Vigil-ThreatIntel/1.0' },
+    signal: AbortSignal.timeout(timeoutMs),
+  })
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+  }
+  const posts = await response.json()
+  if (!Array.isArray(posts)) throw new Error('RansomLook returned something other than a list of posts')
+  return posts
+}
+
+/**
+ * The posts one run reads: the recent list, and once a day the whole window. If the window
+ * cannot be read the run still reads the recent list, and says so in `windowError`.
+ */
+export async function readPosts(now = new Date()) {
+  let windowError = null
+  if (now.getUTCHours() === LATE_READ_HOUR_UTC) {
+    try {
+      return { posts: await fetchPosts(RANSOMLOOK_WINDOW_API, WINDOW_TIMEOUT_MS), windowDays: LATE_WINDOW_DAYS, windowError }
+    } catch (error) {
+      windowError = error.message
+      console.error('Ransomlook 90-day read failed, reading the recent list:', windowError)
+    }
+  }
+  return { posts: await fetchPosts(RANSOMLOOK_API, SOURCE_TIMEOUT_MS), windowDays: null, windowError }
+}
+
+export async function ingestRansomlook(supabase, now = new Date()) {
   console.log('Starting Ransomlook ingestion...')
 
   let added = 0
   let skipped = 0
   let failed = 0
   let lastError = null
+  let read = null
+  let lateAdded = 0
 
   try {
     // Fetch recent ransomware posts
-    const response = await fetch(RANSOMLOOK_API, {
-      headers: { 'User-Agent': 'Vigil-ThreatIntel/1.0' },
-      signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
-    })
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`)
-    }
-
-    const posts = await response.json()
-    if (!Array.isArray(posts)) throw new Error('RansomLook returned something other than a list of posts')
+    read = await readPosts(now)
+    const { posts } = read
     console.log(`Fetched ${posts.length} ransomware posts`)
 
     // Get or create threat actors
@@ -48,7 +83,12 @@ export async function ingestRansomlook(supabase) {
 
     // Build candidate records, dropping repeats within this response
     const records = dropRepeats(
-      posts.filter((p) => p && typeof p === 'object').map((post) => toIncident(post, actorMap))
+      posts
+        .filter((p) => p && typeof p === 'object')
+        .map((post) => toIncident(post, actorMap))
+        // A post with no title never counts as a repeat, so reading the window every day would
+        // store it every day. The hourly read has it already.
+        .filter((r) => !read.windowDays || !isPlaceholder(r))
     )
 
     // Skip incidents already stored (from any source): the same group and the same
@@ -71,6 +111,7 @@ export async function ingestRansomlook(supabase) {
         failed += batch.length
       } else {
         added += batch.length
+        lateAdded += batch.filter((r) => isLate(r, now)).length
       }
     }
 
@@ -90,8 +131,23 @@ export async function ingestRansomlook(supabase) {
     failed,
     partial: failed > 0 && added > 0,
     lastError: lastError ? lastError.message : null,
+    ...(read.windowDays ? { window_days: read.windowDays, late_added: lateAdded } : {}),
+    ...(read.windowError ? { window_error: read.windowError } : {}),
   }
 }
+
+function isLate(record, now) {
+  return now.getTime() - Date.parse(`${record.discovered_date}T00:00:00Z`) > LATE_AFTER_DAYS * DAY_MS
+}
+
+// One formatter for every post: building one takes far longer than using it, and the 90-day read
+// holds about 5,000 posts.
+const PARIS_CLOCK = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Paris',
+  hourCycle: 'h23',
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit'
+})
 
 const LOCAL_TIME = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/
 
@@ -110,14 +166,7 @@ export function parisToUtc(local) {
   // Paris's offset at that instant, found by formatting it there; twice, so a time near
   // a clock change takes the offset in force at the result, not at the first guess.
   const offset = (t) => {
-    const parts = Object.fromEntries(
-      new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Europe/Paris',
-        hourCycle: 'h23',
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', second: '2-digit'
-      }).formatToParts(new Date(t)).map((x) => [x.type, x.value])
-    )
+    const parts = Object.fromEntries(PARIS_CLOCK.formatToParts(new Date(t)).map((x) => [x.type, x.value]))
     const shown = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second)
     return shown - Math.floor(t / 1000) * 1000
   }
