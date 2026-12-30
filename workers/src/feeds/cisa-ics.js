@@ -107,7 +107,7 @@ export async function ingestCISAICS(supabase) {
  * Parse RSS XML and extract items
  * Simple regex-based parser for Cloudflare Workers (no DOMParser)
  */
-function parseRSSItems(xml) {
+export function parseRSSItems(xml) {
   const items = []
   const itemRegex = /<item>([\s\S]*?)<\/item>/g
   let match
@@ -118,15 +118,20 @@ function parseRSSItems(xml) {
     const getTag = (tag) => {
       const tagMatch = itemXml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`))
       if (tagMatch) {
-        // Decode HTML entities and strip CDATA
-        return tagMatch[1]
+        // Decode HTML entities and strip CDATA. "&amp;" goes last, so "&amp;lt;" stays "&lt;"
+        let text = tagMatch[1]
           .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
           .replace(/&lt;/g, '<')
           .replace(/&gt;/g, '>')
-          .replace(/&amp;/g, '&')
           .replace(/&quot;/g, '"')
-          .replace(/<[^>]+>/g, '')  // Strip HTML tags
-          .trim()
+          .replace(/&amp;/g, '&')
+        // Strip HTML tags until none is left
+        let before
+        do {
+          before = text
+          text = text.replace(/<[^>]+>/g, '')
+        } while (text !== before)
+        return text.trim()
       }
       return null
     }

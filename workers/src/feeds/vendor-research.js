@@ -9,8 +9,8 @@
  *
  * Every one of these sources is the vendor's copyright. Vigil stores the
  * title, the URL and a short RSS summary - never the article body - and all
- * eight are registered in source_licences as not sellable, because nobody has
- * read their terms against this use.
+ * eight are registered in source_licences as not cleared for commercial use,
+ * because nobody has read their terms against this use.
  *
  * Six hourly. These are blogs: a handful of posts a week between them, and the
  * Edge Function fetches all eight in one invocation.

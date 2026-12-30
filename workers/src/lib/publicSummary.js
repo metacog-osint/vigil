@@ -21,7 +21,7 @@
  *
  * Leak-site claims by `discovered_date`, the count Vigil's own dashboard uses,
  * read from incidents_commercial (160) as anon, as /api/feed does: only claims a
- * sellable source reported, and only group names threat_actors_commercial lists.
+ * source cleared for commercial use reported, and only group names threat_actors_commercial lists.
  * Anon also matters for a second reason: the public policy hides rows whose
  * data_quality is 'placeholder', which are not victims at all (077, 103).
  *

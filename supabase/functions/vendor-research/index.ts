@@ -100,12 +100,13 @@ function tag(block: string, name: string): string | null {
   return m[1]
     .replace(/<!\[CDATA\[|\]\]>/g, '')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&#039;|&apos;|&#8217;|&#8216;/g, "'")
     .replace(/&quot;|&#8220;|&#8221;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&nbsp;/g, ' ')
+    // Last, so "&amp;lt;" stays "&lt;" rather than becoming "<".
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim()
 }
