@@ -3,6 +3,7 @@
  * Manages push subscriptions, webhooks, and alert preferences
  */
 
+import { webhookService } from './webhookHosts'
 import { supabase } from './supabase'
 
 // VAPID public key for Web Push (generate with: npx web-push generate-vapid-keys)
@@ -543,17 +544,17 @@ export function validateWebhookUrl(type, url) {
 
     switch (type) {
       case 'slack':
-        if (!url.includes('hooks.slack.com')) {
+        if (webhookService(url) !== 'slack') {
           return { valid: false, error: 'Must be a Slack webhook URL' }
         }
         break
       case 'discord':
-        if (!url.includes('discord.com/api/webhooks')) {
+        if (webhookService(url) !== 'discord') {
           return { valid: false, error: 'Must be a Discord webhook URL' }
         }
         break
       case 'teams':
-        if (!url.includes('webhook.office.com')) {
+        if (webhookService(url) !== 'teams') {
           return { valid: false, error: 'Must be a Microsoft Teams webhook URL' }
         }
         break

@@ -11,6 +11,7 @@
 
 import './env.mjs'
 import { createClient } from '@supabase/supabase-js'
+import { checkOutboundUrl } from '../api/_lib/outboundUrl.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -24,11 +25,21 @@ const args = process.argv.slice(2).reduce((acc, arg) => {
   return acc
 }, {})
 
+/** POST to a stored address, once it passes the same check the webhook test uses. */
+async function send(address, options) {
+  const checked = checkOutboundUrl(address)
+  if (!checked.ok) {
+    console.error(checked.reason)
+    return { ok: false }
+  }
+  return fetch(checked.url, { ...options, redirect: 'manual' })
+}
+
 /**
  * Send Slack notification
  */
 async function sendSlackNotification(webhookUrl, message) {
-  const response = await fetch(webhookUrl, {
+  const response = await send(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(message),
@@ -40,7 +51,7 @@ async function sendSlackNotification(webhookUrl, message) {
  * Send Teams notification
  */
 async function sendTeamsNotification(webhookUrl, card) {
-  const response = await fetch(webhookUrl, {
+  const response = await send(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(card),
@@ -83,7 +94,7 @@ async function sendWebhookNotification(webhook, event, data) {
       .join('')
   }
 
-  const response = await fetch(webhook.url, {
+  const response = await send(webhook.url, {
     method: 'POST',
     headers,
     body: JSON.stringify(payload),

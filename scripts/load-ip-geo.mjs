@@ -56,7 +56,7 @@ async function main() {
   const csvPath =
     fileArg > -1
       ? process.argv[fileArg + 1]
-      : await download(monthlyUrl(), path.join(os.tmpdir(), 'dbip-country-lite.csv'))
+      : await download(monthlyUrl(), path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vigil-dbip-')), 'dbip-country-lite.csv'))
 
   const reader = readline.createInterface({
     input: fs.createReadStream(csvPath),

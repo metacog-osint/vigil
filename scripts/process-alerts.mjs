@@ -8,6 +8,7 @@
 import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
 import crypto from 'crypto'
+import { checkOutboundUrl } from '../api/_lib/outboundUrl.js'
 
 // Environment variables
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
@@ -273,8 +274,12 @@ async function sendWebhookAlerts(userId, eventType, eventData) {
           headers['X-Webhook-Timestamp'] = Date.now().toString()
         }
 
-        const response = await fetch(webhook.webhook_url, {
+        const checked = checkOutboundUrl(webhook.webhook_url)
+        if (!checked.ok) throw new Error(checked.reason)
+
+        const response = await fetch(checked.url, {
           method: 'POST',
+          redirect: 'manual',
           headers,
           body: payloadString
         })

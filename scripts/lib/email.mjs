@@ -1,6 +1,7 @@
 // Email utility module using Resend
 // Handles all transactional email sending for Vigil
 import { Resend } from 'resend'
+import { stripHtml } from './text.mjs'
 
 // Lazy-initialize Resend client (only when needed)
 let resend = null
@@ -61,18 +62,6 @@ export async function sendBatchEmails(emails) {
     await new Promise(resolve => setTimeout(resolve, 100))
   }
   return results
-}
-
-/**
- * Strip HTML tags for plain text fallback
- */
-function stripHtml(html) {
-  return html
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
 }
 
 /**

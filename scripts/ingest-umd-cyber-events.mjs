@@ -2,8 +2,9 @@
 /**
  * UMD CISSM Cyber Events Database Ingestion
  *
- * Parses the Excel file from UMD's Cyber Events Database and uploads to Supabase.
- * The database is updated monthly and requires manual download.
+ * Reads a CSV copy of UMD's Cyber Events Database and uploads it to Supabase.
+ * The database is an Excel file, updated monthly and downloaded by hand. Open
+ * it and save its first sheet as "CSV UTF-8" in ./umd/.
  *
  * Source: https://gotech.umd.edu/node/13294 (UMD GoTech, formerly CISSM)
  * Cite: Harry, C., & Gallagher, N. (2018). Classifying cyber events.
@@ -14,15 +15,15 @@
  *
  * Usage:
  *   npm run ingest:umd-cyber-events
- *   node scripts/ingest-umd-cyber-events.mjs [path-to-xlsx]
+ *   node scripts/ingest-umd-cyber-events.mjs [path-to-csv]
  */
 
-import XLSX from 'xlsx'
 import { createClient } from '@supabase/supabase-js'
-import { existsSync, readdirSync } from 'fs'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { supabaseUrl, supabaseKey } from './env.mjs'
+import { csvDate, parseCsv } from './lib/csv.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -40,46 +41,17 @@ const GEOPOLITICAL_COLUMNS = [
   'asean', 'opec', 'gulf_coop', 'g7', 'g20', 'aukus', 'csto', 'oecd', 'osce', 'five_eyes'
 ]
 
-/**
- * Convert Excel serial date to JavaScript Date
- */
-function excelDateToJS(serial) {
-  if (!serial || typeof serial !== 'number') return null
-  // Excel dates start from 1900-01-01, but there's a bug where 1900 is treated as leap year
-  const utcDays = Math.floor(serial - 25569)
-  const date = new Date(utcDays * 86400 * 1000)
-  return date.toISOString().split('T')[0]
-}
+const isYes = (value) => /^(1|true)$/i.test(String(value ?? '').trim())
 
 /**
- * Transform a row from the Excel file to our database format
+ * Transform a row of the file to our database format
  */
 function transformRow(row) {
   // Extract geopolitical flags
   const geopoliticalFlags = {}
   for (const flag of GEOPOLITICAL_COLUMNS) {
     if (row[flag] !== undefined) {
-      geopoliticalFlags[flag] = row[flag] === 1 || row[flag] === '1' || row[flag] === true
-    }
-  }
-
-  // Parse event date
-  let eventDate = null
-  if (row.event_date) {
-    if (typeof row.event_date === 'number') {
-      eventDate = excelDateToJS(row.event_date)
-    } else if (typeof row.event_date === 'string') {
-      eventDate = row.event_date
-    }
-  }
-
-  // Parse reported date
-  let reportedDate = null
-  if (row.reported_date) {
-    if (typeof row.reported_date === 'number') {
-      reportedDate = excelDateToJS(row.reported_date)
-    } else if (typeof row.reported_date === 'string') {
-      reportedDate = row.reported_date
+      geopoliticalFlags[flag] = isYes(row[flag])
     }
   }
 
@@ -88,8 +60,8 @@ function transformRow(row) {
 
   return {
     slug: row.slug,
-    event_date: eventDate,
-    reported_date: reportedDate,
+    event_date: csvDate(row.event_date),
+    reported_date: csvDate(row.reported_date),
     year: row.year ? parseInt(row.year) : null,
     month: row.month ? parseInt(row.month) : null,
     actor_name: row.actor && row.actor !== 'Undetermined' ? row.actor : null,
@@ -107,9 +79,9 @@ function transformRow(row) {
     magnitude: row.magnitude || null,
     duration: row.duration || null,
     scope: row.scope || null,
-    ip_affected: row.ip === 1 || row.ip === '1' || row.ip === true,
-    org_data_affected: row.org_data === 1 || row.org_data === '1' || row.org_data === true,
-    customer_data_affected: row.cust_data === 1 || row.cust_data === '1' || row.cust_data === true,
+    ip_affected: isYes(row.ip),
+    org_data_affected: isYes(row.org_data),
+    customer_data_affected: isYes(row.cust_data),
     description: row.description || null,
     source_url: row.source_url || null,
     geopolitical_flags: geopoliticalFlags,
@@ -119,7 +91,7 @@ function transformRow(row) {
 }
 
 /**
- * Find the UMD Excel file
+ * Find the newest CSV file in ./umd
  */
 function findUmdFile(customPath) {
   // Check custom path first
@@ -130,7 +102,7 @@ function findUmdFile(customPath) {
   // Check umd directory
   const umdDir = join(__dirname, '..', 'umd')
   if (existsSync(umdDir)) {
-    const files = readdirSync(umdDir).filter(f => f.endsWith('.xlsx'))
+    const files = readdirSync(umdDir).filter(f => f.endsWith('.csv'))
     if (files.length > 0) {
       // Sort to get the latest file
       files.sort().reverse()
@@ -147,23 +119,17 @@ function findUmdFile(customPath) {
 async function ingestUmdCyberEvents(filePath) {
   console.log('Starting UMD Cyber Events ingestion...')
 
-  const xlsxPath = findUmdFile(filePath)
-  if (!xlsxPath) {
-    console.error('No UMD Excel file found')
+  const csvPath = findUmdFile(filePath)
+  if (!csvPath) {
+    console.error('No UMD CSV file found')
     console.error('Please download from: https://gotech.umd.edu/node/13294')
-    console.error('Place the file in the ./umd directory (git-ignored; never commit it)')
+    console.error('Save its first sheet as CSV UTF-8 in the ./umd directory (git-ignored; never commit it)')
     process.exit(1)
   }
 
-  console.log(`Reading file: ${xlsxPath}`)
+  console.log(`Reading file: ${csvPath}`)
 
-  // Read the Excel file
-  const workbook = XLSX.readFile(xlsxPath)
-  const sheetName = workbook.SheetNames[0]
-  const sheet = workbook.Sheets[sheetName]
-
-  // Convert to JSON
-  const data = XLSX.utils.sheet_to_json(sheet)
+  const data = parseCsv(readFileSync(csvPath, 'utf8'))
   console.log(`Found ${data.length} records`)
 
   // Transform all rows
@@ -231,7 +197,7 @@ async function ingestUmdCyberEvents(filePath) {
       failed: stats.failed,
       by_actor_type: stats.byActorType,
       by_event_type: stats.byEventType,
-      file: xlsxPath
+      file: csvPath
     }
   })
 

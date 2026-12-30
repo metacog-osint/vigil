@@ -986,7 +986,7 @@ Research identified several high-value sources not in the original proposal:
 - **URL**: `https://gotech.umd.edu/node/13294` (moved from cissm.umd.edu; web app cybereventsdatabase.org)
 - **Data Type**: Structured cyber attack events with nation-state attribution
 - **Why Critical**: 25+ fields including threat actor type (nation-state/criminal/hacktivist), target industry, motive, severity. Covers 2014-present with monthly updates.
-- **Auth**: None for the xlsx on the GoTech page; the web app needs a login
+- **Auth**: None for the Excel file on the GoTech page. The script reads a CSV copy of it. The web app needs a login
 - **Terms**: no licence, terms of use or redistribution permission stated on the GoTech page, the web app's
   home, about and methodology pages, or the March 2026 codebook (read 25 Nov 2026). Citation asked for:
   Harry, C., & Gallagher, N. (2018). Classifying cyber events. *Journal of Information Warfare*, 17(3), 17-31.

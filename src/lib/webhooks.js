@@ -3,6 +3,7 @@
  * API for managing webhook endpoints and event delivery
  */
 
+import { webhookService } from './webhookHosts'
 import { supabase } from './supabase'
 
 // Available webhook events
@@ -263,15 +264,7 @@ export const webhooks = {
     if (!webhook) throw new Error('Webhook not found')
 
     // Determine webhook type for appropriate payload format
-    let webhookType = 'generic'
-    const url = webhook.url?.toLowerCase() || ''
-    if (url.includes('hooks.slack.com') || url.includes('slack')) {
-      webhookType = 'slack'
-    } else if (url.includes('discord.com/api/webhooks') || url.includes('discord')) {
-      webhookType = 'discord'
-    } else if (url.includes('webhook.office.com') || url.includes('teams')) {
-      webhookType = 'teams'
-    }
+    const webhookType = webhookService(webhook.url) ?? 'generic'
 
     // Get session for authentication
     const {

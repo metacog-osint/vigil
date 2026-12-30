@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js'
 import https from 'https'
 import { supabaseUrl, supabaseKey } from './env.mjs'
+import { decodeEntities } from './lib/text.mjs'
 
 // CISA Alerts RSS feed
 const CISA_ALERTS_URL = 'https://www.cisa.gov/uscert/ncas/alerts.xml'
@@ -71,12 +72,7 @@ function extractTag(xml, tag) {
 }
 
 function cleanHtml(html) {
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
+  return decodeEntities(html.replace(/<[^>]*>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 1000)
