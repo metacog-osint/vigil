@@ -1,15 +1,15 @@
 # Vigil
 
-**A threat intelligence database that records why it believes things.**
+Vigil is a threat intelligence site that tracks what ransomware groups claim, which vulnerabilities are being
+exploited, and the indicators tied to both, from about 30 public sources. It keeps a written record of every
+judgment call behind that data, with the evidence for each one.
 
-Vigil tracks ransomware groups, APTs, exploited vulnerabilities and indicators from ~30 public
-sources. That part is not unusual. What is unusual is that Vigil keeps a written record of every
-judgment call it makes about that data — which two names are one group, when a group counts as
-dead, whether a sanctions designation applies — with the evidence behind each one, and refuses to
-assert anything it cannot support.
+**Live site: [vigil.theintelligence.company](https://vigil.theintelligence.company)** (open to read without an account)
 
-Live at [vigil.theintelligence.company](https://vigil.theintelligence.company). The landing page
-reads the live database without an account.
+[![Vigil, a cyber threat intelligence site by The Intelligence Company](./public/og-card.png)](https://vigil.theintelligence.company)
+
+More than 2,200 unit tests and the browser tests run on every pull request, and a feed health check runs twice a day
+and fails when a critical feed stops. The method is in [`doctrine/method.md`](./doctrine/method.md).
 
 ---
 
@@ -29,9 +29,8 @@ family and get attributed to whichever group a vendor once associated with it; a
 servers were seized three years ago still reads `status = active`.
 
 Vigil keeps the three apart, and every decision that required a human is stored with its rationale,
-its evidence and who made it. The reasoning lives in the migration headers, not in a wiki — see
-[`supabase/migrations/`](./supabase/migrations/), and the
-Methodology section of the in-app Help page.
+its evidence and who made it. The reasoning lives in the migration headers in
+[`supabase/migrations/`](./supabase/migrations/), and [`doctrine/method.md`](./doctrine/method.md) sums up the method.
 
 ## Three worked examples
 
@@ -82,7 +81,7 @@ Checks run hourly and split findings three ways:
 3. **Queued for review** — anything requiring judgment. These wait for a recorded verdict and are
    never applied on their own.
 
-Queued findings are reviewed in the product, at `/review`. Each one shows the question the check
+Queued findings are reviewed in the product, on a page for signed-in reviewers. Each one shows the question the check
 asked and everything it found, and a verdict cannot be recorded without the reasoning that supports
 it. Verdicts are kept permanently and append-only — a finding can be ruled on more than once and
 every ruling is retained. Recording one does not change the data: applying a decision is a separate
@@ -101,8 +100,9 @@ Neither is guessed at.
   assertion and its date, not a verified compromise.
 - **Victim names** appear as the leak site published them. Where a site redacted a name, it stays
   redacted rather than being guessed.
-- **Sector and country** are inferred by keyword where a source gives none. Coverage is partial —
-  71% of incidents have no country — and the views that use them state their own coverage.
+- **Sector and country** are inferred by keyword where a source gives none. Coverage is partial:
+  63% of the claims open to read had no country on 29 December 2026. The views that use these fields state
+  their own coverage.
 - **Leak-site reachability** reflects the upstream source's last check, not a live probe.
 - **History is only ever added to.** A re-sighted indicator is recorded as a new sighting rather
   than overwriting the last; infrastructure that disappears keeps its history.
@@ -111,19 +111,21 @@ Neither is guessed at.
 
 ## What's in it
 
-As of 20 September 2026 — live figures are on the landing page:
+These figures were counted through the public API on 29 December 2026. The [live site](https://vigil.theintelligence.company)
+has today's.
 
-|                                  |          |
-| -------------------------------- | -------- |
-| Threat actors                    | ~4,500   |
-| Incidents (victim claims, 2020–) | ~39,500  |
-| Indicators                       | ~570,000 |
-| CISA KEV entries                 | ~1,825   |
-| Sanctioned addresses (OFAC)      | 1,043    |
-| Database migrations              | 126      |
+|                                         |               |
+| --------------------------------------- | ------------- |
+| Threat actors                           | 4,733         |
+| Victim claims open to read, 2021 onward | 19,498        |
+| Indicators (the database's estimate)    | about 940,000 |
+| CISA KEV entries                        | 1,874         |
+| Sanctioned addresses (OFAC)             | 1,065         |
 
-Of those actors, roughly 380 carry a trend assessment. The rest are names seen too few times to
-say anything about — which the interface states rather than counting them as tracked groups.
+Vigil also holds claims whose source does not allow them to be served again. They are left out of the public count.
+
+Of those actors, 443 carry a trend assessment. The rest are names seen too few times to
+say anything about, and the interface says so.
 
 **Features:** dashboard and activity timeline; threat actor profiles with ATT&CK techniques,
 tooling, leak-site addresses, sanctions designations and takedown history; ransomware incident
@@ -135,13 +137,13 @@ attack surface and vendor monitoring; CSV/JSON/STIX 2.1 export; REST API.
 
 ```
 Public feeds ──► Cloudflare Worker (cron) ──► Supabase Postgres ──► React SPA on Vercel
-                       43 jobs                    RLS enforced          anon read-only
-                  hourly / 6h / daily / weekly   205 migrations
+                       42 jobs                    RLS enforced          anon read-only
+                  hourly / 6h / daily / weekly
 ```
 
 - **Ingestion** runs on a **Cloudflare Worker** woken twice an hour by one cron trigger; a job
   registry sets each feed's cadence — hourly for ransomware leak sites and fresh IOCs, six-hourly for IOC and vulnerability feeds, daily for actor databases
-  and enrichment, weekly for MITRE reference data. The free plan allows 10 ms CPU per trigger, so
+  and enrichment, weekly for MITRE reference data. CPU time per trigger is limited, so
   feeds stream and filter rather than parsing whole documents. (The OFAC SDN feed reads a 29 MB XML
   export and keeps the 99 entries carrying a digital currency address.)
 - **Hourly data-quality checks** and `apply_actor_status` run as Postgres functions after
@@ -156,13 +158,13 @@ Public feeds ──► Cloudflare Worker (cron) ──► Supabase Postgres ─�
 ## Repository layout
 
 ```
-src/            React app — 159 components, 46 routes, lazy-loaded
+src/            React app, with lazy-loaded pages
   lib/supabase/   query modules, one per entity
   pages/          route pages
 api/            Vercel functions — REST API v1, SCIM, email
 workers/        Cloudflare Worker — 42 scheduled jobs (feeds and housekeeping)
 supabase/
-  migrations/   126 migrations; the reasoning is in the headers
+  migrations/   more than 200 migrations; the reasoning is in the headers
 scripts/        Node ingestion, enrichment, correlation and digest jobs
 docs/           architecture, database, API, auth, data ingestion
 e2e/            Playwright specs, run through demo mode
@@ -182,7 +184,7 @@ Apply `supabase/migrations/` in order. `npm run ingest` populates from the publi
 sources have their own scripts (`npm run ingest:kev`, `ingest:ransomlook`, …).
 
 ```bash
-npm test          # 928 unit tests
+npm test          # unit tests
 npm run test:e2e  # Playwright, via demo mode — no credentials needed
 npm run build
 ```

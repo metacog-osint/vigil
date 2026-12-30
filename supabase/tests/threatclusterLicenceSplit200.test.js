@@ -3,9 +3,9 @@
  * ThreatCluster's two licences (migration 200, ideas#235).
  *
  * On 22 Nov 2026 the upstream data went from GPL-3.0 (TLP:CLEAR in its README)
- * to ThreatCluster's own terms, which allow free and non-commercial use but not
- * resale. A country filled from the old data may be sold; one filled from the
- * new file may not. incidents_commercial (160) decides by victim_country_source,
+ * to ThreatCluster's own terms, which allow free and non-commercial use
+ * only. A country filled from the old data is cleared for commercial use; one
+ * filled from the new file is not. incidents_commercial (160) decides by victim_country_source,
  * so each licence needs its own label.
  */
 import { readFileSync } from 'node:fs'
@@ -77,7 +77,7 @@ afterAll(async () => {
 })
 
 describe('source_licences after 200', () => {
-  it('has a row per label, and only the post-change terms are not sellable', async () => {
+  it('has a row per label, and only the post-change terms are not cleared for commercial use', async () => {
     const { rows } = await db.query(
       `select source_id, commercial_use from source_licences where source_id like 'threatcluster%' order by 1`
     )

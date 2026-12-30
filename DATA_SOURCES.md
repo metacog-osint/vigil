@@ -14,16 +14,16 @@ NCSC-UK, ETDA.
 
 **Licences now live in the database, not only here.** `source_licences`
 (migration 136) holds the same facts with a `commercial_use` flag, and
-`actor_origins_commercial` is the view a paid tier reads instead of
+`actor_origins_commercial` is the view the public feeds read instead of
 `threat_actors`. Cutting a NonCommercial source is one `UPDATE`, not an audit.
-Verified on 21 September: 669 actor origins held, **483 sellable, 186
-withheld** — the 186 being exactly what ETDA added.
+Verified on 21 September: 669 actor origins held, **483 cleared for
+commercial use, 186 withheld** — the 186 being exactly what ETDA added.
 **Checked directly on 26 October 2026:** Ransomware.live, RansomLook,
 Ransomwatch, MITRE ATT&CK, MISP Galaxy, Malpedia. Migration 160 extends the
 switch from origins to claims, countries and group profiles:
 `incidents_commercial`, `threat_actors_commercial` and the three
-`actor_*_commercial` views show only what a sellable source supplied, and
-delete nothing.
+`actor_*_commercial` views show only what a source cleared for
+commercial use supplied, and delete nothing.
 
 **Carried from the project's own records and not re-checked:** DB-IP. Confirm
 it against the source before relying on it.
@@ -31,16 +31,16 @@ it against the source before relying on it.
 | Source                                  | Terms                                                                                | What that means here                                                                                                                                                                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ransomware.live**                     | **Non-commercial use only** (T&C §4–§6, updated 19 Dec 2026)                         | Commercial use needs the owner's prior written approval, and raw data may not be re-served by API or file. Measured 26 Oct: sole source of 15,204 incidents, 11,317 victim countries and every group profile row. All of it is excluded from the `*_commercial` views. |
-| RansomLook                              | **CC BY 4.0** (data and API responses, per its README)                               | Sellable with credit. Supplies every leak-site claim since 29 May 2026.                                                                                                                                                                                              |
-| Ransomwatch                             | **Unlicense**                                                                        | Sellable. Archived 3 March 2026; its rows stay.                                                                                                                                                                                                                      |
+| RansomLook                              | **CC BY 4.0** (data and API responses, per its README)                               | Cleared for commercial use, with credit. Supplies every leak-site claim since 29 May 2026.                                                                                                                                                                                              |
+| Ransomwatch                             | **Unlicense**                                                                        | Cleared for commercial use. Archived 3 March 2026; its rows stay.                                                                                                                                                                                                                      |
 | MITRE ATT&CK                            | **ATT&CK Terms of Use**, royalty-free including commercial use                       | MITRE's copyright notice and the licence must travel with any copy of ATT&CK content.                                                                                                                                                                                |
-| MISP Galaxy                             | **CC0 1.0 or 2-clause BSD** (dual)                                                   | Sellable. Supplies most actor origins. Data spells it both `misp-galaxy` and `misp_galaxy`; since 160 both match.                                                                                                                                                    |
-| **Malpedia**                            | **CC BY-NC-SA 3.0 — NonCommercial**                                                  | **Treated as ETDA is** (owner's decision, 26 Oct 2026): free product only. Supplies 1,101 actor names and nothing else.                                                                                                                                               |
-| ThreatCluster Ransomware-Intel          | **GPL-3.0 to 21 Nov 2026; ThreatCluster terms from 22 Nov 2026** | Free in your own environment and in non-commercial community defence work, with attribution; commercial redistribution needs ThreatCluster's licence. Treated as ETDA is from 22 Nov (free product only). Countries filled before then stay sellable (`threatcluster`); the 21 Nov GPL-3.0 backfill is `threatcluster-gpl-20261121` (sellable); fills from the free file are `threatcluster-terms-20261122` (not sellable). Migration 200. |
+| MISP Galaxy                             | **CC0 1.0 or 2-clause BSD** (dual)                                                   | Cleared for commercial use. Supplies most actor origins. Data spells it both `misp-galaxy` and `misp_galaxy`; since 160 both match.                                                                                                                                                    |
+| **Malpedia**                            | **CC BY-NC-SA 3.0 — NonCommercial**                                                  | **Treated as ETDA is**: left out of the `*_commercial` views. Supplies 1,101 actor names and nothing else.                                                                                                                                               |
+| ThreatCluster Ransomware-Intel          | **GPL-3.0 to 21 Nov 2026; ThreatCluster terms from 22 Nov 2026** | Free in your own environment and in non-commercial community defence work, with attribution; commercial redistribution needs ThreatCluster's licence. Treated as ETDA is from 22 Nov (left out of the `*_commercial` views). Countries filled before then stay cleared for commercial use (`threatcluster`), and so does the 21 Nov GPL-3.0 backfill (`threatcluster-gpl-20261121`). Fills from the free file are not cleared (`threatcluster-terms-20261122`). Migration 200. |
 | SEC EDGAR                               | **US public domain**                                                                 | A work of the US government. No restriction.                                                                                                                                                                                                                         |
 | OFAC SDN                                | **US public domain**                                                                 | A work of the US government. No restriction.                                                                                                                                                                                                                         |
-| **ETDA / ThaiCERT Threat Group Cards**  | **CC BY-NC-SA 4.0 — NonCommercial**                                                  | **Free to use now; must be removed from anything sold.** Supplies 186 actor origin countries, all carrying `origin_source = 'etda'`, and `actor_origins_commercial` already excludes them. The licence is re-read from the API response on every run.                |
-| State AG breach registries (CA, WA, OR) | **US state government public record**                                                | Filed under Civil Code 1798.29/1798.82 and published as a public record. Sellable.                                                                                                                                                                                   |
+| **ETDA / ThaiCERT Threat Group Cards**  | **CC BY-NC-SA 4.0 — NonCommercial**                                                  | **Free for non-commercial use.** Supplies 186 actor origin countries, all carrying `origin_source = 'etda'`, and `actor_origins_commercial` already excludes them. The licence is re-read from the API response on every run.                |
+| State AG breach registries (CA, WA, OR) | **US state government public record**                                                | Filed under Civil Code 1798.29/1798.82 and published as a public record. Cleared for commercial use.                                                                                                                                                                                   |
 | CISA advisories                         | **US public domain**                                                                 | A work of the US government. No restriction.                                                                                                                                                                                                                         |
 | NCSC-UK                                 | **Open Government Licence v3.0**                                                     | Free to use and redistribute, **including commercially**, provided the source is acknowledged. Vigil stores the advisory URL and the publishing government on every row, which satisfies it.                                                                         |
 | CISA Vulnrichment                       | **CC0 1.0 Universal** (repo LICENSE, checked 18 Nov 2026)                            | Public domain dedication: free public redistribution and commercial use allowed. Credited to CISA anyway. Registered in `source_licences` as `cisa-vulnrichment` (176).                                                                                               |
@@ -125,7 +125,7 @@ contradicting itself rather than reporting a disagreement.
 
 **CERT-FR's alerts (188, 19 Nov 2026)** are kept as CERT-FR's notices, in `certfr_alerts`, one row per alert as CERT-FR published it: its title, summary and risks in French, its CVEs, the vendors it names, first publication, latest revision, the date CERT-FR closed it and the alert's JSON. 401 alerts from 2000 to 2026; 269 name a CVE, 502 CVEs in all, 218 of them in KEV, and Vigil holds no row at all for 284. An alert is CERT-FR's call to act, about exploitation, an incident or a campaign, so no exploitation label is derived from it. The API moved to `cert.cyber.gouv.fr` in 2026 (`www.cert.ssi.gouv.fr` redirects). Shown on the vulnerability panel since 191 as CERT-FR's notice to act, in its French title, never as an exploitation claim; `raw` stays closed. Credit: "CERT-FR, alerte <reference> (Licence Ouverte 2.0), last updated <date>".
 
-**Known exploited: sources checked, 19 Nov 2026.** The test is free public redistribution. Raw findings are kept outside the repo, in `~/vigil-data\licence-check`.
+**Known exploited: sources checked, 19 Nov 2026.** The test is free public redistribution.
 - No: MSRC's "Exploited" flag and Exploitability Index (Microsoft's site Terms of Use: personal, non-commercial, no redistribution; CSAF is TLP:WHITE, which is not a licence). Project Zero's 0day "In the Wild" sheet (no licence; the Apache-2.0 repo does not hold the table). Both were asked for permission on 18 Nov 2026. Also no: Apple, Cisco, Fortinet, Ivanti, Oracle, CERT/CC, Singapore CSA, INCIBE, ACN. No licence stated: Chrome Releases, Samsung, Adobe, BSI WID, NCSC-NL, JPCERT. Non-commercial only: Canada CCCS. Unclear: ENISA EUVD (16 EU-KEV-only of 1,803).
 - Yes: Android Security Bulletins (CC BY 4.0), Mozilla `foundation-security-advisories` (MPL-2.0), CERT-FR (Licence ouverte 2.0; its alerts are "act now" notices, not all exploitation), UK NCSC (OGL v3, no structured feed), Red Hat (CC BY 4.0, but its exploit_status only points at KEV). PoC layer, kept apart: nomi-sec PoC-in-GitHub (CC0; repositories named for a CVE, fakes included), Nuclei templates (MIT), Metasploit (BSD-3-Clause), Exploit-DB (GPL-2.0+).
 - Measured against KEV 2026.11.18: MSRC's 23 exploited CVEs from Nov 2025 to Nov 2026 are all in KEV; Project Zero has 4 of 413 not in KEV; CERT-FR's 2024-2026 alerts name 74 CVEs, 17 not in KEV.
@@ -344,8 +344,8 @@ from real false positives:
 
 **Licence: all eight are the vendors' copyright.** Vigil stores the title, URL
 and a short RSS summary — never the article body — and all eight are registered
-in `source_licences` as **not sellable**, because nobody has read their terms
-against this use.
+in `source_licences` as **not cleared for commercial use**, because nobody has
+read their terms against this use.
 
 ### Financial Crime Advisories
 
@@ -461,7 +461,7 @@ ten items is not a feed that says who did it.
 **Licence: CC-BY-4.0. Commercial use permitted with attribution** - cite
 `https://doi.org/10.5281/zenodo.6512122`. Registered in `source_licences` as
 `ransomwhere-archive`. This is the only ransom-payment source Vigil can reach
-that may be sold: ransomware.live is personal-use only and the live
+that is cleared for commercial use: ransomware.live is personal-use only and the live
 `api.ransomwhe.re/export` carried no stated licence at all.
 
 **The live API is dead, which is why this route exists.** It has returned

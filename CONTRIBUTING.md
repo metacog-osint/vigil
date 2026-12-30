@@ -17,7 +17,7 @@ Thank you for your interest in contributing to Vigil! This document provides gui
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/vigil.git
+git clone https://github.com/metacog-osint/vigil.git
 cd vigil
 
 # Install dependencies

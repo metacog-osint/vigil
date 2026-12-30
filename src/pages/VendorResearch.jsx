@@ -19,7 +19,7 @@
  *
  *   The research is the vendor's. Vigil holds the title, link, date and the
  *   vendor's own summary, links to the article, and registers all eight
- *   sources as not sellable.
+ *   sources as not cleared for commercial use.
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -498,8 +498,8 @@ export default function VendorResearch() {
         <h1 className="text-2xl font-semibold text-white">Vendor research</h1>
         <p className="text-gray-400 mt-2 max-w-3xl">
           Threat research published by {Object.keys(VENDOR_SOURCES).length} security vendors. The
-          research is each vendor&apos;s and is registered as not sellable: Vigil holds the title,
-          link, date and the vendor&apos;s own summary, and links to the article.
+          research is each vendor&apos;s and is registered as not cleared for commercial use. Vigil
+          holds the title, link, date and the vendor&apos;s own summary, and links to the article.
         </p>
       </div>
 

@@ -139,7 +139,7 @@ The live response on 31 Oct 2026, run locally against the production database:
 - A day is summarised only when a successful RansomLook run followed it with no gap over 12 hours between runs;
   otherwise the day before is tried, back three days, then 503.
 - `claims` is the database's exact count. `groups`, `unattributed` and `top` are null when the day's rows did not
-  all come back. `top` is null when a leading group has no name a sellable source supplied; the runner-up is
+  all come back. `top` is null when a leading group has no name that a source cleared for commercial use supplied; the runner-up is
   never named in its place.
 - A zero day is a 503, not `"claims": 0`: Vigil's fetch working does not prove RansomLook's crawler was.
 - Claims and names come only from the `*_commercial` views, read with the anonymous key. Showing `brief` means
