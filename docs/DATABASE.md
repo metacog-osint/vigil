@@ -14,18 +14,18 @@
 
 ## Tables Overview
 
-| Table                 | Description                               | Primary Key    | Rows (Est.) |
-| --------------------- | ----------------------------------------- | -------------- | ----------- |
-| `threat_actors`       | Ransomware groups, APTs, cybercrime gangs | UUID           | ~1,000+     |
-| `incidents`           | Ransomware attacks, breaches, claims      | UUID           | ~16,000     |
-| `iocs`                | Indicators of Compromise                  | UUID           | ~700        |
-| `vulnerabilities`     | CVEs with CISA KEV and NVD data           | CVE ID (text)  | ~2,000      |
-| `malware`             | Malware samples                           | UUID           | 0           |
-| `sync_log`            | Data ingestion logs                       | UUID           | ~100        |
-| `sector_keywords`     | Keyword → sector mapping                  | keyword (text) | ~50         |
-| `actor_aliases`       | Alias → actor mapping                     | alias (text)   | ~20         |
-| `weekly_summaries`    | Weekly aggregated statistics              | UUID           | ~52/year    |
-| `actor_trend_history` | Daily actor trend snapshots               | UUID           | ~500/day    |
+| Table | Description | Primary Key | Rows (Est.) |
+|-------|-------------|-------------|-------------|
+| `threat_actors` | Ransomware groups, APTs, cybercrime gangs | UUID | ~1,000+ |
+| `incidents` | Ransomware attacks, breaches, claims | UUID | ~16,000 |
+| `iocs` | Indicators of Compromise | UUID | ~700 |
+| `vulnerabilities` | CVEs with CISA KEV and NVD data | CVE ID (text) | ~2,000 |
+| `malware` | Malware samples | UUID | 0 |
+| `sync_log` | Data ingestion logs | UUID | ~100 |
+| `sector_keywords` | Keyword → sector mapping | keyword (text) | ~50 |
+| `actor_aliases` | Alias → actor mapping | alias (text) | ~20 |
+| `weekly_summaries` | Weekly aggregated statistics | UUID | ~52/year |
+| `actor_trend_history` | Daily actor trend snapshots | UUID | ~500/day |
 
 ---
 
@@ -68,14 +68,12 @@ CREATE TABLE threat_actors (
 ```
 
 ### Indexes
-
 - `idx_actors_name` - B-tree on `name`
 - `idx_actors_last_seen` - B-tree on `last_seen DESC`
 - `idx_actors_sectors` - GIN on `target_sectors`
 - `idx_actors_search` - GIN full-text on `name` + `aliases`
 
 ### Key Queries
-
 ```sql
 -- Get escalating actors
 SELECT * FROM threat_actors WHERE trend_status = 'ESCALATING' ORDER BY incident_velocity DESC;
@@ -119,14 +117,12 @@ CREATE TABLE incidents (
 ```
 
 ### Indexes
-
 - `idx_incidents_actor` - B-tree on `actor_id`
 - `idx_incidents_sector` - B-tree on `victim_sector`
 - `idx_incidents_discovered` - B-tree on `discovered_date DESC`
 - `idx_incidents_country` - B-tree on `victim_country`
 
 ### Key Queries
-
 ```sql
 -- Recent incidents (last 30 days)
 SELECT i.*, ta.name as actor_name
@@ -170,14 +166,12 @@ CREATE TABLE iocs (
 ```
 
 ### Indexes
-
 - `idx_iocs_type_value` - B-tree on `(type, value)`
 - `idx_iocs_actor` - B-tree on `actor_id`
 - `idx_iocs_last_seen` - B-tree on `last_seen DESC`
 - `idx_iocs_malware` - B-tree on `malware_family`
 
 ### Key Queries
-
 ```sql
 -- Search for IOC
 SELECT * FROM iocs WHERE value ILIKE '%8.8.8.8%';
@@ -224,13 +218,11 @@ CREATE TABLE vulnerabilities (
 ```
 
 ### Indexes
-
 - `idx_vulns_cvss` - B-tree on `cvss_score DESC`
 - `idx_vulns_kev` - B-tree on `kev_date DESC` (WHERE kev_date IS NOT NULL)
 - `idx_vulns_epss` - B-tree on `epss_score DESC`
 
 ### Key Queries
-
 ```sql
 -- CISA KEV vulnerabilities
 SELECT * FROM vulnerabilities
@@ -301,12 +293,10 @@ CREATE TABLE techniques (
 ```
 
 ### Indexes
-
 - `idx_techniques_tactics` - GIN on `tactics`
 - `idx_techniques_platforms` - GIN on `platforms`
 
 ### Key Queries
-
 ```sql
 -- Get techniques by tactic
 SELECT * FROM techniques WHERE tactics @> ARRAY['Initial Access'];
@@ -340,7 +330,6 @@ CREATE TABLE actor_techniques (
 ```
 
 ### Key Queries
-
 ```sql
 -- Get techniques for an actor
 SELECT t.* FROM techniques t
@@ -388,13 +377,12 @@ CREATE TABLE sector_keywords (
 ```
 
 Sample data:
-
-| keyword    | sector     |
-| ---------- | ---------- |
-| hospital   | healthcare |
-| medical    | healthcare |
-| bank       | finance    |
-| university | education  |
+| keyword | sector |
+|---------|--------|
+| hospital | healthcare |
+| medical | healthcare |
+| bank | finance |
+| university | education |
 
 ---
 
@@ -410,12 +398,11 @@ CREATE TABLE actor_aliases (
 ```
 
 Sample data:
-
-| alias       | canonical_name |
-| ----------- | -------------- |
-| ALPHV       | BlackCat       |
-| Noberus     | BlackCat       |
-| LockBit 3.0 | LockBit        |
+| alias | canonical_name |
+|-------|----------------|
+| ALPHV | BlackCat |
+| Noberus | BlackCat |
+| LockBit 3.0 | LockBit |
 
 ---
 
@@ -456,11 +443,9 @@ CREATE TABLE weekly_summaries (
 ```
 
 ### Indexes
-
 - `idx_weekly_summaries_week` - B-tree on `week_start DESC`
 
 ### Key Queries
-
 ```sql
 -- Get recent weekly summaries
 SELECT * FROM weekly_summaries ORDER BY week_start DESC LIMIT 8;
@@ -497,13 +482,11 @@ CREATE TABLE actor_trend_history (
 ```
 
 ### Indexes
-
 - `idx_actor_trend_history_actor` - B-tree on `actor_id`
 - `idx_actor_trend_history_date` - B-tree on `recorded_date DESC`
 - `idx_actor_trend_history_actor_date` - Composite on `(actor_id, recorded_date DESC)`
 
 ### Key Queries
-
 ```sql
 -- Get trajectory for specific actors (last 90 days)
 SELECT * FROM actor_trajectories WHERE actor_id IN ('<uuid1>', '<uuid2>');
@@ -517,7 +500,6 @@ SELECT snapshot_actor_trends();
 ## Views
 
 ### `recent_weekly_trends`
-
 Returns last 12 weeks of summaries with previous week comparisons.
 
 ```sql
@@ -525,7 +507,6 @@ SELECT * FROM recent_weekly_trends;
 ```
 
 ### `actor_trajectories`
-
 Returns actor trend history for last 90 days with actor names.
 
 ```sql
@@ -537,7 +518,6 @@ SELECT * FROM actor_trajectories WHERE actor_name = 'LockBit';
 ## Stored Functions
 
 ### `apply_actor_trends()`
-
 Updates trend status for all actors based on recent incident counts.
 
 ```sql
@@ -545,7 +525,6 @@ SELECT apply_actor_trends();
 ```
 
 ### `incidents_by_sector(cutoff_date)`
-
 Returns incident counts grouped by sector.
 
 ```sql
@@ -553,7 +532,6 @@ SELECT * FROM incidents_by_sector(NOW() - INTERVAL '30 days');
 ```
 
 ### `actor_activity_stats(days_back)`
-
 Returns actor activity statistics.
 
 ```sql
@@ -561,7 +539,6 @@ SELECT * FROM actor_activity_stats(30);
 ```
 
 ### `resolve_actor_alias(alias_name)`
-
 Resolves an alias to the canonical actor ID.
 
 ```sql
@@ -569,7 +546,6 @@ SELECT resolve_actor_alias('ALPHV');  -- Returns BlackCat's UUID
 ```
 
 ### `get_week_boundaries(target_date)`
-
 Returns week start and end dates for a given date.
 
 ```sql
@@ -577,7 +553,6 @@ SELECT * FROM get_week_boundaries(CURRENT_DATE);
 ```
 
 ### `calculate_weekly_summary(target_week_start)`
-
 Calculates summary statistics for a given week.
 
 ```sql
@@ -585,7 +560,6 @@ SELECT calculate_weekly_summary('2026-01-06');
 ```
 
 ### `snapshot_actor_trends()`
-
 Creates daily snapshot of actor metrics (called by automation).
 
 ```sql
@@ -596,46 +570,44 @@ SELECT snapshot_actor_trends();  -- Returns count of actors snapshotted
 
 ## Data Sources
 
-| Source          | Table(s)                  | Frequency     | Notes                              |
-| --------------- | ------------------------- | ------------- | ---------------------------------- |
-| RansomLook      | threat_actors, incidents  | Every 6 hours | ~600 ransomware groups             |
-| Ransomware.live | incidents                 | Every 6 hours | 16,000+ attacks                    |
-| MITRE ATT&CK    | threat_actors, techniques | Every 6 hours | 172 APT groups, 691 techniques     |
-| Malpedia        | threat_actors             | Every 6 hours | 864 actors, 3,638 malware families |
-| MISP Galaxy     | threat_actors             | Every 6 hours | 2,940 community actors             |
-| CISA KEV        | vulnerabilities           | Every 6 hours | 1,100+ exploited CVEs              |
-| CISA Alerts     | alerts                    | Every 6 hours | Security advisories                |
-| NVD             | vulnerabilities           | Every 6 hours | Recent CVEs                        |
-| ThreatFox       | iocs                      | Every 6 hours | Malware indicators                 |
-| URLhaus         | iocs                      | Every 6 hours | Malicious URLs                     |
-| Feodo Tracker   | iocs                      | Every 6 hours | Botnet C2 IPs                      |
-| Curated Actors  | threat_actors             | Manual        | Hacktivism, IABs, data extortion   |
-| Actor Snapshots | actor_trend_history       | Daily         | Automated via GitHub Actions       |
-| Weekly Summary  | weekly_summaries          | Weekly        | Automated every Monday             |
+| Source | Table(s) | Frequency | Notes |
+|--------|----------|-----------|-------|
+| RansomLook | threat_actors, incidents | Every 6 hours | ~600 ransomware groups |
+| Ransomware.live | incidents | Every 6 hours | 16,000+ attacks |
+| MITRE ATT&CK | threat_actors, techniques | Every 6 hours | 172 APT groups, 691 techniques |
+| Malpedia | threat_actors | Every 6 hours | 864 actors, 3,638 malware families |
+| MISP Galaxy | threat_actors | Every 6 hours | 2,940 community actors |
+| CISA KEV | vulnerabilities | Every 6 hours | 1,100+ exploited CVEs |
+| CISA Alerts | alerts | Every 6 hours | Security advisories |
+| NVD | vulnerabilities | Every 6 hours | Recent CVEs |
+| ThreatFox | iocs | Every 6 hours | Malware indicators |
+| URLhaus | iocs | Every 6 hours | Malicious URLs |
+| Feodo Tracker | iocs | Every 6 hours | Botnet C2 IPs |
+| Curated Actors | threat_actors | Manual | Hacktivism, IABs, data extortion |
+| Actor Snapshots | actor_trend_history | Daily | Automated via GitHub Actions |
+| Weekly Summary | weekly_summaries | Weekly | Automated every Monday |
 
 ### Actor Type Distribution
 
-| Type                  | Count | Sources                             |
-| --------------------- | ----- | ----------------------------------- |
-| Ransomware            | 578   | RansomLook, MISP Galaxy, Malpedia   |
-| APT                   | 362   | MITRE ATT&CK, Malpedia, MISP Galaxy |
-| Cybercrime            | 25    | Curated, Malpedia                   |
-| Hacktivism            | 23    | Curated, MISP Galaxy                |
-| Initial Access Broker | 9     | Curated                             |
-| Data Extortion        | 3     | Curated                             |
+| Type | Count | Sources |
+|------|-------|---------|
+| Ransomware | 578 | RansomLook, MISP Galaxy, Malpedia |
+| APT | 362 | MITRE ATT&CK, Malpedia, MISP Galaxy |
+| Cybercrime | 25 | Curated, Malpedia |
+| Hacktivism | 23 | Curated, MISP Galaxy |
+| Initial Access Broker | 9 | Curated |
+| Data Extortion | 3 | Curated |
 
 ---
 
 ## Maintenance
 
 ### Recalculate trends
-
 ```sql
 SELECT apply_actor_trends();
 ```
 
 ### Check sync status
-
 ```sql
 SELECT source, status, completed_at, records_added
 FROM sync_log
@@ -644,7 +616,6 @@ LIMIT 10;
 ```
 
 ### Database size
-
 ```sql
 SELECT
   relname as table,
@@ -666,4 +637,4 @@ For point-in-time recovery, contact Supabase support (Pro plan required).
 
 ---
 
-_Last updated: January 2026_
+*Last updated: January 2026*
