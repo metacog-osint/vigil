@@ -1,6 +1,6 @@
 -- 219. Drop the empty team, tenant, provisioning, integration and webhook tables
 --
--- STATUS: NOT YET APPLIED.
+-- STATUS: APPLIED 31 Dec 2026 (UTC).
 --
 -- The app no longer has the features these tables served, and no job or Edge
 -- Function reads or writes them. Sixteen tables and six functions go. No row
