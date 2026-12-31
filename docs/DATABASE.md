@@ -31,6 +31,11 @@
 
 ## Table: `threat_actors`
 
+**Reading it without an account.** Read `threat_actors_open` (217). It has every group, and leaves out the
+technique list, the metadata and the text of a group whose source may not be served again. On the table itself a
+reader without an account may read only the columns that 218 grants, so `select *` is refused. A column added later
+needs its own grant in the same migration.
+
 Stores information about threat actors (ransomware groups, APTs, etc.)
 
 ```sql

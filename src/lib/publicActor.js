@@ -5,7 +5,8 @@
  * serving it again, so what comes from it is left out. The database fills
  * `ttps` from its technique lists for any group it covers (migration 087), so
  * the list goes for every group; a group it alone describes keeps its name,
- * type, dates and counts.
+ * type, dates and counts. The view a signed-out page reads (217) already leaves
+ * this out; the demo and a page still open from before it do not use the view.
  */
 export function publicActor(actor) {
   if (!actor) return actor

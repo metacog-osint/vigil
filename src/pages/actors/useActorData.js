@@ -102,6 +102,7 @@ export function useActorData(filters) {
           originCountry: originCountryFilter,
           limit: PAGE_SIZE,
           offset,
+          open: !signedIn,
         })
 
         if (error) throw error
@@ -371,7 +372,7 @@ export function useRelatedActors(selectedActor) {
         allActors = demoData.actors
       } else {
         try {
-          const { data } = await threatActors.getAll({ limit: 100 })
+          const { data } = await threatActors.getAll({ limit: 100, open: !signedIn })
           allActors = signedIn ? data : data?.map(publicActor)
         } catch (error) {
           console.error('Error loading related actors:', error)
