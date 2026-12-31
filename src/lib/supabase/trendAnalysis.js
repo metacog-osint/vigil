@@ -136,7 +136,7 @@ export const trendAnalysis = {
 
       supabase
         .from('threat_actors')
-        .select('*', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: true })
         // created_at is a timestamp, but the same cutoff date: midnight on
         // the day the window opens, so this agrees with the counts above.
         .gte('created_at', cutoff),

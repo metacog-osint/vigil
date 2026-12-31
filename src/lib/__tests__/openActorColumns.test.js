@@ -66,17 +66,18 @@ describe('groups without an account', () => {
       'src/lib/supabase/publicHome.js',
       'src/lib/supabase/landing.js',
       'src/lib/supabase/dashboard.js',
+      'src/lib/supabase/trendAnalysis.js',
+      'src/lib/supabase/snapshots.js',
+      'src/components/charts/ActorTrajectoryChart.jsx',
     ])
-      for (const m of read(file).matchAll(
-        /from\('threat_actors'\)\s*\.select\(\s*'([^']*)'([\s\S]*?)(?=\n {2,8}\)|,\n {8}supabase|if \()/g
-      ))
+      for (const m of read(file).matchAll(/from\('threat_actors'\)\s*\.select\(\s*'([^']*)'/g))
         reads.push(m[1])
     for (const file of readdirSync(join(root, 'api/_lib')).filter((f) => f.endsWith('Feed.js')))
       for (const m of read(`api/_lib/${file}`).matchAll(/threat_actors\?select=([a-z0-9_,]+)/g))
         reads.push(m[1])
     for (const m of read('api/feed.js').matchAll(/threat_actors\?select=([a-z0-9_,]+)/g))
       reads.push(m[1])
-    expect(reads.length).toBeGreaterThanOrEqual(6)
+    expect(reads.length).toBeGreaterThanOrEqual(12)
     for (const list of reads)
       for (const column of list.split(',').map((c) => c.trim())) expect(granted).toContain(column)
   })

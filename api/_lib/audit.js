@@ -38,12 +38,6 @@ export const AuditActions = {
   MFA_ENABLED: 'auth.mfa_enabled',
   MFA_DISABLED: 'auth.mfa_disabled',
 
-  // Webhook operations
-  WEBHOOK_CREATED: 'webhook.created',
-  WEBHOOK_UPDATED: 'webhook.updated',
-  WEBHOOK_DELETED: 'webhook.deleted',
-  WEBHOOK_TESTED: 'webhook.tested',
-
   // Subscription operations
   SUBSCRIPTION_CREATED: 'subscription.created',
   SUBSCRIPTION_UPDATED: 'subscription.updated',
@@ -69,13 +63,11 @@ export const AuditActions = {
 export const ResourceTypes = {
   API_KEY: 'api_key',
   USER: 'user',
-  WEBHOOK: 'webhook',
   SUBSCRIPTION: 'subscription',
   WATCHLIST: 'watchlist',
   SAVED_SEARCH: 'saved_search',
   ALERT_RULE: 'alert_rule',
   REPORT: 'report',
-  INTEGRATION: 'integration',
   SETTINGS: 'settings',
   ORG_PROFILE: 'org_profile',
 }
