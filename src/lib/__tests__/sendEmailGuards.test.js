@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * /api/send-email mails only the caller's own confirmed address from server
- * templates, and an alert webhook may only name a public https host.
+ * templates.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
@@ -11,7 +11,6 @@ vi.hoisted(() => {
 vi.mock('../../../api/_lib/supabase-auth.js', () => ({ verifyRequest: vi.fn() }))
 
 import { verifyRequest } from '../../../api/_lib/supabase-auth.js'
-import { checkOutboundUrl } from '../../../api/_lib/outboundUrl.js'
 import sendEmail, { recipientFor, TEMPLATES } from '../../../api/send-email.js'
 
 const post = (url, body) =>
@@ -20,49 +19,6 @@ const post = (url, body) =>
     headers: { authorization: 'Bearer t', 'content-type': 'application/json' },
     body: JSON.stringify(body),
   })
-
-describe('checkOutboundUrl', () => {
-  it.each([
-    'https://hooks.slack.com/services/T/B/x',
-    'https://discord.com/api/webhooks/1/abc',
-    'https://example.com:8443/hook',
-    'https://8.8.8.8/hook',
-    'https://[2606:4700::1111]/hook',
-  ])('allows %s', (u) => {
-    expect(checkOutboundUrl(u).ok).toBe(true)
-  })
-
-  it.each([
-    'http://example.com/hook',
-    'ftp://example.com/',
-    'https://user:pw@example.com/',
-    'https://example.com:22/',
-    'https://localhost/',
-    'https://api.localhost/',
-    'https://printer.local/',
-    'https://metadata.google.internal/',
-    'https://intranet/',
-    'https://127.0.0.1/',
-    'https://2130706433/',
-    'https://0x7f.1/',
-    'https://10.1.2.3/',
-    'https://172.20.0.1/',
-    'https://192.168.1.1/',
-    'https://169.254.169.254/latest/meta-data/',
-    'https://100.64.0.1/',
-    'https://0.0.0.0/',
-    'https://[::1]/',
-    'https://[::ffff:127.0.0.1]/',
-    'https://[::ffff:a9fe:a9fe]/',
-    'https://[fd00::1]/',
-    'https://[fe80::1]/',
-    'not a url',
-    '',
-    42,
-  ])('refuses %s', (u) => {
-    expect(checkOutboundUrl(u).ok).toBe(false)
-  })
-})
 
 describe('/api/send-email', () => {
   beforeEach(() => {

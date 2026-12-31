@@ -1,7 +1,7 @@
 /**
  * Alert Configuration E2E Tests
  *
- * Tests for alert rules, webhooks, and notification settings.
+ * Tests for alert rules and notification settings.
  */
 
 import { test, expect } from '@playwright/test'
@@ -25,7 +25,9 @@ test.describe('Alert Configuration', () => {
     })
 
     test('should have create rule button', async ({ page }) => {
-      const createButton = page.locator('button:has-text("Create"), button:has-text("Add Rule"), button:has-text("New Rule")')
+      const createButton = page.locator(
+        'button:has-text("Create"), button:has-text("Add Rule"), button:has-text("New Rule")'
+      )
       // Button should exist (may be disabled for free tier)
       const buttonCount = await createButton.count()
       expect(buttonCount).toBeGreaterThanOrEqual(0)
@@ -43,29 +45,6 @@ test.describe('Alert Configuration', () => {
           const typeOption = page.locator(`text=${type}`, { exact: false })
           // May or may not be visible depending on UI
         }
-      }
-    })
-  })
-
-  test.describe('Webhook Configuration', () => {
-    test('should display webhook list', async ({ page }) => {
-      await openApp(page, '/settings')
-
-      // Find webhooks section
-      const webhooksSection = page.locator('[data-testid="webhooks"], .webhooks-section')
-      if ((await webhooksSection.count()) > 0) {
-        await expect(webhooksSection).toBeVisible()
-      }
-    })
-
-    test('should show webhook types (Slack, Discord, Teams)', async ({ page }) => {
-      await openApp(page, '/settings')
-
-      // Look for platform options
-      const platforms = ['Slack', 'Discord', 'Teams', 'Generic']
-      for (const platform of platforms) {
-        const platformText = page.locator(`text=${platform}`, { exact: false })
-        // Platforms may be visible in dropdown or buttons
       }
     })
   })
@@ -111,7 +90,9 @@ test.describe('Alert Configuration', () => {
       await openApp(page, '/settings')
 
       // Look for quiet hours
-      const quietHours = page.locator('text=Quiet Hours, text=Do Not Disturb, [data-testid="quiet-hours"]')
+      const quietHours = page.locator(
+        'text=Quiet Hours, text=Do Not Disturb, [data-testid="quiet-hours"]'
+      )
       if ((await quietHours.count()) > 0) {
         await expect(quietHours.first()).toBeVisible()
       }

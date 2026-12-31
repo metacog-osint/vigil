@@ -10,7 +10,6 @@ import {
   DataSourcesPanel,
   AlertRulesSection,
   ApiKeysSection,
-  IntegrationsSection,
   PersonalizationWizard,
 } from '../../components'
 import { OrganizationProfileSummary } from '../../components/OrganizationProfileSetup'
@@ -103,14 +102,6 @@ export default function SettingsContent() {
           <ApiKeysSection userId={user?.id} />
         </SettingSection>
 
-        {/* Integrations */}
-        <SettingSection
-          title="Integrations"
-          description="Connect Vigil to your SIEM, ticketing, and communication tools"
-        >
-          <IntegrationsSection userId={user?.id} />
-        </SettingSection>
-
         {/* Organization Profile */}
         <SettingSection
           title="Organization Profile"
@@ -141,7 +132,7 @@ export default function SettingsContent() {
         {/* Real-Time Alerts */}
         <SettingSection
           title="Real-Time Alerts"
-          description="Configure push notifications, email alerts, and webhook integrations"
+          description="Configure push notifications and email alerts"
         >
           <AlertSettingsSection />
         </SettingSection>

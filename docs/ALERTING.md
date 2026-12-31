@@ -7,12 +7,12 @@
 The alerting system delivers security events to users faster than news outlets by:
 - Ingesting critical feeds every 30 minutes (ransomware, KEV, IOCs)
 - Automatic alert queuing via database triggers
-- Multi-channel delivery (push, email, webhooks)
+- Multi-channel delivery (push, email, in the app)
 
 ## Key Files
 
 ```
-src/lib/alerts.js           # Push subscriptions, webhook CRUD, preferences
+src/lib/alerts.js           # Push subscriptions, preferences, notifications
 src/lib/email.js            # Resend API integration with HTML templates
 src/components/AlertSettingsSection.jsx  # Settings UI component
 scripts/process-alerts.mjs  # Alert queue processor
@@ -25,25 +25,16 @@ public/sw.js                # Push notification handlers
 | Table | Purpose |
 |-------|---------|
 | `push_subscriptions` | Browser push notification endpoints |
-| `alert_webhooks` | Slack/Discord/Teams webhook configs |
 | `alert_queue` | Pending alerts for processing |
 | `alert_deliveries` | Delivery tracking and history |
 
 ## Using the Alerts Library
 
 ```javascript
-import { subscribeToPush, createWebhook, getAlertPreferences } from '../lib/alerts'
+import { subscribeToPush, getAlertPreferences } from '../lib/alerts'
 
 // Subscribe to push notifications
 const subscription = await subscribeToPush(userId)
-
-// Create a Slack webhook
-await createWebhook(userId, {
-  name: 'SOC Slack',
-  type: 'slack',
-  url: 'https://hooks.slack.com/...',
-  eventTypes: ['ransomware', 'kev']
-})
 
 // Get user preferences
 const prefs = await getAlertPreferences(userId)

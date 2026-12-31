@@ -25,6 +25,9 @@ All notable changes to Vigil are documented in this file.
   integrations, webhooks, on-call escalation, benchmarks and system status. `/status`, `/webhooks`, `/chat`,
   `/benchmarks`, `/api/scim/users` and `/api/webhooks/test` no longer exist. Personal tools stay: watchlists, saved
   searches, alert rules, alert delivery settings and API keys. The database is unchanged.
+- The Integrations panel in Settings (Slack, Teams, Jira and SIEM connections), the alert webhooks under Real-Time
+  Alerts, and the Help topic that described them. None of them could deliver a message. Push and email alert settings
+  stay.
 
 ### Fixed
 

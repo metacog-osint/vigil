@@ -1,9 +1,8 @@
 /**
  * Real-Time Alerts System
- * Manages push subscriptions, webhooks, and alert preferences
+ * Manages push subscriptions, alert preferences and notifications
  */
 
-import { webhookService } from './webhookHosts'
 import { supabase } from './supabase'
 
 // VAPID public key for Web Push (generate with: npx web-push generate-vapid-keys)
@@ -139,123 +138,6 @@ export async function removePushSubscription(subscriptionId) {
     .eq('id', subscriptionId)
 
   if (error) throw error
-}
-
-// ============================================
-// Webhook Management
-// ============================================
-
-/**
- * Get user's webhooks
- */
-export async function getWebhooks(userId) {
-  const { data, error } = await supabase
-    .from('alert_webhooks')
-    .select(
-      'id, user_id, name, webhook_type, webhook_url, is_active, event_types, severity_min, settings, last_sent_at, send_count, error_count, last_error, created_at, updated_at, secret, hmac_header'
-    )
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-
-  if (error) throw error
-  return data || []
-}
-
-/**
- * Create a webhook
- */
-export async function createWebhook(userId, webhook) {
-  const { data, error } = await supabase
-    .from('alert_webhooks')
-    .insert({
-      user_id: userId,
-      name: webhook.name,
-      webhook_type: webhook.type,
-      webhook_url: webhook.url,
-      event_types: webhook.eventTypes || ['ransomware', 'kev', 'cisa_alert'],
-      severity_min: webhook.severityMin || 'medium',
-      is_active: true,
-    })
-    .select()
-    .single()
-
-  if (error) throw error
-  return data
-}
-
-/**
- * Update a webhook
- */
-export async function updateWebhook(webhookId, updates) {
-  const { data, error } = await supabase
-    .from('alert_webhooks')
-    .update({
-      ...updates,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', webhookId)
-    .select()
-    .single()
-
-  if (error) throw error
-  return data
-}
-
-/**
- * Delete a webhook
- */
-export async function deleteWebhook(webhookId) {
-  const { error } = await supabase.from('alert_webhooks').delete().eq('id', webhookId)
-
-  if (error) throw error
-}
-
-/**
- * Test a webhook
- */
-export async function testWebhook(webhookId) {
-  // This would call an edge function to send a test message
-  const { data, error } = await supabase.functions.invoke('test-webhook', {
-    body: { webhookId },
-  })
-
-  if (error) throw error
-  return data
-}
-
-/**
- * Regenerate webhook secret (for generic webhooks)
- */
-export async function regenerateWebhookSecret(webhookId) {
-  // Generate a new secret client-side
-  const newSecret = generateSecret(64)
-
-  const { data, error } = await supabase
-    .from('alert_webhooks')
-    .update({
-      secret: newSecret,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', webhookId)
-    .select('secret')
-    .single()
-
-  if (error) throw error
-  return data?.secret
-}
-
-/**
- * Generate a random secret string
- */
-function generateSecret(length = 64) {
-  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-  let result = ''
-  const randomValues = new Uint32Array(length)
-  crypto.getRandomValues(randomValues)
-  for (let i = 0; i < length; i++) {
-    result += chars[randomValues[i] % chars.length]
-  }
-  return result
 }
 
 // ============================================
@@ -505,67 +387,6 @@ function getDeviceName() {
   return 'Unknown Device'
 }
 
-/**
- * Format webhook type for display
- */
-export function formatWebhookType(type) {
-  const types = {
-    slack: 'Slack',
-    discord: 'Discord',
-    teams: 'Microsoft Teams',
-    generic: 'Custom Webhook',
-  }
-  return types[type] || type
-}
-
-/**
- * Get webhook icon
- */
-export function getWebhookIcon(type) {
-  const icons = {
-    slack: '#E01E5A',
-    discord: '#5865F2',
-    teams: '#6264A7',
-    generic: '#6B7280',
-  }
-  return icons[type] || '#6B7280'
-}
-
-/**
- * Validate webhook URL
- */
-export function validateWebhookUrl(type, url) {
-  try {
-    const parsed = new URL(url)
-
-    if (parsed.protocol !== 'https:') {
-      return { valid: false, error: 'URL must use HTTPS' }
-    }
-
-    switch (type) {
-      case 'slack':
-        if (webhookService(url) !== 'slack') {
-          return { valid: false, error: 'Must be a Slack webhook URL' }
-        }
-        break
-      case 'discord':
-        if (webhookService(url) !== 'discord') {
-          return { valid: false, error: 'Must be a Discord webhook URL' }
-        }
-        break
-      case 'teams':
-        if (webhookService(url) !== 'teams') {
-          return { valid: false, error: 'Must be a Microsoft Teams webhook URL' }
-        }
-        break
-    }
-
-    return { valid: true }
-  } catch {
-    return { valid: false, error: 'Invalid URL format' }
-  }
-}
-
 export default {
   // Push notifications
   isPushSupported,
@@ -575,13 +396,6 @@ export default {
   isPushSubscribed,
   getPushSubscriptions,
   removePushSubscription,
-  // Webhooks
-  getWebhooks,
-  createWebhook,
-  updateWebhook,
-  deleteWebhook,
-  testWebhook,
-  regenerateWebhookSecret,
   // Preferences
   getAlertPreferences,
   updateAlertPreferences,
@@ -594,8 +408,4 @@ export default {
   markAllNotificationsRead,
   getUnreadCount,
   subscribeToNotifications,
-  // Utilities
-  formatWebhookType,
-  getWebhookIcon,
-  validateWebhookUrl,
 }
