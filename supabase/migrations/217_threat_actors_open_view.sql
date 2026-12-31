@@ -1,6 +1,6 @@
 -- 217. threat_actors_open: a group as it is shown without an account
 --
--- STATUS: NOT YET APPLIED.
+-- STATUS: APPLIED 31 Dec 2026 (UTC).
 --
 -- The signed-out group pages read this view in place of the table. It has one
 -- row for each group. It leaves out the technique list, the metadata and the
