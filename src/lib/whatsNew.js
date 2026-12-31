@@ -5,6 +5,27 @@
  */
 import { supabase } from './supabase/client'
 
+// Every value of iocs.type. The index on iocs leads with type, so naming the types lets the count of new
+// indicators read only recent rows. Without them it walked the whole index and ran past the request time limit.
+// A new indicator type must be added here, or the badge leaves it out.
+export const INDICATOR_TYPES = [
+  'asn',
+  'cidr',
+  'crypto_wallet',
+  'domain',
+  'email',
+  'hash_md5',
+  'hash_sha1',
+  'hash_sha256',
+  'ip',
+  'md5',
+  'sha1',
+  'sha256',
+  'sslcertfingerprint',
+  'unknown',
+  'url',
+]
+
 /**
  * Get counts of new items since a given timestamp
  * @param {Date} since - Timestamp to count from
@@ -43,6 +64,7 @@ export async function getNewItemCounts(since) {
       supabase
         .from('iocs')
         .select('id', { count: 'estimated', head: true })
+        .in('type', INDICATOR_TYPES)
         .gte('created_at', sinceISO),
     ])
 
