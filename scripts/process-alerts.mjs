@@ -2,13 +2,11 @@
 
 /**
  * Alert Processing Script
- * Processes the alert queue and sends notifications via email, push, and webhooks
+ * Processes the alert queue and sends notifications by email, push and in the app
  */
 
 import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
-import crypto from 'crypto'
-import { checkOutboundUrl } from '../api/_lib/outboundUrl.js'
 
 // Environment variables
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
@@ -118,9 +116,6 @@ async function processAlert(alert) {
       await sendPushAlert(user.user_id, event_type, event_data)
     }
 
-    // Send webhook notifications
-    await sendWebhookAlerts(user.user_id, event_type, event_data)
-
     // Create in-app notification
     await createInAppNotification(user.user_id, event_type, event_data)
   }
@@ -229,90 +224,6 @@ async function sendPushAlert(userId, eventType, eventData) {
 
   } catch (err) {
     console.error(`  ✗ Push notification failed:`, err.message)
-  }
-}
-
-/**
- * Generate HMAC-SHA256 signature for webhook payload
- */
-function generateWebhookSignature(payload, secret) {
-  const hmac = crypto.createHmac('sha256', secret)
-  hmac.update(typeof payload === 'string' ? payload : JSON.stringify(payload))
-  return `sha256=${hmac.digest('hex')}`
-}
-
-async function sendWebhookAlerts(userId, eventType, eventData) {
-  try {
-    // Get user's active webhooks that match this event type
-    const { data: webhooks, error } = await supabase
-      .from('alert_webhooks')
-      .select('*')
-      .eq('user_id', userId)
-      .eq('is_active', true)
-      .contains('event_types', [eventType])
-
-    if (error || !webhooks?.length) {
-      return
-    }
-
-    for (const webhook of webhooks) {
-      try {
-        const payload = formatWebhookPayload(webhook.webhook_type, eventType, eventData)
-        const payloadString = JSON.stringify(payload)
-
-        // Build headers with HMAC signature for generic webhooks
-        const headers = {
-          'Content-Type': 'application/json'
-        }
-
-        // Add HMAC signature if webhook has a secret configured
-        if (webhook.secret && webhook.webhook_type === 'generic') {
-          const signature = generateWebhookSignature(payloadString, webhook.secret)
-          const signatureHeader = webhook.hmac_header || 'X-Signature-256'
-          headers[signatureHeader] = signature
-          // Also add timestamp for replay attack prevention
-          headers['X-Webhook-Timestamp'] = Date.now().toString()
-        }
-
-        const checked = checkOutboundUrl(webhook.webhook_url)
-        if (!checked.ok) throw new Error(checked.reason)
-
-        const response = await fetch(checked.url, {
-          method: 'POST',
-          redirect: 'manual',
-          headers,
-          body: payloadString
-        })
-
-        if (response.ok) {
-          console.log(`  ✓ Webhook sent to ${webhook.name}`)
-
-          // Update webhook stats
-          await supabase
-            .from('alert_webhooks')
-            .update({
-              last_sent_at: new Date().toISOString(),
-              send_count: webhook.send_count + 1
-            })
-            .eq('id', webhook.id)
-        } else {
-          throw new Error(`HTTP ${response.status}`)
-        }
-      } catch (err) {
-        console.error(`  ✗ Webhook ${webhook.name} failed:`, err.message)
-
-        // Update error count
-        await supabase
-          .from('alert_webhooks')
-          .update({
-            error_count: webhook.error_count + 1,
-            last_error: err.message
-          })
-          .eq('id', webhook.id)
-      }
-    }
-  } catch (err) {
-    console.error(`  ✗ Webhook processing failed:`, err.message)
   }
 }
 
@@ -448,98 +359,6 @@ function generateGenericEmail(eventType, data) {
     subject: `Vigil Alert: ${eventType}`,
     html: `<p>New ${eventType} event detected. Check Vigil for details.</p>`,
     text: `New ${eventType} event detected. Check Vigil for details.`
-  }
-}
-
-function formatWebhookPayload(webhookType, eventType, eventData) {
-  switch (webhookType) {
-    case 'slack':
-      return formatSlackPayload(eventType, eventData)
-    case 'discord':
-      return formatDiscordPayload(eventType, eventData)
-    case 'teams':
-      return formatTeamsPayload(eventType, eventData)
-    default:
-      return { event_type: eventType, data: eventData, timestamp: new Date().toISOString() }
-  }
-}
-
-function formatSlackPayload(eventType, data) {
-  const color = {
-    ransomware: '#dc2626',
-    kev: '#f97316',
-    cisa_alert: '#3b82f6'
-  }[eventType] || '#6b7280'
-
-  return {
-    attachments: [{
-      color,
-      blocks: [
-        {
-          type: 'header',
-          text: {
-            type: 'plain_text',
-            text: getNotificationTitle(eventType, data)
-          }
-        },
-        {
-          type: 'section',
-          text: {
-            type: 'mrkdwn',
-            text: getNotificationBody(eventType, data)
-          }
-        },
-        {
-          type: 'actions',
-          elements: [{
-            type: 'button',
-            text: { type: 'plain_text', text: 'View in Vigil' },
-            url: getNotificationUrl(eventType, data)
-          }]
-        }
-      ]
-    }]
-  }
-}
-
-function formatDiscordPayload(eventType, data) {
-  const color = {
-    ransomware: 0xdc2626,
-    kev: 0xf97316,
-    cisa_alert: 0x3b82f6
-  }[eventType] || 0x6b7280
-
-  return {
-    embeds: [{
-      title: getNotificationTitle(eventType, data),
-      description: getNotificationBody(eventType, data),
-      color,
-      url: getNotificationUrl(eventType, data),
-      timestamp: new Date().toISOString(),
-      footer: { text: 'Vigil - Cyber Threat Intelligence' }
-    }]
-  }
-}
-
-function formatTeamsPayload(eventType, data) {
-  return {
-    '@type': 'MessageCard',
-    '@context': 'http://schema.org/extensions',
-    themeColor: {
-      ransomware: 'dc2626',
-      kev: 'f97316',
-      cisa_alert: '3b82f6'
-    }[eventType] || '6b7280',
-    summary: getNotificationTitle(eventType, data),
-    sections: [{
-      activityTitle: getNotificationTitle(eventType, data),
-      text: getNotificationBody(eventType, data)
-    }],
-    potentialAction: [{
-      '@type': 'OpenUri',
-      name: 'View in Vigil',
-      targets: [{ os: 'default', uri: getNotificationUrl(eventType, data) }]
-    }]
   }
 }
 
