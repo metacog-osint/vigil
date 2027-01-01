@@ -71,6 +71,7 @@ export const PUBLIC_SECTIONS = new Set([
   'privacy',
   'register',
   'sources',
+  'surge-evaluation',
   'terms',
   ...OPEN_SECTIONS,
 ])

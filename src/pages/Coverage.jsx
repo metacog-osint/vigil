@@ -305,7 +305,11 @@ export default function Coverage() {
           <Link to="/sources" className="text-cyan-400 underline">
             Sources
           </Link>{' '}
-          page.
+          page. The rule that marks a group as unusual has its own{' '}
+          <Link to="/surge-evaluation" className="text-cyan-400 underline">
+            evaluation
+          </Link>
+          , with its counts and its failures.
         </p>
       </header>
 

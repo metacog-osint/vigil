@@ -11,6 +11,11 @@ judgment call behind that data, with the evidence for each one.
 More than 2,200 unit tests and the browser tests run on every pull request, and a feed health check runs twice a day
 and fails when a critical feed stops. The method is in [`doctrine/method.md`](./doctrine/method.md).
 
+The rule that marks a group as unusual has a [published evaluation](https://vigil.theintelligence.company/surge-evaluation).
+It raised 1.01 flags a day in its backtest and 3.41 a day from 10 to 31 December 2026, and its accuracy has not been
+measured. Run `node scripts/eval-surge-rule.mjs` to rebuild the tables from
+[`research/surge-rule-evaluation`](./research/surge-rule-evaluation/).
+
 ---
 
 ## Why this exists

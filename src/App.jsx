@@ -11,6 +11,7 @@ const Terms = lazy(() => import('./pages/Terms'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Sources = lazy(() => import('./pages/Sources'))
 const Coverage = lazy(() => import('./pages/Coverage'))
+const SurgeEvaluation = lazy(() => import('./pages/open/SurgeEvaluation'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 // Open sections: the claims and trends pages read only what may be shown without an account
 const OpenClaims = lazy(() => import('./pages/open/Claims'))
@@ -177,6 +178,14 @@ function PublicLayout() {
               element={
                 <OpenSection>
                   <Coverage />
+                </OpenSection>
+              }
+            />
+            <Route
+              path="/surge-evaluation"
+              element={
+                <OpenSection>
+                  <SurgeEvaluation />
                 </OpenSection>
               }
             />
@@ -364,6 +373,14 @@ function ProtectedApp() {
                       <Route path="/research" element={<VendorResearch />} />
                       <Route path="/sources" element={<Sources />} />
                       <Route path="/coverage" element={<Coverage />} />
+                      <Route
+                        path="/surge-evaluation"
+                        element={
+                          <div className="vg">
+                            <SurgeEvaluation />
+                          </div>
+                        }
+                      />
                       <Route path="/iocs" element={<IOCs />} />
                       <Route
                         path="/bulk-search"

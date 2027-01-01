@@ -257,7 +257,8 @@ export default function Home() {
           Claims are counted by the date RansomLook first saw them. The count is a lower bound:
           groups that do not post, and victims who pay early, never appear. A group is marked
           unusual when its last 7 days would be rare given its own previous 8 weeks. Leak-site
-          addresses are never shown as links. <Link to="/coverage">What Vigil does not cover</Link>.
+          addresses are never shown as links. <Link to="/coverage">What Vigil does not cover</Link>.{' '}
+          <Link to="/surge-evaluation">How the unusual rule was tested</Link>.
         </p>
         <p className="note">
           Everything above is open to everyone. Accounts add watchlists, alerts and exports, but new

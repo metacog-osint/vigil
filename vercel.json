@@ -5,7 +5,7 @@
   "rewrites": [
     { "source": "/(assets)(/)?", "destination": "/index.html" },
     {
-      "source": "/(actors|advanced-search|advisories|alerts|api-docs|attack-chains|audit-logs|auth|bulk-search|compare|contested-claims|coverage|custom-iocs|dashboard|disclosures|events|financial-crime|geographic-analysis|help|incidents|investigations|iocs|login|ops|patterns|privacy|ransom-payments|ransomware|register|reports|research|review|sanctions|settings|sources|techniques|terms|threat-hunts|trends|upper-midwest|vendors|vulnerabilities|watchlists)(/.*)?",
+      "source": "/(actors|advanced-search|advisories|alerts|api-docs|attack-chains|audit-logs|auth|bulk-search|compare|contested-claims|coverage|custom-iocs|dashboard|disclosures|events|financial-crime|geographic-analysis|help|incidents|investigations|iocs|login|ops|patterns|privacy|ransom-payments|ransomware|register|reports|research|review|sanctions|settings|sources|surge-evaluation|techniques|terms|threat-hunts|trends|upper-midwest|vendors|vulnerabilities|watchlists)(/.*)?",
       "destination": "/index.html"
     }
   ],
