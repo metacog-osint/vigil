@@ -16,7 +16,8 @@ in the terms of The Intelligence Company's doctrine kit (`doctrine/kit/`).
   bursts is judged against its own bursts. A day here is RansomLook's calendar day, which follows Paris time and starts
   one or two hours before the UTC day. Claims from one day alone never meet the rule, but one large batch with a
   few claims on two other days does. A group with no claims in the 8 weeks has no baseline,
-  and the feed says so.
+  and the feed says so. The rule's evaluation is at https://vigil.theintelligence.company/surge-evaluation, and
+  `node scripts/eval-surge-rule.mjs` rebuilds its tables.
 - **Largest day (VG-IND-3):** for each group with unusual claims, how many of the week's RansomLook claims arrived on
   its busiest day. When that is more than half, the week is a batch, which can be a backlog and not a week of new
   attacks. It is worked out when a page or the feed is read. It is shown beside the unusual claims and does not

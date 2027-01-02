@@ -27,7 +27,15 @@ const protectedSrc = app.slice(start, app.indexOf('function AppContent', start))
 const publicStart = app.indexOf('function PublicLayout')
 const publicSrc = app.slice(publicStart, start)
 // Public routes also exist in the signed-in layout, and the sign-in paths redirect there.
-const NOT_SECTIONS = new Set(['', 'auth', 'login', 'register', 'sources', 'coverage'])
+const NOT_SECTIONS = new Set([
+  '',
+  'auth',
+  'login',
+  'register',
+  'sources',
+  'coverage',
+  'surge-evaluation',
+])
 const sectionsIn = (src) => new Set([...src.matchAll(/path="\/([^/"?]*)/g)].map((m) => m[1]))
 
 describe('APP_SECTIONS', () => {

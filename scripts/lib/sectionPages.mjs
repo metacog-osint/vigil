@@ -25,6 +25,8 @@ export const SECTION_DESCRIPTIONS = {
   '/sources': 'Every source Vigil reads, with its licence and when it was last read.',
   '/coverage':
     'What Vigil does not record, and which other public sources record an attack that Vigil misses.',
+  '/surge-evaluation':
+    'The rule that marks a ransomware group as unusual raised 1.01 flags a day in its backtest and 3.41 a day from 10 to 31 December 2026. Its accuracy has not been measured.',
   '/terms': 'The terms for using Vigil and its data.',
   '/privacy': 'What Vigil stores about its visitors and account holders.',
 }
